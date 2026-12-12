@@ -60,8 +60,17 @@ npm run dev
 # 手机浏览器打开 http://127.0.0.1:5173
 ```
 
-已实现：开局三问、守夜、三声叩墙、铁梁、狼战、天亮三选、章末纪年、存档/读档。
-文本在 `game/content/prologue.ink`，界面在 `game/src/`。
+已实现：封面与继续、开局三问、守夜、三声叩墙、铁梁、回合制狼战、天亮三选、人物志、章末结算、存档/读档。
+文本在 `game/content/prologue.ink`，战斗引擎在 `game/src/combat.ts`，界面在 `game/src/`。
+
+### 分享版（单文件）
+
+```bash
+cd game
+npm run build:single
+```
+
+产物 `game/dist-single/index.html` 是单文件，不需要服务器，直接发给别人用浏览器打开即可（存档保存在各自设备上）。
 
 ## 下一步
 

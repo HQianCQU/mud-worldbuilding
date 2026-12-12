@@ -8,10 +8,26 @@
 </head>
 <body>
   <div id="app">
+    <section class="cover" id="cover">
+      <div class="cover-inner">
+        <div class="cv-eyebrow">文字 MUD · 测试版 v0.1</div>
+        <h1 class="cv-title">断天录</h1>
+        <div class="cv-sub">序章 · 怀朔雪夜</div>
+        <p class="cv-lede">绝地天通之后，人间再无仙路；六镇的刀，正把天下重新劈开。</p>
+        <div class="cv-actions">
+          <button class="btn primary" id="btnStart">开始新局</button>
+          <button class="btn" id="btnContinue">继续上次</button>
+        </div>
+        <p class="cv-note">提示：选项会改变你看到的东西；金色词可以点开解释。</p>
+        <p class="cv-ver">测试内容约 10 分钟 · 建议打开声音之外的注意力</p>
+      </div>
+    </section>
+
     <header class="top">
       <div class="era"><b id="year">523</b><span id="season">正光四年 · 冬</span></div>
       <div class="loc" id="place">怀朔镇 · 第三烽燧</div>
       <div class="sp"></div>
+      <button class="ibtn" id="btnSheet">人</button>
       <button class="ibtn" id="btnSave">存</button>
       <button class="ibtn" id="btnLoad">读</button>
     </header>
@@ -42,6 +58,15 @@
         <span class="pm-tag" id="termTag"></span>
         <h3 class="pm-name" id="termName"></h3>
         <p class="pm-desc" id="termDesc"></p>
+      </div>
+    </div>
+
+    <div class="modal" id="sheetModal" aria-hidden="true">
+      <div class="modal-bg" id="sheetBg"></div>
+      <div class="modal-card sheet-card" role="dialog" aria-modal="true" aria-label="人物志">
+        <button class="modal-x" id="sheetClose" aria-label="关闭">×</button>
+        <h3 class="pm-name">人物志</h3>
+        <div class="sheet-body" id="sheetBody"></div>
       </div>
     </div>
   </div>

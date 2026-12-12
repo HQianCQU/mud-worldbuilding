@@ -19,6 +19,12 @@ const ui = {
   toast: byId<HTMLElement>('toast'),
   btnSave: byId<HTMLButtonElement>('btnSave'),
   btnLoad: byId<HTMLButtonElement>('btnLoad'),
+  btnStart: byId<HTMLButtonElement>('btnStart'),
+  btnContinue: byId<HTMLButtonElement>('btnContinue'),
+  btnSheet: byId<HTMLButtonElement>('btnSheet'),
+  cover: byId<HTMLElement>('cover'),
+  sheetModal: byId<HTMLElement>('sheetModal'),
+  sheetBody: byId<HTMLElement>('sheetBody'),
   combat: byId<HTMLElement>('combat'),
   cName: byId<HTMLElement>('cName'),
   cBar: byId<HTMLElement>('cBar'),
@@ -56,6 +62,78 @@ function openTerm(name: string): void {
 function closeTerm(): void {
   termModal.classList.remove('on')
   termModal.setAttribute('aria-hidden', 'true')
+}
+
+function qual(v: number): string {
+  if (v >= 7) return '很重'
+  if (v >= 5) return '明显'
+  if (v >= 3) return '有一些'
+  return '几乎不计'
+}
+
+function sheetRow(name: string, v: number): string {
+  return `<div class="sheet-row"><span>${name}</span><b>${qual(v)}</b></div>`
+}
+
+function openSheet(): void {
+  if (!story) return
+  const v = (k: string) => num(k)
+  const yinji = String(story.variablesState['yinji'] ?? '未定')
+  const weapon = String(story.variablesState['weapon'] ?? 'dao') as keyof typeof WEAPONS
+  const armor = String(story.variablesState['armor'] ?? '布衣')
+  const pin = num('pin') || 2
+  const w = WEAPONS[weapon] ?? WEAPONS.dao
+  const echoIron = Boolean(story.variablesState['echo_iron'])
+  const echoOld = Boolean(story.variablesState['echo_old'])
+  ui.sheetBody.innerHTML = `
+    <div class="sheet-sec">
+      <div class="sheet-h">出身</div>
+      <p>${yinji} · ${w.name} · ${armor} · ${pin} 品</p>
+    </div>
+    <div class="sheet-sec">
+      <div class="sheet-h">性情</div>
+      ${sheetRow('恻隐', v('huiyin'))}
+      ${sheetRow('猜忌', v('caiji'))}
+      ${sheetRow('胆气', v('danqi'))}
+      ${sheetRow('世故', v('shigu'))}
+      ${sheetRow('信', v('xin'))}
+      ${sheetRow('疑', v('yi'))}
+      ${sheetRow('执念', v('zhinan'))}
+    </div>
+    <div class="sheet-sec">
+      <div class="sheet-h">记得的事</div>
+      <p>${echoIron ? '墙根下那三根铁柱。' : '还没有什么非记住不可的事。'}</p>
+      ${echoOld ? '<p>老卒数到七，没停。</p>' : ''}
+    </div>
+    <p class="sheet-note">这些只是说法，不是数字。</p>
+  `
+  ui.sheetModal.classList.add('on')
+  ui.sheetModal.setAttribute('aria-hidden', 'false')
+}
+
+function closeSheet(): void {
+  ui.sheetModal.classList.remove('on')
+  ui.sheetModal.setAttribute('aria-hidden', 'true')
+}
+
+function showCover(): void {
+  ui.cover.classList.remove('off')
+  ui.btnContinue.style.display = localStorage.getItem(SAVE_KEY) ? '' : 'none'
+}
+
+function hideCover(): void {
+  ui.cover.classList.add('off')
+}
+
+function startNew(): void {
+  hideCover()
+  try {
+    compile()
+    next()
+  } catch (e) {
+    console.error(e)
+    pushParagraph('启动失败：' + String((e as Error).message ?? e))
+  }
 }
 
 function compile(): void {
@@ -212,7 +290,7 @@ function updateCombatHud(): void {
   if (!combat) return
   ui.cName.textContent = combat.enemy.name
   ui.cBar.style.width = pct(combat.enemy.hp, combat.enemy.maxHp)
-  ui.cDist.textContent = combat.rangeName()
+  ui.cDist.textContent = `${combat.rangeName()} · 第 ${combat.round} 合`
   ui.combat.classList.add('on')
 }
 
@@ -349,27 +427,36 @@ function renderChoices(): void {
 
 function renderEnd(): void {
   const route = String(story?.variablesState?.['route'] ?? '')
+  const echoIron = Boolean(story?.variablesState?.['echo_iron'])
   const card = document.createElement('div')
   card.className = 'endcard'
-  const eyebrow = document.createElement('div')
-  eyebrow.className = 'ec-eyebrow'
-  eyebrow.textContent = '序章 · 完'
-  const line = document.createElement('p')
-  line.className = 'ec-line'
-  line.textContent = `纪年：正光四年冬，怀朔。你选择了「${route}」。`
-  const hint = document.createElement('p')
-  hint.className = 'ec-hint'
-  hint.textContent = 'M1 垂直切片到此为止。第一章等待接入。'
-  const btn = document.createElement('button')
-  btn.className = 'btn primary'
-  btn.textContent = '重新开始'
-  btn.addEventListener('click', () => {
-    compile()
-    next()
-  })
-  card.append(eyebrow, line, hint, btn)
+  card.innerHTML = `
+    <div class="ec-eyebrow">序章 · 完</div>
+    <p class="ec-line">纪年：正光四年冬，怀朔。你选择了「${route}」。</p>
+    <div class="ec-attrs">
+      ${sheetRow('恻隐', num('huiyin'))}
+      ${sheetRow('胆气', num('danqi'))}
+      ${sheetRow('疑', num('yi'))}
+      ${sheetRow('执念', num('zhinan'))}
+    </div>
+    <p class="ec-hint">${echoIron ? '未解之事：墙根下那三根铁柱。' : '未解之事：你还没有碰到什么非追不可的东西。'}</p>
+    <p class="ec-hint">M1 垂直切片到此为止。第一章等待接入。</p>
+    <div class="ec-actions">
+      <button class="btn primary" id="btnRestart">重新开始</button>
+      <button class="btn" id="btnToCover">回到封面</button>
+    </div>
+  `
   ui.choices.appendChild(card)
   ui.choices.classList.add('end')
+  byId<HTMLButtonElement>('btnRestart').addEventListener('click', startNew)
+  byId<HTMLButtonElement>('btnToCover').addEventListener('click', () => {
+    story = null
+    ui.story.innerHTML = ''
+    ui.choices.innerHTML = ''
+    ui.choices.classList.remove('end')
+    ui.combat.classList.remove('on')
+    showCover()
+  })
 }
 
 function next(): void {
@@ -405,6 +492,7 @@ function load(): void {
   }
   try {
     const data = JSON.parse(raw)
+    hideCover()
     compile()
     story.state.LoadJson(data.ink)
     day = data.day ?? 1
@@ -423,6 +511,14 @@ function load(): void {
 function boot(): void {
   ui.btnSave.addEventListener('click', save)
   ui.btnLoad.addEventListener('click', load)
+  ui.btnStart.addEventListener('click', startNew)
+  ui.btnContinue.addEventListener('click', () => {
+    hideCover()
+    load()
+  })
+  ui.btnSheet.addEventListener('click', openSheet)
+  byId<HTMLElement>('sheetBg').addEventListener('click', closeSheet)
+  byId<HTMLElement>('sheetClose').addEventListener('click', closeSheet)
 
   ui.story.addEventListener('click', (e) => {
     const hit = (e.target as HTMLElement).closest('.term') as HTMLElement | null
@@ -439,17 +535,15 @@ function boot(): void {
   byId<HTMLElement>('termBg').addEventListener('click', closeTerm)
   byId<HTMLElement>('termClose').addEventListener('click', closeTerm)
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeTerm()
+    if (e.key === 'Escape') {
+      closeTerm()
+      closeSheet()
+    }
   })
 
-  try {
-    compile()
-    next()
-  } catch (e) {
-    console.error(e)
-    pushParagraph('启动失败：' + String((e as Error).message ?? e))
-    pushParagraph('请确认已执行 npm install，且 inkjs 版本可用。')
-  }
+  const hasSave = !!localStorage.getItem(SAVE_KEY)
+  ui.btnContinue.style.display = hasSave ? '' : 'none'
+  showCover()
 }
 
 boot()
