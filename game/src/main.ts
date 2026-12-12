@@ -17,12 +17,20 @@ const ui = {
   barSt: byId<HTMLElement>('barSt'),
   toast: byId<HTMLElement>('toast'),
   btnSave: byId<HTMLButtonElement>('btnSave'),
-  btnLoad: byId<HTMLButtonElement>('btnLoad')
+  btnLoad: byId<HTMLButtonElement>('btnLoad'),
+  combat: byId<HTMLElement>('combat'),
+  cName: byId<HTMLElement>('cName'),
+  cBar: byId<HTMLElement>('cBar'),
+  cDist: byId<HTMLElement>('cDist')
 }
 
 let story: any = null
 let day = 1
 let ended = false
+let combatOn = false
+
+type Stats = { hp: number; qi: number; st: number }
+let lastStats: Stats = { hp: 42, qi: 3, st: 6 }
 
 const termModal = byId<HTMLElement>('termModal')
 const termTag = byId<HTMLElement>('termTag')
@@ -49,9 +57,12 @@ function compile(): void {
   story = compiler.Compile()
   day = 1
   ended = false
+  combatOn = false
+  ui.combat.classList.remove('on')
   ui.story.innerHTML = ''
   ui.choices.innerHTML = ''
   ui.choices.classList.remove('end')
+  lastStats = currentStats()
 }
 
 function toast(msg: string): void {
@@ -122,7 +133,52 @@ function handleTags(tags: string[]): void {
     if (key === 'scene') ui.place.textContent = val
     else if (key === 'day') day = Number(val) || day
     else if (key === 'chapter_end') ended = true
+    else if (key === 'combat') {
+      combatOn = true
+      ui.cName.textContent = val || '敌'
+      ui.combat.classList.add('on')
+    } else if (key === 'combat_end') {
+      combatOn = false
+      ui.combat.classList.remove('on')
+    }
   }
+}
+
+function currentStats(): Stats {
+  return { hp: num('hp'), qi: num('qi'), st: num('st') }
+}
+
+function pulse(el: HTMLElement): void {
+  el.classList.remove('pulse')
+  void el.offsetWidth
+  el.classList.add('pulse')
+  window.setTimeout(() => el.classList.remove('pulse'), 620)
+}
+
+function pushDelta(text: string, bad: boolean): void {
+  const p = document.createElement('p')
+  p.className = 'delta ' + (bad ? 'bad' : 'good')
+  p.textContent = `〔${text}〕`
+  ui.story.appendChild(p)
+}
+
+function announceDelta(): void {
+  const cur = currentStats()
+  const diffs: [string, number, HTMLElement][] = [
+    ['气血', cur.hp - lastStats.hp, ui.barHp],
+    ['内息', cur.qi - lastStats.qi, ui.barQi],
+    ['体力', cur.st - lastStats.st, ui.barSt]
+  ]
+  const parts: string[] = []
+  let bad = false
+  for (const [name, d, bar] of diffs) {
+    if (d === 0) continue
+    parts.push(`${name} ${d > 0 ? '+' : ''}${d}`)
+    if (d < 0) bad = true
+    pulse(bar)
+  }
+  if (parts.length) pushDelta(parts.join(' · '), bad)
+  lastStats = cur
 }
 
 function num(key: string): number {
@@ -143,6 +199,14 @@ function renderStatus(): void {
   ui.barQi.style.width = pct(qi, maxqi)
   ui.barSt.style.width = pct(st, maxst)
   ui.day.textContent = day <= 1 ? '第 1 日' : `第 ${day} 日`
+
+  if (combatOn) {
+    const ehp = num('ehp')
+    const emax = num('emax') || 30
+    ui.cBar.style.width = pct(ehp, emax)
+    const d = num('edist')
+    ui.cDist.textContent = d >= 2 ? '远距' : d <= 0 ? '贴身' : '中距'
+  }
 }
 
 function renderChoices(): void {
@@ -215,6 +279,7 @@ function next(): void {
   }
   renderChoices()
   renderStatus()
+  announceDelta()
 }
 
 function save(): void {
@@ -235,6 +300,7 @@ function load(): void {
     story.state.LoadJson(data.ink)
     day = data.day ?? 1
     ended = !!data.ended
+    lastStats = currentStats()
     ui.story.innerHTML = ''
     pushParagraph('（读取存档）')
     next()
