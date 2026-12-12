@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>断天录 · 抉择网图（序章—第一章）</title>
+<style>
+:root{--ink:#12100c;--paper:#e7dfce;--dim:#a89f8c;--faint:#6d6557;--line:#2b2620;--jin:#c6a15b;--zhu:#a8322d;--qing:#5c7a6b;--tan:#8a7a5c;
+--f-title:"Noto Serif SC","Source Han Serif SC","Songti SC",serif;--f-ui:system-ui,-apple-system,"PingFang SC",sans-serif;--f-mono:ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--f-ui);background-image:radial-gradient(1000px 500px at 70% 0%,rgba(198,161,91,.06),transparent 60%)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 40px}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+h1{font-family:var(--f-title);font-weight:400;font-size:22px;margin:0;letter-spacing:.04em}
+header .sub{font-size:12.5px;color:var(--faint)}
+.sp{flex:1}
+label.chk{font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+label.chk input{width:18px;height:18px;accent-color:var(--jin)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+@media(min-width:900px){.layout{grid-template-columns:minmax(0,1fr) 300px}}
+.canvas{border:1px solid var(--line);border-radius:8px;background:rgba(24,20,15,.55);padding:6px;overflow:auto}
+svg{width:100%;height:auto;display:block;min-width:720px}
+.edge{stroke:#3a332a;stroke-width:1.2;fill:none;transition:.2s}
+.edge.dash{stroke-dasharray:5 5}
+.edge.echo{stroke:var(--zhu);stroke-width:1.4;stroke-dasharray:2 5;opacity:.85}
+.edge.hl{stroke:var(--jin);stroke-width:2}
+.edge.dim{opacity:.18}
+.node{cursor:pointer}
+.node rect{fill:#1b1712;stroke:#4a4032;stroke-width:1.2;rx:6;transition:.18s}
+.node text{fill:var(--paper);font-family:var(--f-title);font-size:12.5px;text-anchor:middle;pointer-events:none}
+.node .t2{font-family:var(--f-ui);font-size:9.5px;fill:var(--faint)}
+.node.scene rect{stroke:var(--tan)}
+.node.choice rect{stroke:var(--jin)}
+.node.join rect{stroke:var(--qing)}
+.node.gate rect{stroke:var(--faint);stroke-dasharray:4 3;fill:#17140f}
+.node.gate text{fill:var(--dim);font-size:11px}
+.node.echo rect{stroke:var(--zhu);fill:#1d1310}
+.node.echo text{fill:#cf8d80}
+.node:hover rect,.node.on rect{stroke-width:2;filter:drop-shadow(0 0 6px rgba(198,161,91,.35))}
+.gateHidden{display:none}
+.panel{border:1px solid var(--line);border-radius:8px;background:rgba(24,20,15,.7);padding:18px;align-self:start}
+.panel h2{font-family:var(--f-title);font-weight:400;font-size:18px;margin:0 0 4px;color:var(--jin)}
+.panel .type{font-size:11px;letter-spacing:.14em;color:var(--faint);margin-bottom:12px}
+.panel p{font-size:13.5px;line-height:1.8;color:#cfc6b1;margin:0 0 10px}
+.panel .cond{font-family:var(--f-mono);font-size:12px;color:var(--zhu);border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--faint)}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid #3a332a;vertical-align:middle;margin-right:5px}
+.legend i.d{border-top-style:dashed}
+.legend i.e{border-top-color:var(--zhu);border-top-style:dotted}
+.legend .sw{width:10px;height:10px;border-radius:2px;border:1.5px solid var(--tan);display:inline-block;vertical-align:middle;margin-right:5px}
+.hint{margin-top:10px;font-size:11.5px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>抉择网 · 序章—第一章</h1>
+    <span class="sub">点节点看说明 · 朱色虚线是回声</span>
+    <span class="sp"></span>
+    <label class="chk"><input type="checkbox" id="showGates" checked> 显示隐藏门槛</label>
+  </header>
+
+  <div class="layout">
+    <div class="canvas">
+      <svg id="map" viewBox="0 0 1040 470" role="img" aria-label="序章与第一章的抉择网"></svg>
+      <div class="legend">
+        <span><span class="sw" style="border-color:var(--tan)"></span>场景</span>
+        <span><span class="sw" style="border-color:var(--jin)"></span>抉择</span>
+        <span><span class="sw" style="border-color:var(--qing)"></span>汇合</span>
+        <span><span class="sw" style="border-color:var(--faint);border-style:dashed"></span>状态门</span>
+        <span><i></i>必然</span>
+        <span><i class="d"></i>条件</span>
+        <span><i class="e"></i>回声</span>
+      </div>
+      <div class="hint">提示：门槛节点（虚线框）在游戏里不会直接显示——玩家只会看到"多了一个选项"或"这句话我能懂"。</div>
+    </div>
+
+    <aside class="panel" id="panel">
+      <h2>从一个节点开始</h2>
+      <div class="type">点左侧任意节点</div>
+      <p>这张网只画了序章与第一章。再往后每卷会并入一个大汇合点，早期选择以朱色回声回到后面的章节。</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+const NODES=[
+ {id:'start',type:'choice',x:58,y:230,w:92,h:34,label:'封面 · 三问',t2:'出身+性情',
+  desc:'开局问卷：出身三选 + 三问。答案决定七个隐藏属性的初始值，以及两个印记。同一个人，不同开局，看到的世界不一样。',
+  cond:'产出：恻隐/猜忌/胆气/世故/信/疑/执念 + 2 个印记'},
+ {id:'s1',type:'scene',x:180,y:110,w:104,h:32,label:'雪夜守夜',t2:'怀朔·第三烽燧',
+  desc:'雪下到第三天。四个人，一盆快灭的炭。风里有声音，像墙里有人数数。',
+  cond:'耗日 0'},
+ {id:'d1',type:'choice',x:180,y:230,w:112,h:34,label:'三选',t2:'出城 / 叫人 / 守夜',
+  desc:'第一个关键抉择。选择决定你看见什么：出城看见铁柱，叫人得到阿六敦的信任，守夜听见火不热。',
+  cond:'加属性：胆气+1 / 恻隐+1 / 执念+1'},
+ {id:'s2',type:'scene',x:316,y:210,w:112,h:34,label:'墙根 · 铁柱',t2:'北门第二柱',
+  desc:'雪不落的那块地上，三根铁柱。地基石上刻着更老的隶书：北门第二柱，天地相绝，勿启。',
+  cond:'解锁：舆图「怀朔北」；世界观：梁'},
+ {id:'b1',type:'scene',x:316,y:72,w:96,h:30,label:'狼',t2:'雪地·步战',
+  desc:'出城的代价：一只饿狼。战斗内嵌在行记里，可持火逼退、抢先出刀、后退上墙、喊人。',
+  cond:'战斗：3 回合内可脱身'},
+ {id:'g1',type:'gate',x:316,y:318,w:94,h:26,label:'恻隐 ≥ 4',t2:'分半块饼',
+  desc:'墙下三人冻得快死。恻隐够高，才会出现"分饼"这个选项。它不是最优解，只是你会做的事。',
+  cond:'需要 恻隐 ≥ 4'},
+ {id:'g2',type:'gate',x:452,y:318,w:94,h:26,label:'疑 ≥ 5',t2:'拓下石刻',
+  desc:'疑心重的人不会只读一遍就走。拓下铭文，为后来的抄本对照留下第一份材料。',
+  cond:'需要 疑 ≥ 5'},
+ {id:'g3',type:'gate',x:452,y:72,w:98,h:26,label:'胆气 ≥ 5',t2:'抢先出刀',
+  desc:'胆气够，狼战才能选"抢先出刀"。否则只有守与退。',
+  cond:'需要 胆气 ≥ 5'},
+ {id:'j1',type:'join',x:470,y:200,w:88,h:32,label:'天亮',t2:'汇合点',
+  desc:'无论走了哪条路，天都要亮。汇合不等于抹平：天亮时，救过人的人和没救的人，看见的雪不一样。',
+  cond:'汇合：序章结束，进入第一章'},
+ {id:'d2',type:'choice',x:592,y:190,w:118,h:34,label:'投谁',t2:'镇将 / 拔陵 / 粮 / 报官',
+  desc:'第一章关键抉择：救镇将、投拔陵、守粮仓、报官领赏。四条路对应不同的势力入口与恶名。',
+  cond:'史势：六镇向心 / 晋阳威望 / 洛阳旧贵'},
+ {id:'g4',type:'gate',x:592,y:72,w:98,h:26,label:'世故 ≥ 4',t2:'与军需官讲价',
+  desc:'世故够，才能在军府把粮价谈下来；否则只能按官价，或被克扣。',
+  cond:'需要 世故 ≥ 4'},
+ {id:'s4',type:'scene',x:724,y:190,w:106,h:34,label:'怀朔城破',t2:'524 冬',
+  desc:'城破前三个时辰。你要决定带谁走、丢谁。史实：怀朔必破，高欢家族必活；你能改的只是"谁跟着活"。',
+  cond:'史势锁定：怀朔必破'},
+ {id:'d3',type:'choice',x:724,y:310,w:112,h:34,label:'救谁',t2:'家人 / 粮 / 随军 / 独走',
+  desc:'阿六敦一家、官仓的粮、高欢旧部、还是自己。四个选项对应不同的第一章结尾与回声。',
+  cond:'回声：阿六敦线 / 抢粮线 / 军府线'},
+ {id:'j2',type:'join',x:856,y:236,w:88,h:32,label:'南下',t2:'汇合点',
+  desc:'第一章收束。所有人都会往南走，但带的东西不同：有人带人，有人带粮，有人带一句话。',
+  cond:'进入第二卷'},
+ {id:'echo1',type:'echo',x:960,y:130,w:92,h:30,label:'528 河阴',t2:'回声',
+  desc:'若你在河阴之变前见过"三根铁柱"，屠杀当夜你会多看懂一件事：那不只是杀人，是在拆某个东西。',
+  cond:'回声条件：见过铁柱 / 救过镇将'},
+ {id:'echo2',type:'echo',x:960,y:330,w:92,h:30,label:'546 玉壁',t2:'回声',
+  desc:'玉壁城的墙，和怀朔烽燧的地基是同一种砌法。见过铁柱的人，会在这里第一次怀疑：守城的到底是谁。',
+  cond:'回声条件：拓过石刻 / 执念 ≥ 5'}
+];
+
+const EDGES=[
+ ['start','s1','solid'],['s1','d1','solid'],
+ ['d1','s2','solid'],['d1','b1','dash'],['d1','j1','solid'],
+ ['s2','j1','solid'],['b1','j1','solid'],
+ ['s2','g1','dash'],['s2','g2','dash'],['g1','j1','dash'],['g2','j1','dash'],
+ ['b1','g3','dash'],['g3','j1','dash'],
+ ['j1','d2','solid'],['d2','s4','solid'],['d2','g4','dash'],
+ ['s4','d3','solid'],['d3','j2','solid'],['d2','j2','dash'],
+ ['s2','echo2','echo'],['j2','echo1','echo'],['j2','echo2','echo']
+];
+
+const TYPE_NAME={scene:'场景',choice:'抉择',join:'汇合',gate:'状态门',echo:'回声'};
+const svg=document.getElementById('map');
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+const edgeEls=[];
+const center=id=>{const n=NODES.find(x=>x.id===id);return {x:n.x+n.w/2,y:n.y+n.h/2}};
+
+EDGES.forEach(([a,b,kind])=>{
+  const A=center(a),B=center(b);
+  const mx=(A.x+B.x)/2, my=(A.y+B.y)/2 - (kind==='echo'?26:14);
+  const p=el('path',{d:`M${A.x},${A.y} Q${mx},${my} ${B.x},${B.y}`,'class':'edge '+kind});
+  svg.appendChild(p);
+  edgeEls.push({a,b,kind,el:p});
+});
+
+NODES.forEach(n=>{
+  const g=el('g',{'class':'node '+n.type,id:'n-'+n.id});
+  const r=el('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:6});
+  const t=el('text',{x:n.x+n.w/2,y:n.y+n.h/2+(n.t2?-3:4)});
+  t.textContent=n.label;
+  g.appendChild(r);g.appendChild(t);
+  if(n.t2){
+    const t2=el('text',{x:n.x+n.w/2,y:n.y+n.h/2+11,'class':'t2'});
+    t2.textContent=n.t2;g.appendChild(t2);
+  }
+  if(n.type==='gate') g.classList.add('gateNode');
+  g.addEventListener('click',()=>select(n.id));
+  svg.appendChild(g);
+});
+
+function select(id){
+  const n=NODES.find(x=>x.id===id); if(!n)return;
+  document.querySelectorAll('.node').forEach(x=>x.classList.toggle('on',x.id==='n-'+id));
+  document.getElementById('panel').innerHTML=
+    '<h2>'+n.label+'</h2><div class="type">'+TYPE_NAME[n.type]+(n.cond?'':'')+'</div>'+
+    '<p>'+n.desc+'</p>'+
+    (n.cond?'<div class="cond">'+n.cond+'</div>':'');
+  edgeEls.forEach(e=>{
+    const on=(e.a===id||e.b===id);
+    e.el.classList.toggle('hl',on&&e.kind!=='echo');
+    e.el.classList.toggle('dim',!on);
+  });
+}
+
+document.getElementById('showGates').addEventListener('change',e=>{
+  document.querySelectorAll('.node.gate, .edge.dash').forEach(x=>x.classList.toggle('gateHidden',!e.target.checked));
+});
+
+select('start');
+</script>
+</body>
+</html>
