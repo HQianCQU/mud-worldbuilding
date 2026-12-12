@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>断天录 · UI 原型</title>
+<style>
+:root{
+  --ink:#12100c; --ink2:#191612; --paper:#e7dfce; --paper-dim:#a89f8c; --faint:#6d6557;
+  --zhu:#a8322d; --zhu2:#c9503f; --qing:#5c7a6b; --jin:#c6a15b; --line:#2b2620;
+  --f-title:"Noto Serif SC","Source Han Serif SC","Songti SC",serif;
+  --f-story:"Noto Serif SC","Source Han Serif SC","Songti SC",serif;
+  --f-kai:"Kaiti SC","KaiTi","STKaiti","Noto Serif SC",serif;
+  --f-ui:system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;
+  --f-mono:ui-monospace,"SF Mono","Roboto Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--ink);color:var(--paper);font-family:var(--f-story);
+  font-size:16px;line-height:1.9;-webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 70% -10%, rgba(198,161,91,.06), transparent 60%),
+    radial-gradient(900px 500px at 0% 100%, rgba(92,122,107,.05), transparent 60%);
+  background-attachment:fixed;
+}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.55}
+.app{position:relative;z-index:2;max-width:1120px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:0 14px 120px}
+@media(min-width:900px){.app{padding-bottom:140px}}
+
+/* ---------- 顶栏 ---------- */
+.top{display:flex;align-items:baseline;gap:14px;padding:16px 2px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.era{font-family:var(--f-ui);font-size:13px;color:var(--paper-dim);letter-spacing:.08em}
+.era b{font-family:var(--f-mono);font-weight:500;color:var(--jin);font-size:15px;margin-right:6px;letter-spacing:0}
+.loc{font-family:var(--f-ui);font-size:13px;color:var(--faint);letter-spacing:.06em}
+.top .sp{flex:1}
+.ibtn{font-family:var(--f-ui);font-size:12.5px;color:var(--paper-dim);background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 11px;cursor:pointer}
+.ibtn:hover{border-color:var(--jin);color:var(--jin)}
+
+/* ---------- 页签 ---------- */
+.tabs{display:flex;gap:2px;margin:10px 0 0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-family:var(--f-ui);font-size:13px;letter-spacing:.12em;color:var(--faint);background:none;border:none;padding:8px 12px 10px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.on{color:var(--jin);border-bottom-color:var(--jin)}
+.tab:hover{color:var(--paper)}
+
+/* ---------- 视图 ---------- */
+main{flex:1;display:block;margin-top:16px}
+.view{display:none}
+.view.on{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- 行记 ---------- */
+.layout{display:block}
+@media(min-width:900px){.layout{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:36px;align-items:start}}
+.story{max-width:38em}
+.entry{margin:0 0 1.5em;opacity:0;animation:rise .5s ease forwards}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.entry .lead{color:var(--faint);font-family:var(--f-ui);font-size:11.5px;letter-spacing:.16em;display:block;margin-bottom:.35em}
+.sys{border:1px solid var(--line);background:rgba(231,223,206,.03);border-radius:4px;padding:10px 13px;font-family:var(--f-ui);font-size:13px;color:var(--paper-dim);font-style:normal;margin:1.1em 0}
+.sys b{color:var(--jin);font-weight:500}
+.sys .mono{font-family:var(--f-mono)}
+.quote{border-left:2px solid var(--jin);padding:2px 0 2px 14px;color:#d8cfba;margin:1.2em 0;font-size:15.5px}
+.paper{background:var(--paper);color:#1b1710;border-radius:3px;padding:18px 20px;margin:1.4em 0;font-family:var(--f-kai);font-size:15.5px;line-height:1.85;box-shadow:0 6px 24px rgba(0,0,0,.45);position:relative}
+.paper::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(0,0,0,.03) 28px);pointer-events:none;border-radius:3px}
+.paper .ptitle{font-family:var(--f-title);font-size:13px;letter-spacing:.2em;color:#6b5e48;margin-bottom:10px}
+.paper .seal{position:absolute;right:16px;bottom:14px;width:34px;height:34px;border:1.5px solid var(--zhu);color:var(--zhu);display:grid;place-items:center;font-family:var(--f-kai);font-size:11px;line-height:1.05;transform:rotate(-6deg);opacity:.85}
+
+/* ---------- 仪 ---------- */
+.dash{border:1px solid var(--line);background:rgba(25,22,18,.7);border-radius:6px;padding:16px 16px 18px;margin-top:22px}
+@media(min-width:900px){.dash{position:sticky;top:16px;margin-top:4px}}
+.dash h3{font-family:var(--f-ui);font-size:11px;letter-spacing:.2em;color:var(--faint);font-weight:500;margin:0 0 12px}
+.stat{margin-bottom:11px}
+.stat .lab{display:flex;justify-content:space-between;font-family:var(--f-ui);font-size:12px;color:var(--paper-dim);margin-bottom:4px}
+.stat .lab b{font-family:var(--f-mono);color:var(--paper);font-weight:500}
+.bar{height:3px;background:#241f19;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--zhu);border-radius:2px;transition:width .5s}
+.bar.qing i{background:var(--qing)}
+.bar.jin i{background:var(--jin)}
+.statusline{font-family:var(--f-ui);font-size:12px;color:var(--zhu2);margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--line)}
+.dash .sub{font-family:var(--f-ui);font-size:11px;letter-spacing:.16em;color:var(--faint);margin:16px 0 8px}
+.fac{display:flex;justify-content:space-between;font-family:var(--f-ui);font-size:12px;color:var(--paper-dim);padding:3px 0}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+.d-enemy{background:var(--zhu)}.d-neu{background:var(--faint)}.d-friend{background:var(--qing)}
+.ember{font-family:var(--f-mono);font-size:11px;color:#3a332a;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.ember.on{color:var(--zhu2)}
+
+/* ---------- 抉择 ---------- */
+.choices{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(to top,rgba(18,16,12,.98) 40%,rgba(18,16,12,.9) 80%,rgba(18,16,12,0));padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.choices .inner{max-width:1120px;margin:0 auto}
+.choices .hint{font-family:var(--f-ui);font-size:11px;letter-spacing:.18em;color:var(--faint);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.choices .hint button{font-family:var(--f-ui);font-size:11px;background:none;border:none;color:var(--faint);cursor:pointer}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.choice{text-align:left;font-family:var(--f-story);font-size:15px;color:var(--paper);background:rgba(231,223,206,.045);border:1px solid var(--line);border-radius:5px;padding:12px 14px;cursor:pointer;transition:.18s;line-height:1.5}
+.choice small{display:block;font-family:var(--f-ui);font-size:11.5px;color:var(--faint);margin-top:3px;letter-spacing:.03em}
+.choice:hover{border-color:var(--jin);background:rgba(198,161,91,.07);transform:translateY(-1px)}
+.choice:disabled{opacity:.35;cursor:default;transform:none}
+.choices.folded .cgrid{display:none}
+.choices.folded{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+
+/* ---------- 舆图 ---------- */
+.mapwrap{border:1px solid var(--line);border-radius:6px;background:rgba(25,22,18,.5);padding:10px}
+.mapwrap svg{width:100%;height:auto;display:block}
+.node{cursor:pointer}
+.node circle{fill:#1b1712;stroke:#4a4032;stroke-width:1.2;transition:.2s}
+.node text{fill:var(--paper-dim);font-family:var(--f-ui);font-size:11px;letter-spacing:.08em;transition:.2s}
+.node:hover circle,.node.on circle{stroke:var(--jin);fill:#2a231a}
+.node:hover text,.node.on text{fill:var(--jin)}
+.edge{stroke:#332c22;stroke-width:1;fill:none}
+.timeline{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:10.5px;color:var(--faint);margin-top:10px;padding:0 4px}
+.mapinfo{margin-top:14px;border-left:2px solid var(--jin);padding-left:14px;min-height:3.2em}
+.mapinfo h4{margin:0 0 2px;font-family:var(--f-title);font-size:17px;color:var(--jin);font-weight:400}
+.mapinfo p{margin:0;font-family:var(--f-ui);font-size:13px;color:var(--paper-dim)}
+
+/* ---------- 抄本 ---------- */
+.codexbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.vbtn{font-family:var(--f-ui);font-size:12px;color:var(--paper-dim);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.vbtn.on{color:var(--ink);background:var(--jin);border-color:var(--jin)}
+.toggle{margin-left:auto;font-family:var(--f-ui);font-size:12px;color:var(--paper-dim);background:none;border:none;cursor:pointer;text-decoration:underline dotted}
+.codex{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:820px){.codex{grid-template-columns:minmax(0,1fr) 300px}}
+.scrollpaper{background:linear-gradient(180deg,#1b1712,#171310);border:1px solid #3a3226;border-radius:4px;padding:22px 20px;position:relative;box-shadow:inset 0 0 60px rgba(0,0,0,.5)}
+.scrollpaper::after{content:"";position:absolute;inset:6px;border:1px solid rgba(198,161,91,.12);border-radius:2px;pointer-events:none}
+.vtext{writing-mode:vertical-rl;text-orientation:upright;max-height:420px;overflow-x:auto;font-family:var(--f-kai);font-size:17px;line-height:2.05;color:#d9d0bb;letter-spacing:.06em;padding:6px 2px}
+.vtext .em{color:var(--jin)}
+.vtext .gap{height:6px}
+.notes{display:grid;gap:10px;align-content:start}
+.note{border-left:2px solid var(--line);padding:6px 0 6px 12px;font-family:var(--f-kai);font-size:14.5px;line-height:1.7;color:#cfc6b1;opacity:0;animation:rise .45s ease forwards}
+.note .who{display:block;font-family:var(--f-ui);font-size:11px;letter-spacing:.1em;margin-bottom:2px;font-style:normal}
+.note.zhu{border-left-color:var(--zhu)} .note.zhu .who{color:var(--zhu2)}
+.note.mo{border-left-color:#6b6250} .note.mo .who{color:var(--paper-dim)}
+.note.tan{border-left-color:#8a7a5c} .note.tan .who{color:#a8987a}
+.notes.hide .note{display:none}
+.diff{background:rgba(168,50,45,.16);border-bottom:1px solid var(--zhu);padding:0 2px}
+.you{font-family:var(--f-ui);font-size:12px;color:var(--faint);margin-top:14px}
+.you button{font-family:var(--f-ui);font-size:12px;background:none;border:1px dashed var(--line);border-radius:4px;color:var(--paper-dim);padding:6px 10px;cursor:pointer;margin-right:6px}
+.you button:hover{border-color:var(--jin);color:var(--jin)}
+
+/* ---------- 人物 / 年表 ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:5px;background:rgba(25,22,18,.6);padding:14px 16px}
+.card h4{margin:0 0 4px;font-family:var(--f-title);font-weight:400;font-size:16px;color:var(--paper)}
+.card p{margin:0;font-family:var(--f-ui);font-size:12.5px;color:var(--paper-dim);line-height:1.7}
+.tag{display:inline-block;font-family:var(--f-ui);font-size:10.5px;letter-spacing:.08em;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:6px}
+.banner{border:1px dashed var(--line);border-radius:6px;padding:26px 20px;text-align:center;color:var(--faint);font-family:var(--f-ui);font-size:13px;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<div class="app">
+  <header class="top">
+    <div class="era"><b>523</b>正光四年 · 冬</div>
+    <div class="loc">怀朔镇 · 第三烽燧</div>
+    <div class="sp"></div>
+    <button class="ibtn" id="dashBtn">仪</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab on" data-view="story">行 记</button>
+    <button class="tab" data-view="map">舆 图</button>
+    <button class="tab" data-view="codex">抄 本</button>
+    <button class="tab" data-view="people">人 物</button>
+    <button class="tab" data-view="chron">年 表</button>
+  </nav>
+
+  <main>
+    <!-- 行记 -->
+    <section class="view on" id="view-story">
+      <div class="layout">
+        <div class="story" id="story">
+          <div class="entry"><span class="lead">序 · 守夜</span>
+<p>雪下到第三天，还没有停的意思。</p>
+<p>你十六岁。你没去过洛阳，也没见过海。你去过最远的地方，是十里外的碱泉子。</p>
+<p>烽燧上只有四个人：你，阿六敦，队主斛律伏连，还有一个总在咳嗽的老卒。</p>
+<p>火盆里的炭快没了。城下的风里，有声音。</p>
+          </div>
+
+          <div class="entry"><span class="lead">三更</span>
+<p>你侧过耳朵。</p>
+<p>风里有声音。不是风。像有人在墙里数数——一、二、三……数到七，停了。过一会儿，又从头数。</p>
+<p>阿六敦也在听。他往火盆那边挪了挪，说：</p>
+<div class="quote">「别听。听了就退不回去了。」</div>
+          </div>
+
+          <div class="entry"><span class="lead">墙根</span>
+<p>你从垛口往下看。城下是雪，白得没有边。有一处雪不落——就在墙根外三丈，一块黑地，干干的，像那里有个屋顶。</p>
+<div class="sys"><b>提示</b>　风从那里过，声音是空的。<span class="mono">〔可做：看 / 听 / 添炭 / 下城〕</span></div>
+          </div>
+
+          <div class="entry"><span class="lead">物证</span>
+<p>雪薄下去的地方，露出一块石板的半个面。字不是今人的楷书，是更老的隶书：</p>
+<div class="paper">
+  <div class="ptitle">怀朔镇 · 第三烽 · 地基石</div>
+  北门第二柱。<br>天地相绝，勿启。
+  <div class="seal">断<br>天</div>
+</div>
+<p>你正看清最后一个字，身后有人说话。队主不知什么时候下来的，站在雪里，没穿大衣。</p>
+<div class="quote">「我阿爷说，咱守的不是边。」<br>「边是给朝廷看的。」<br>「咱守的是底下那根梁。」</div>
+          </div>
+        </div>
+
+        <aside class="dash" id="dash">
+          <h3>仪</h3>
+          <div class="stat"><div class="lab"><span>气血</span><b id="hp">42/42</b></div><div class="bar"><i id="hpbar" style="width:100%"></i></div></div>
+          <div class="stat"><div class="lab"><span>内息</span><b id="qi">3/10</b></div><div class="bar qing"><i id="qibar" style="width:30%"></i></div></div>
+          <div class="stat"><div class="lab"><span>体力</span><b id="st">6/10</b></div><div class="bar jin"><i id="stbar" style="width:60%"></i></div></div>
+          <div class="statusline" id="status">冻伤（轻）</div>
+
+          <div class="sub">势力态度</div>
+          <div class="fac"><span><i class="dot d-neu"></i>怀朔军府</span><span>中</span></div>
+          <div class="fac"><span><i class="dot d-neu"></i>洛阳旧贵</span><span>—</span></div>
+          <div class="fac"><span><i class="dot d-neu"></i>六镇旧部</span><span>中</span></div>
+
+          <div class="ember" id="ember">仙路余烬 ···</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 舆图 -->
+    <section class="view" id="view-map">
+      <div class="mapwrap">
+        <svg viewBox="0 0 640 420" role="img" aria-label="北朝舆图">
+          <path class="edge" d="M110 90 L250 120 L360 150 L470 200"/>
+          <path class="edge" d="M250 120 L300 210 L360 150"/>
+          <path class="edge" d="M360 150 L400 300 L300 340"/>
+          <path class="edge" d="M470 200 L520 300 L400 300"/>
+          <path class="edge" d="M300 340 L400 300"/>
+          <g class="node on" data-name="怀朔镇" data-desc="六镇之一。你在这里长大，也在这里第一次听见墙里的声音。">
+            <circle cx="110" cy="90" r="5"></circle><text x="122" y="94">怀朔镇</text>
+          </g>
+          <g class="node" data-name="武川镇" data-desc="六镇中最西的一镇。宇文泰从这里的风沙里走出来。">
+            <circle cx="190" cy="60" r="4"></circle><text x="200" y="64" style="font-size:9.5px">武川镇</text>
+          </g>
+          <g class="node" data-name="晋阳" data-desc="高欢的霸府。粮、马、刀，都从这里发出去。">
+            <circle cx="250" cy="120" r="5"></circle><text x="262" y="124">晋阳</text>
+          </g>
+          <g class="node" data-name="洛阳" data-desc="永宁寺塔还没烧。城里的人在谈玄，城外的人在挨饿。">
+            <circle cx="360" cy="150" r="5"></circle><text x="372" y="154">洛阳</text>
+          </g>
+          <g class="node" data-name="邺城" data-desc="河北的中心。葛荣在这里败亡，高洋在这里建国。">
+            <circle cx="470" cy="200" r="4"></circle><text x="482" y="204">邺城</text>
+          </g>
+          <g class="node" data-name="长安" data-desc="关陇的根。宇文泰在这里编户口、立府兵。">
+            <circle cx="300" cy="340" r="4"></circle><text x="312" y="344" style="font-size:9.5px">长安</text>
+          </g>
+          <g class="node" data-name="建康" data-desc="江左的繁华。这里的读书人都在谈玄，没人谈守城。">
+            <circle cx="520" cy="300" r="4"></circle><text x="532" y="304">建康</text>
+          </g>
+        </svg>
+        <div class="timeline"><span>523 六镇</span><span>534 分裂</span><span>547 高欢卒</span><span>589 一统</span></div>
+      </div>
+      <div class="mapinfo" id="mapinfo"><h4>怀朔镇</h4><p>六镇之一。你在这里长大，也在这里第一次听见墙里的声音。</p></div>
+    </section>
+
+    <!-- 抄本 -->
+    <section class="view" id="view-codex">
+      <div class="codexbar">
+        <button class="vbtn on" data-v="jia">甲本 · 阙氏</button>
+        <button class="vbtn" data-v="bing">丙本 · 军府</button>
+        <button class="vbtn" data-v="yi">乙本 · 秘府</button>
+        <button class="toggle" id="noteToggle">隐藏批注</button>
+      </div>
+      <div class="codex">
+        <div class="scrollpaper">
+          <div class="vtext" id="codexText"></div>
+        </div>
+        <div class="notes" id="codexNotes"></div>
+      </div>
+      <div class="you">你也可以在这卷上留一句批：<br><br>
+        <button>信</button><button>疑</button><button>禁</button><button>用</button><button>藏</button><button>化</button><button>笑</button>
+      </div>
+    </section>
+
+    <!-- 人物 -->
+    <section class="view" id="view-people">
+      <div class="cards">
+        <div class="card"><span class="tag">正史</span><h4>斛律伏连</h4><p>第三烽队主。戍此十七年。夜里总把炭拨得很轻，像怕惊动墙里的东西。</p></div>
+        <div class="card"><span class="tag">虚构</span><h4>阿六敦</h4><p>十七岁，白翎会未来的会首。知道"梁断了人就反"，但不知道梁是什么。</p></div>
+        <div class="card"><span class="tag">征史</span><h4>高欢</h4><p>怀朔镇出身。此时还只是个军中少年。你会在十年后的韩陵见到他。</p></div>
+        <div class="card"><span class="tag">暗线</span><h4>阙守拙</h4><p>司天氏执灯人。祖训：守，勿启。他守了三十年，连门在哪儿都不知道。</p></div>
+      </div>
+    </section>
+
+    <!-- 年表 -->
+    <section class="view" id="view-chron">
+      <div class="cards">
+        <div class="card"><span class="tag">523</span><h4>沃野起事</h4><p>破六韩拔陵杀镇将。六镇俱反。火光在西北烧了一夜。</p></div>
+        <div class="card"><span class="tag">524</span><h4>怀朔城破</h4><p>你在这里第一次看见死人。城墙上那三根铁柱，被雪埋了一半。</p></div>
+        <div class="card"><span class="tag">528</span><h4>河阴之变</h4><p>尔朱荣入洛，百官死者二千余。你在城外，只知道进城的人都没出来。</p></div>
+        <div class="card"><span class="tag">547</span><h4>高欢卒</h4><p>玉壁城下，斛律金唱《敕勒歌》。高欢跟着唱，唱到一半流泪。</p></div>
+      </div>
+      <div style="margin-top:16px" class="banner">年表原型 · 后日谈将以《洛阳伽蓝记》的腔调结算</div>
+    </section>
+  </main>
+
+  <footer class="choices" id="choices">
+    <div class="inner">
+      <div class="hint"><span>抉择</span><button id="foldBtn">收起</button></div>
+      <div class="cgrid" id="cgrid">
+        <button class="choice" data-c="1">出城看看<small>雪夜里，那三个人还在墙根</small></button>
+        <button class="choice" data-c="2">叫醒阿六敦<small>他好像早就知道会这样</small></button>
+        <button class="choice" data-c="3">添炭守夜<small>火不热，但你不想动</small></button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ---------- 页签 ---------- */
+const tabs=document.querySelectorAll('.tab');
+const views={story:['view-story',1],map:['view-map',0],codex:['view-codex',0],people:['view-people',0],chron:['view-chron',0]};
+function show(v){
+  tabs.forEach(t=>t.classList.toggle('on',t.dataset.view===v));
+  Object.entries(views).forEach(([k,[id]])=>{
+    document.getElementById(id).classList.toggle('on',k===v);
+  });
+  document.getElementById('choices').style.display=views[v][1]?'':'none';
+}
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.view)));
+
+/* ---------- 拨盘 ---------- */
+let hp=42,maxHp=42,qi=3,maxQi=10,st=6,maxSt=10;
+function render(){
+  document.getElementById('hp').textContent=hp+'/'+maxHp;
+  document.getElementById('hpbar').style.width=(hp/maxHp*100)+'%';
+  document.getElementById('qi').textContent=qi+'/'+maxQi;
+  document.getElementById('qibar').style.width=(qi/maxQi*100)+'%';
+  document.getElementById('st').textContent=st+'/'+maxSt;
+  document.getElementById('stbar').style.width=(st/maxSt*100)+'%';
+}
+render();
+
+/* ---------- 抉择 ---------- */
+const outcomes=[
+ {hp:0,st:-1,qi:0,status:'冻伤（中）',text:'你从城门缝里侧身出去。雪没过脚踝。墙根那三个人缩着，冻得像两块石头。你看见其中一个人的靴子上，有邻烽的标记。',
+  quote:'「沃野已经反了！你们守什么守！」'},
+ {hp:0,st:-1,qi:0,status:'冻伤（轻）',text:'你摇醒阿六敦。他没有问为什么，只是坐起来，把刀放到手边。',
+  quote:'「梁断了，雪就不化，草就不长。」\n「人就得反。」'},
+ {hp:-2,st:1,qi:1,status:'冻伤（轻）',text:'你把最后一点炭拨进火盆。火亮了一下。你伸手过去，不烫。但你觉得冷，冷得从骨头里往外冒。',
+  quote:'「今儿这火，不热。」'}
+];
+const cgrid=document.getElementById('cgrid');
+cgrid.addEventListener('click',e=>{
+  const b=e.target.closest('.choice'); if(!b||b.disabled) return;
+  const o=outcomes[+b.dataset.c-1];
+  hp=Math.max(0,hp+o.hp); st=Math.max(0,st+o.st); qi=Math.min(maxQi,qi+o.qi);
+  document.getElementById('status').textContent=o.status;
+  render();
+  if(o.hp<0||o.st<0) document.getElementById('ember').textContent='仙路余烬 ▁▁▂';
+  if(o.hp<0) document.getElementById('ember').classList.add('on');
+
+  const story=document.getElementById('story');
+  const d=document.createElement('div'); d.className='entry';
+  d.innerHTML='<span class="lead">你选择了</span><p>'+o.text+'</p>'+
+    (o.quote?'<div class="quote">'+o.quote.replace(/\n/g,'<br>')+'</div>':'')+
+    '<div class="sys">原型到此为止。<b>继续写下去，就是第一章。</b></div>';
+  story.appendChild(d);
+  d.scrollIntoView({behavior:'smooth',block:'start'});
+  [...cgrid.querySelectorAll('.choice')].forEach(x=>x.disabled=true);
+});
+
+/* ---------- 折叠 ---------- */
+const choices=document.getElementById('choices');
+document.getElementById('foldBtn').addEventListener('click',e=>{
+  choices.classList.toggle('folded');
+  e.target.textContent=choices.classList.contains('folded')?'展开':'收起';
+});
+
+/* ---------- 仪抽屉（手机） ---------- */
+document.getElementById('dashBtn').addEventListener('click',()=>{
+  document.getElementById('dash').scrollIntoView({behavior:'smooth'});
+});
+
+/* ---------- 舆图 ---------- */
+const mapinfo=document.getElementById('mapinfo');
+document.querySelectorAll('.node').forEach(n=>{
+  n.addEventListener('click',()=>{
+    document.querySelectorAll('.node').forEach(x=>x.classList.remove('on'));
+    n.classList.add('on');
+    mapinfo.innerHTML='<h4>'+n.dataset.name+'</h4><p>'+n.dataset.desc+'</p>';
+  });
+});
+
+/* ---------- 抄本 ---------- */
+const codex={
+ jia:{
+  text:'太初有门，门有上下。上者天，下者地，中者人。<span class="gap"></span>门未绝时，人可上，神可下，往来如市。<span class="gap"></span>有能者曰殳，吹气成风，风过百里，麦尽偃。<span class="gap"></span>有能者曰祝，取火于无火之地，火不燃薪而燃影。<span class="gap"></span>有能者曰医，断者续，死者坐，起而问：「饭未？」<span class="gap"></span>门之绝，颛顼命重司天，黎司地，键牡各归其位。<span class="gap"></span>守者世<span class="em">三</span>，其一在北，其一在南，其一不知所往。<span class="gap"></span>岁在鹑火，星陨于野，门启<span class="em">三分</span>。<span class="gap"></span>后人守之，勿启，勿凿，勿以问天。',
+  notes:[
+   ['zhu','阙辛 · 战国','市者，交易也。吾行三千里，见三祠，皆无门。祠中有石人二，无面。'],
+   ['mo','阙石 · 秦','海上有门，无柱。卢生不敢近，吾亦不敢。归而父怒，削吾名于简。'],
+   ['mo','阙季 · 西汉','祖上所见，今皆不见。岂门亦老？抑传者妄也？'],
+   ['tan','阙无咎 · 东晋','本多而真少。吾家藏三本，两本互异。削改处最可信——改的人心里有怕。'],
+   ['zhu','阙守拙 · 北魏','祖训：守，勿启。我守了三十年，连门在哪儿都不知道了。']
+  ]
+ },
+ bing:{
+  text:'太初有门，门有上下。上者天，下者地，中者人。<span class="gap"></span>门未绝时，人可上，神可下，往来如市。<span class="gap"></span>有能者曰殳，吹气成风，风过百里，麦尽偃。<span class="gap"></span>有能者曰祝，取火于无火之地，火不燃薪而燃影。<span class="gap"></span>有能者曰医，断者续，死者坐，起而问：「饮未？」<span class="gap"></span>门之绝，颛顼命重司天，黎司地，键牡各归其位。<span class="gap"></span>守者世<span class="diff">二</span>，其一在北，其一在南。<span class="gap"></span>岁在鹑火，星陨于野，门启<span class="diff">三夕</span>。<span class="gap"></span>后人守之，勿启，勿凿，勿以问天。',
+  notes:[
+   ['mo','寇谦之 · 北魏初','"往来如市"四字可惊。市者，交易也。人与神交易，其所偿者何？'],
+   ['mo','高欢 · 东魏','能上下者，可为间。能往者必能归。'],
+   ['mo','高澄 · 东魏','父言误。能归者未必能往。'],
+   ['mo','温子升 · 东魏','校：祖本作"饭未"，此本作"饮未"。一字之差，死者所问者，由食变为水。'],
+   ['mo','高欢 · 东魏','二处已知，第三处在何处？问阙家。']
+  ]
+ },
+ yi:{
+  text:'太初有门，门有上下。上者天，下者地，中者人。<span class="gap"></span>门未绝时，人可上，神可下，往来如市。<span class="gap"></span>有能者曰医，断者续，死者坐，起而问：「饭未？」<span class="gap"></span>门之绝，颛顼命重司天，黎司地，键牡各归其位。<span class="gap"></span>守者世三，其一在北，其一在南，其一<span class="diff">在宫中</span>。<span class="gap"></span>岁在鹑火，星陨于野，门启三分。<span class="gap"></span>后人守之，勿启，勿凿，<span class="diff">勿以问天</span>。',
+  notes:[
+   ['zhu','陶弘景 · 梁（转录）','有市必有税。读之则有责。'],
+   ['zhu','萧衍 · 梁','此皆魔说。魔能惑人，不能度人。'],
+   ['zhu','萧绎 · 梁','"不知所往"者，在宫中。'],
+   ['zhu','萧绎 · 梁','"勿以问天"四字，朱笔划去。旁批：天可问。予已问之，无应。']
+  ]
+ }
+};
+function renderCodex(k){
+  const c=codex[k];
+  document.getElementById('codexText').innerHTML=c.text;
+  const box=document.getElementById('codexNotes');
+  box.innerHTML='';
+  c.notes.forEach((n,i)=>{
+    const d=document.createElement('div');
+    d.className='note '+n[0];
+    d.style.animationDelay=(i*80)+'ms';
+    d.innerHTML='<span class="who">'+n[1]+'</span>'+n[2];
+    box.appendChild(d);
+  });
+  box.classList.remove('hide');
+  document.getElementById('noteToggle').textContent='隐藏批注';
+}
+document.querySelectorAll('.vbtn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.vbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    renderCodex(b.dataset.v);
+  });
+});
+document.getElementById('noteToggle').addEventListener('click',e=>{
+  const box=document.getElementById('codexNotes');
+  box.classList.toggle('hide');
+  e.target.textContent=box.classList.contains('hide')?'显示批注':'隐藏批注';
+});
+renderCodex('jia');
+
+/* ---------- 雪 ---------- */
+(function(){
+  const cv=document.getElementById('snow'),ctx=cv.getContext('2d');
+  let W,H,flakes=[];
+  function resize(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'}
+  function init(){flakes=Array.from({length:46},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.1+.5)*devicePixelRatio,v:(Math.random()*.35+.15)*devicePixelRatio,d:Math.random()*Math.PI*2}))}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(const f of flakes){
+      f.y+=f.v; f.x+=Math.sin(f.d+=0.004)*0.25*devicePixelRatio;
+      if(f.y>H){f.y=-4;f.x=Math.random()*W}
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fillStyle='rgba(231,223,206,.5)';ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  addEventListener('resize',()=>{resize();init()});
+  resize();init();draw();
+})();
+</script>
+</body>
+</html>
