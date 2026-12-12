@@ -170,6 +170,51 @@ main{flex:1;display:block;margin-top:16px}
 .card p{margin:0;font-family:var(--f-ui);font-size:12.5px;color:var(--paper-dim);line-height:1.7}
 .tag{display:inline-block;font-family:var(--f-ui);font-size:10.5px;letter-spacing:.08em;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:6px}
 .banner{border:1px dashed var(--line);border-radius:6px;padding:26px 20px;text-align:center;color:var(--faint);font-family:var(--f-ui);font-size:13px;letter-spacing:.06em}
+/* ---------- 手机适配：放大触摸目标 ---------- */
+.dash-close{display:none}
+.dash-scrim{display:none;position:fixed;inset:0;background:rgba(8,7,5,.62);z-index:25;opacity:0;pointer-events:none;transition:opacity .25s}
+.dash-scrim.on{opacity:1;pointer-events:auto}
+@media(max-width:899px){
+  body{font-size:16.5px}
+  .app{padding:0 12px 136px}
+  .top{padding:14px 2px 10px;gap:10px}
+  .era{font-size:13.5px}
+  .loc{font-size:12.5px}
+  .ibtn{min-height:40px;padding:8px 16px;font-size:13.5px}
+  .tabs{margin-top:8px}
+  .tab{padding:12px 14px;font-size:14px}
+  .story{font-size:16.5px}
+  .quote{font-size:16px}
+  .paper{font-size:16px;padding:18px}
+  .sys{font-size:13.5px}
+  .choices{padding:12px 12px calc(14px + env(safe-area-inset-bottom))}
+  .choices .hint{font-size:12px}
+  .cgrid{grid-template-columns:1fr;gap:9px}
+  .choice{padding:15px 16px;font-size:16.5px;min-height:56px}
+  .choice small{font-size:12.5px;margin-top:4px}
+  .vbtn{min-height:40px;padding:8px 15px;font-size:13px}
+  .codexbar{gap:8px}
+  .toggle{min-height:40px;padding:8px 12px;font-size:13px;border:1px solid var(--line);border-radius:999px;text-decoration:none}
+  .vtext{max-height:58vh;font-size:16px}
+  .trans p{font-size:16px}
+  .note{font-size:15.5px;padding:8px 0 8px 13px}
+  .note .who{font-size:12px;padding:5px 0}
+  .you button{min-height:42px;padding:9px 14px;font-size:13px}
+  .modal-x{font-size:26px;padding:10px;right:6px;top:4px}
+  .mapinfo h4{font-size:18px}
+  .mapinfo p{font-size:13.5px}
+  .dot{width:8px;height:8px}
+  .dash{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:26;margin:0;max-height:74vh;overflow:auto;border-radius:14px 14px 0 0;background:#17140f;border:1px solid var(--line);border-bottom:none;padding:20px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .26s ease;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+  .dash.on{transform:none}
+  .dash-scrim{display:block}
+  .dash-close{display:block;position:absolute;right:14px;top:12px;background:none;border:1px solid var(--line);border-radius:999px;color:var(--paper-dim);font-family:var(--f-ui);font-size:12.5px;padding:7px 14px;min-height:38px;cursor:pointer}
+  .dash{position:fixed}
+  .dash h3{font-size:12px;margin-bottom:14px}
+  .stat .lab{font-size:13px}
+  .statusline{font-size:13px}
+  .fac{font-size:13px;padding:5px 0}
+  .ember{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -228,6 +273,7 @@ main{flex:1;display:block;margin-top:16px}
         </div>
 
         <aside class="dash" id="dash">
+          <button class="dash-close" id="dashClose">收起</button>
           <h3>仪</h3>
           <div class="stat"><div class="lab"><span>气血</span><b id="hp">42/42</b></div><div class="bar"><i id="hpbar" style="width:100%"></i></div></div>
           <div class="stat"><div class="lab"><span>内息</span><b id="qi">3/10</b></div><div class="bar qing"><i id="qibar" style="width:30%"></i></div></div>
@@ -281,12 +327,12 @@ main{flex:1;display:block;margin-top:16px}
     </section>
 
     <!-- 抄本 -->
-    <section class="view" id="view-codex">
+    <section class="view show-trans" id="view-codex">
       <div class="codexbar">
         <button class="vbtn on" data-v="jia">甲本 · 阙氏</button>
         <button class="vbtn" data-v="bing">丙本 · 军府</button>
         <button class="vbtn" data-v="yi">乙本 · 秘府</button>
-        <button class="toggle" id="transToggle">今译</button>
+        <button class="toggle" id="transToggle">收起今译</button>
         <button class="toggle" id="noteToggle">隐藏批注</button>
       </div>
       <div class="codex">
@@ -335,6 +381,8 @@ main{flex:1;display:block;margin-top:16px}
       </div>
     </div>
   </footer>
+
+  <div class="dash-scrim" id="dashScrim"></div>
 
   <div class="modal" id="pm" aria-hidden="true">
     <div class="modal-bg"></div>
@@ -411,9 +459,15 @@ document.getElementById('foldBtn').addEventListener('click',e=>{
 });
 
 /* ---------- 仪抽屉（手机） ---------- */
+const dash=document.getElementById('dash');
+const scrim=document.getElementById('dashScrim');
+function closeDash(){dash.classList.remove('on');scrim.classList.remove('on')}
 document.getElementById('dashBtn').addEventListener('click',()=>{
-  document.getElementById('dash').scrollIntoView({behavior:'smooth'});
+  const on=dash.classList.toggle('on');
+  scrim.classList.toggle('on',on);
 });
+scrim.addEventListener('click',closeDash);
+document.getElementById('dashClose').addEventListener('click',closeDash);
 
 /* ---------- 舆图 ---------- */
 const mapinfo=document.getElementById('mapinfo');
