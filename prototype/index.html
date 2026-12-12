@@ -215,6 +215,28 @@ main{flex:1;display:block;margin-top:16px}
   .fac{font-size:13px;padding:5px 0}
   .ember{font-size:12px}
 }
+/* ---------- 手机应用式外壳 ---------- */
+.tabbar,.statusstrip{display:none}
+@media(max-width:899px){
+  .tabs{display:none}
+  .top .ibtn{display:none}
+  .app{padding-bottom:320px}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:24;background:rgba(18,15,11,.98);border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+  .tb{flex:1;background:none;border:none;color:var(--faint);font-family:var(--f-ui);display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 5px;min-height:54px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tb span{font-family:var(--f-title);font-size:16px;line-height:1.1}
+  .tb small{font-size:10px;letter-spacing:.06em}
+  .tb.on{color:var(--jin)}
+  .tb:active{opacity:.7}
+  .statusstrip{display:flex;position:fixed;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:23;background:rgba(24,20,15,.94);border:1px solid var(--line);border-radius:12px;padding:8px 11px;gap:9px;align-items:center;backdrop-filter:blur(6px);cursor:pointer}
+  .ss-item{flex:1;display:flex;align-items:center;gap:5px;font-family:var(--f-ui);font-size:10.5px;color:var(--faint);min-width:0}
+  .ss-bar{flex:1;height:4px;background:#241f19;border-radius:2px;overflow:hidden;min-width:24px}
+  .ss-bar i{display:block;height:100%;background:var(--zhu);border-radius:2px;transition:width .4s}
+  .ss-bar.qi i{background:var(--qing)} .ss-bar.st i{background:var(--jin)}
+  .ss-state{font-family:var(--f-ui);font-size:10.5px;color:var(--zhu2);white-space:nowrap}
+  .ss-arrow{color:var(--faint);font-size:13px}
+  .choices,.choices.folded{bottom:calc(112px + env(safe-area-inset-bottom))}
+  .choices{background:linear-gradient(to top,rgba(18,16,12,.99) 55%,rgba(18,16,12,.96) 85%,rgba(18,16,12,.7))}
+}
 </style>
 </head>
 <body>
@@ -382,6 +404,22 @@ main{flex:1;display:block;margin-top:16px}
     </div>
   </footer>
 
+  <div class="statusstrip" id="statusStrip">
+    <div class="ss-item"><span>血</span><div class="ss-bar"><i id="miniHp" style="width:100%"></i></div></div>
+    <div class="ss-item"><span>息</span><div class="ss-bar qi"><i id="miniQi" style="width:30%"></i></div></div>
+    <div class="ss-item"><span>力</span><div class="ss-bar st"><i id="miniSt" style="width:60%"></i></div></div>
+    <div class="ss-state" id="miniState">冻伤</div>
+    <div class="ss-arrow">⌃</div>
+  </div>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tb on" data-view="story"><span>记</span><small>行记</small></button>
+    <button class="tb" data-view="map"><span>图</span><small>舆图</small></button>
+    <button class="tb" data-view="codex"><span>本</span><small>抄本</small></button>
+    <button class="tb" data-view="people"><span>人</span><small>人物</small></button>
+    <button class="tb" data-view="chron"><span>年</span><small>年表</small></button>
+  </nav>
+
   <div class="dash-scrim" id="dashScrim"></div>
 
   <div class="modal" id="pm" aria-hidden="true">
@@ -399,16 +437,16 @@ main{flex:1;display:block;margin-top:16px}
 
 <script>
 /* ---------- 页签 ---------- */
-const tabs=document.querySelectorAll('.tab');
+const tabBtns=document.querySelectorAll('[data-view]');
 const views={story:['view-story',1],map:['view-map',0],codex:['view-codex',0],people:['view-people',0],chron:['view-chron',0]};
 function show(v){
-  tabs.forEach(t=>t.classList.toggle('on',t.dataset.view===v));
+  tabBtns.forEach(t=>t.classList.toggle('on',t.dataset.view===v));
   Object.entries(views).forEach(([k,[id]])=>{
     document.getElementById(id).classList.toggle('on',k===v);
   });
   document.getElementById('choices').style.display=views[v][1]?'':'none';
 }
-tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.view)));
+tabBtns.forEach(t=>t.addEventListener('click',()=>show(t.dataset.view)));
 
 /* ---------- 拨盘 ---------- */
 let hp=42,maxHp=42,qi=3,maxQi=10,st=6,maxSt=10;
@@ -419,6 +457,10 @@ function render(){
   document.getElementById('qibar').style.width=(qi/maxQi*100)+'%';
   document.getElementById('st').textContent=st+'/'+maxSt;
   document.getElementById('stbar').style.width=(st/maxSt*100)+'%';
+  document.getElementById('miniHp').style.width=(hp/maxHp*100)+'%';
+  document.getElementById('miniQi').style.width=(qi/maxQi*100)+'%';
+  document.getElementById('miniSt').style.width=(st/maxSt*100)+'%';
+  document.getElementById('miniState').textContent=document.getElementById('status').textContent;
 }
 render();
 
@@ -468,6 +510,10 @@ document.getElementById('dashBtn').addEventListener('click',()=>{
 });
 scrim.addEventListener('click',closeDash);
 document.getElementById('dashClose').addEventListener('click',closeDash);
+document.getElementById('statusStrip').addEventListener('click',()=>{
+  dash.classList.add('on');
+  scrim.classList.add('on');
+});
 
 /* ---------- 舆图 ---------- */
 const mapinfo=document.getElementById('mapinfo');
