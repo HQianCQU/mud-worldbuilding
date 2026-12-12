@@ -200,11 +200,12 @@ function syncCombatToInk(c: Combat): void {
   story.variablesState['qi'] = c.player.qi
 }
 
-function pushCombatLog(text: string): void {
+function pushCombatLog(text: string): HTMLElement {
   const p = document.createElement('p')
   p.className = 'para combatlog'
   p.appendChild(renderInline(text))
   ui.story.appendChild(p)
+  return p
 }
 
 function updateCombatHud(): void {
@@ -245,17 +246,26 @@ function startCombat(): void {
   combat = new Combat({ hp, maxHp: maxhp, pin, weapon, armorName: armor, st, qi, enemy: pendingEnemy })
   const w = WEAPONS[weapon] ?? WEAPONS.dao
   pushParagraph(`〔兵器：${w.name} · 护具：${armor} · 品级：${pin} 品〕`)
-  for (const line of combat.log) pushCombatLog(line)
+  let firstLog: HTMLElement | null = null
+  for (const line of combat.log) {
+    const node = pushCombatLog(line)
+    if (!firstLog) firstLog = node
+  }
   combatLogCursor = combat.log.length
   updateCombatHud()
   renderCombatMoves()
+  if (firstLog) scrollToElement(firstLog, 'auto')
 }
 
 function doCombatMove(id: string): void {
   const c = combat
   if (!c || c.result) return
   c.act(id)
-  for (let i = combatLogCursor; i < c.log.length; i++) pushCombatLog(c.log[i])
+  let firstNew: HTMLElement | null = null
+  for (let i = combatLogCursor; i < c.log.length; i++) {
+    const node = pushCombatLog(c.log[i])
+    if (!firstNew) firstNew = node
+  }
   combatLogCursor = c.log.length
   syncCombatToInk(c)
   renderStatus()
@@ -263,9 +273,11 @@ function doCombatMove(id: string): void {
   updateCombatHud()
   if (c.result) {
     finishCombat()
+    if (firstNew) scrollToElement(firstNew, 'smooth')
     return
   }
   renderCombatMoves()
+  if (firstNew) scrollToElement(firstNew, 'smooth')
 }
 
 function finishCombat(): void {
