@@ -89,6 +89,55 @@ html { scroll-padding-bottom: 340px; }
   color: var(--faint);
   letter-spacing: 0.02em;
 }
+
+/* 名词 */
+.term {
+  color: var(--jin);
+  border-bottom: 1px dotted rgba(198, 161, 91, 0.55);
+  padding-bottom: 1px;
+  cursor: pointer;
+  transition: 0.16s;
+}
+.term:hover,
+.term:focus-visible {
+  border-bottom-color: var(--jin);
+  background: rgba(198, 161, 91, 0.09);
+  outline: none;
+}
+
+/* 对白 */
+.para.speech {
+  padding-left: 0.95em;
+  border-left: 2px solid var(--line);
+  color: #d8cfba;
+}
+
+/* 名词弹层 */
+.modal { position: fixed; inset: 0; z-index: 30; display: none; }
+.modal.on { display: block; }
+.modal-bg { position: absolute; inset: 0; background: rgba(8, 7, 5, 0.74); backdrop-filter: blur(2px); }
+.modal-card {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 460px;
+  background: #1b1712;
+  border: 1px solid var(--line);
+  border-radius: 10px 10px 0 0;
+  padding: 24px 20px calc(22px + env(safe-area-inset-bottom));
+  animation: sheet 0.24s ease;
+}
+@media (min-width: 700px) {
+  .modal-card { top: 50%; bottom: auto; transform: translate(-50%, -50%); border-radius: 8px; padding: 26px; animation: pop 0.2s ease; }
+}
+@keyframes sheet { from { transform: translate(-50%, 26px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+@keyframes pop { from { transform: translate(-50%, -46%); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
+.modal-x { position: absolute; right: 8px; top: 4px; background: none; border: none; color: var(--faint); font-size: 24px; padding: 8px 12px; cursor: pointer; line-height: 1; }
+.pm-tag { font-family: var(--f-ui); font-size: 10.5px; letter-spacing: 0.14em; color: var(--jin); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; display: inline-block; margin-bottom: 8px; }
+.pm-name { font-family: var(--f-story); font-weight: 500; font-size: 20px; margin: 0 0 10px; color: var(--paper); }
+.pm-desc { margin: 0; font-size: 14.5px; line-height: 1.85; color: #cfc6b1; }
 @keyframes rise {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: none; }

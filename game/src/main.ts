@@ -1,6 +1,7 @@
 import './style.css'
 import { Compiler } from 'inkjs/full'
 import inkSource from '../content/prologue.ink?raw'
+import { GLOSSARY } from './glossary'
 
 const SAVE_KEY = 'duantianlu.save.v1'
 
@@ -23,6 +24,26 @@ let story: any = null
 let day = 1
 let ended = false
 
+const termModal = byId<HTMLElement>('termModal')
+const termTag = byId<HTMLElement>('termTag')
+const termName = byId<HTMLElement>('termName')
+const termDesc = byId<HTMLElement>('termDesc')
+
+function openTerm(name: string): void {
+  const t = GLOSSARY[name]
+  if (!t) return
+  termTag.textContent = t.tag ?? ''
+  termName.textContent = t.title
+  termDesc.textContent = t.body
+  termModal.classList.add('on')
+  termModal.setAttribute('aria-hidden', 'false')
+}
+
+function closeTerm(): void {
+  termModal.classList.remove('on')
+  termModal.setAttribute('aria-hidden', 'true')
+}
+
 function compile(): void {
   const compiler = new Compiler(inkSource)
   story = compiler.Compile()
@@ -39,10 +60,43 @@ function toast(msg: string): void {
   window.setTimeout(() => ui.toast.classList.remove('show'), 1600)
 }
 
+const TERMS = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length)
+
+function renderInline(text: string): DocumentFragment {
+  const frag = document.createDocumentFragment()
+  let i = 0
+  while (i < text.length) {
+    let next = -1
+    let matched = ''
+    for (const term of TERMS) {
+      const idx = text.indexOf(term, i)
+      if (idx >= 0 && (next < 0 || idx < next)) {
+        next = idx
+        matched = term
+      }
+    }
+    if (next < 0) {
+      frag.appendChild(document.createTextNode(text.slice(i)))
+      break
+    }
+    if (next > i) frag.appendChild(document.createTextNode(text.slice(i, next)))
+    const span = document.createElement('span')
+    span.className = 'term'
+    span.dataset.term = matched
+    span.setAttribute('role', 'button')
+    span.tabIndex = 0
+    span.textContent = matched
+    frag.appendChild(span)
+    i = next + matched.length
+  }
+  return frag
+}
+
 function pushParagraph(text: string): void {
   const p = document.createElement('p')
-  p.className = 'para'
-  p.textContent = text
+  const speech = /^["「『]/.test(text) || /["」』]$/.test(text)
+  p.className = speech ? 'para speech' : 'para'
+  p.appendChild(renderInline(text))
   ui.story.appendChild(p)
 }
 
@@ -194,6 +248,25 @@ function load(): void {
 function boot(): void {
   ui.btnSave.addEventListener('click', save)
   ui.btnLoad.addEventListener('click', load)
+
+  ui.story.addEventListener('click', (e) => {
+    const hit = (e.target as HTMLElement).closest('.term') as HTMLElement | null
+    if (hit?.dataset.term) openTerm(hit.dataset.term)
+  })
+  ui.story.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    const hit = (e.target as HTMLElement).closest('.term') as HTMLElement | null
+    if (hit?.dataset.term) {
+      e.preventDefault()
+      openTerm(hit.dataset.term)
+    }
+  })
+  byId<HTMLElement>('termBg').addEventListener('click', closeTerm)
+  byId<HTMLElement>('termClose').addEventListener('click', closeTerm)
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeTerm()
+  })
+
   try {
     compile()
     next()
