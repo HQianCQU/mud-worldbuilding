@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>断天录 · 序章</title>
+</head>
+<body>
+  <div id="app">
+    <header class="top">
+      <div class="era"><b id="year">523</b><span id="season">正光四年 · 冬</span></div>
+      <div class="loc" id="place">怀朔镇 · 第三烽燧</div>
+      <div class="sp"></div>
+      <button class="ibtn" id="btnSave">存</button>
+      <button class="ibtn" id="btnLoad">读</button>
+    </header>
+
+    <main id="story" class="story" aria-live="polite"></main>
+
+    <footer class="choices" id="choices"></footer>
+
+    <div class="statusstrip" id="status">
+      <div class="ss-item"><span>血</span><div class="ss-bar"><i id="barHp"></i></div></div>
+      <div class="ss-item"><span>息</span><div class="ss-bar qi"><i id="barQi"></i></div></div>
+      <div class="ss-item"><span>力</span><div class="ss-bar st"><i id="barSt"></i></div></div>
+      <div class="ss-day" id="day">第 1 日</div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

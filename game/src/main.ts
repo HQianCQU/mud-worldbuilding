@@ -1,0 +1,190 @@
+import './style.css'
+import { Compiler } from 'inkjs/full'
+import inkSource from '../content/prologue.ink?raw'
+
+const SAVE_KEY = 'duantianlu.save.v1'
+
+const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+
+const ui = {
+  story: byId<HTMLElement>('story'),
+  choices: byId<HTMLElement>('choices'),
+  place: byId<HTMLElement>('place'),
+  day: byId<HTMLElement>('day'),
+  barHp: byId<HTMLElement>('barHp'),
+  barQi: byId<HTMLElement>('barQi'),
+  barSt: byId<HTMLElement>('barSt'),
+  toast: byId<HTMLElement>('toast'),
+  btnSave: byId<HTMLButtonElement>('btnSave'),
+  btnLoad: byId<HTMLButtonElement>('btnLoad')
+}
+
+let story: any = null
+let day = 1
+let ended = false
+
+function compile(): void {
+  const compiler = new Compiler(inkSource)
+  story = compiler.Compile()
+  day = 1
+  ended = false
+  ui.story.innerHTML = ''
+  ui.choices.innerHTML = ''
+  ui.choices.classList.remove('end')
+}
+
+function toast(msg: string): void {
+  ui.toast.textContent = msg
+  ui.toast.classList.add('show')
+  window.setTimeout(() => ui.toast.classList.remove('show'), 1600)
+}
+
+function pushParagraph(text: string): void {
+  const p = document.createElement('p')
+  p.className = 'para'
+  p.textContent = text
+  ui.story.appendChild(p)
+  ui.story.scrollTop = ui.story.scrollHeight
+}
+
+function handleTags(tags: string[]): void {
+  for (const raw of tags) {
+    const s = raw.trim()
+    const i = s.indexOf(':')
+    const key = i < 0 ? s : s.slice(0, i)
+    const val = i < 0 ? '' : s.slice(i + 1).trim()
+    if (key === 'scene') ui.place.textContent = val
+    else if (key === 'day') day = Number(val) || day
+    else if (key === 'chapter_end') ended = true
+  }
+}
+
+function num(key: string): number {
+  const v = story?.variablesState?.[key]
+  return typeof v === 'number' ? v : 0
+}
+
+function pct(v: number, max: number): string {
+  if (!max) return '0%'
+  return Math.max(0, Math.min(100, (v / max) * 100)) + '%'
+}
+
+function renderStatus(): void {
+  const hp = num('hp'), maxhp = num('maxhp') || 42
+  const qi = num('qi'), maxqi = num('maxqi') || 10
+  const st = num('st'), maxst = num('maxst') || 10
+  ui.barHp.style.width = pct(hp, maxhp)
+  ui.barQi.style.width = pct(qi, maxqi)
+  ui.barSt.style.width = pct(st, maxst)
+  ui.day.textContent = day <= 1 ? '第 1 日' : `第 ${day} 日`
+}
+
+function renderChoices(): void {
+  ui.choices.innerHTML = ''
+  if (ended) {
+    renderEnd()
+    return
+  }
+  const choices: any[] = story.currentChoices ?? []
+  for (let i = 0; i < choices.length; i++) {
+    const c = choices[i]
+    const b = document.createElement('button')
+    b.className = 'choice'
+    const label = document.createElement('span')
+    label.textContent = c.text
+    b.appendChild(label)
+    const tags: string[] = c.tags ?? []
+    const ways = tags.filter((t: string) => t.startsWith('way:')).map((t: string) => t.slice(4))
+    if (ways.length) {
+      const small = document.createElement('small')
+      small.textContent = ways.join(' · ')
+      b.appendChild(small)
+    }
+    b.addEventListener('click', () => {
+      story.ChooseChoiceIndex(i)
+      next()
+    })
+    ui.choices.appendChild(b)
+  }
+}
+
+function renderEnd(): void {
+  const route = String(story?.variablesState?.['route'] ?? '')
+  const card = document.createElement('div')
+  card.className = 'endcard'
+  const eyebrow = document.createElement('div')
+  eyebrow.className = 'ec-eyebrow'
+  eyebrow.textContent = '序章 · 完'
+  const line = document.createElement('p')
+  line.className = 'ec-line'
+  line.textContent = `纪年：正光四年冬，怀朔。你选择了「${route}」。`
+  const hint = document.createElement('p')
+  hint.className = 'ec-hint'
+  hint.textContent = 'M1 垂直切片到此为止。第一章等待接入。'
+  const btn = document.createElement('button')
+  btn.className = 'btn primary'
+  btn.textContent = '重新开始'
+  btn.addEventListener('click', () => {
+    compile()
+    next()
+  })
+  card.append(eyebrow, line, hint, btn)
+  ui.choices.appendChild(card)
+  ui.choices.classList.add('end')
+}
+
+function next(): void {
+  while (story.canContinue) {
+    const text: string = story.Continue()
+    const tags: string[] = story.currentTags ?? []
+    handleTags(tags)
+    const t = text.trim()
+    if (t) pushParagraph(t)
+    if (ended) break
+  }
+  renderChoices()
+  renderStatus()
+}
+
+function save(): void {
+  if (!story) return
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, ink: story.state.ToJson(), day, ended, at: Date.now() }))
+  toast('已存档')
+}
+
+function load(): void {
+  const raw = localStorage.getItem(SAVE_KEY)
+  if (!raw) {
+    toast('没有存档')
+    return
+  }
+  try {
+    const data = JSON.parse(raw)
+    compile()
+    story.state.LoadJson(data.ink)
+    day = data.day ?? 1
+    ended = !!data.ended
+    ui.story.innerHTML = ''
+    pushParagraph('（读取存档）')
+    next()
+    toast('已读档')
+  } catch (e) {
+    toast('读档失败')
+    console.error(e)
+  }
+}
+
+function boot(): void {
+  ui.btnSave.addEventListener('click', save)
+  ui.btnLoad.addEventListener('click', load)
+  try {
+    compile()
+    next()
+  } catch (e) {
+    console.error(e)
+    pushParagraph('启动失败：' + String((e as Error).message ?? e))
+    pushParagraph('请确认已执行 npm install，且 inkjs 版本可用。')
+  }
+}
+
+boot()
