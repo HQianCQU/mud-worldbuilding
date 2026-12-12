@@ -44,7 +44,19 @@ function pushParagraph(text: string): void {
   p.className = 'para'
   p.textContent = text
   ui.story.appendChild(p)
-  ui.story.scrollTop = ui.story.scrollHeight
+}
+
+function pushChosen(text: string): void {
+  const p = document.createElement('p')
+  p.className = 'chosen'
+  p.textContent = `你选择了：${text}`
+  ui.story.appendChild(p)
+}
+
+function scrollToLatest(behavior: ScrollBehavior = 'smooth'): void {
+  window.requestAnimationFrame(() => {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior })
+  })
 }
 
 function handleTags(tags: string[]): void {
@@ -101,8 +113,13 @@ function renderChoices(): void {
       b.appendChild(small)
     }
     b.addEventListener('click', () => {
+      if (b.disabled) return
+      for (const btn of ui.choices.querySelectorAll('button')) btn.disabled = true
+      pushChosen(c.text)
+      scrollToLatest('auto')
       story.ChooseChoiceIndex(i)
       next()
+      scrollToLatest('smooth')
     })
     ui.choices.appendChild(b)
   }
