@@ -46,17 +46,17 @@ function pushParagraph(text: string): void {
   ui.story.appendChild(p)
 }
 
-function pushChosen(text: string): void {
+function pushChosen(text: string): HTMLElement {
   const p = document.createElement('p')
   p.className = 'chosen'
   p.textContent = `你选择了：${text}`
   ui.story.appendChild(p)
+  return p
 }
 
-function scrollToLatest(behavior: ScrollBehavior = 'smooth'): void {
-  window.requestAnimationFrame(() => {
-    window.scrollTo({ top: document.documentElement.scrollHeight, behavior })
-  })
+function scrollToElement(target: HTMLElement, behavior: ScrollBehavior = 'smooth'): void {
+  const top = target.getBoundingClientRect().top + window.scrollY - 74
+  window.scrollTo({ top: Math.max(0, top), behavior })
 }
 
 function handleTags(tags: string[]): void {
@@ -115,11 +115,11 @@ function renderChoices(): void {
     b.addEventListener('click', () => {
       if (b.disabled) return
       for (const btn of ui.choices.querySelectorAll('button')) btn.disabled = true
-      pushChosen(c.text)
-      scrollToLatest('auto')
+      const echo = pushChosen(c.text)
+      scrollToElement(echo, 'auto')
       story.ChooseChoiceIndex(i)
       next()
-      scrollToLatest('smooth')
+      scrollToElement(echo, 'smooth')
     })
     ui.choices.appendChild(b)
   }
