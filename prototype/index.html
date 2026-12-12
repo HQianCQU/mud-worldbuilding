@@ -137,6 +137,32 @@ main{flex:1;display:block;margin-top:16px}
 .you button{font-family:var(--f-ui);font-size:12px;background:none;border:1px dashed var(--line);border-radius:4px;color:var(--paper-dim);padding:6px 10px;cursor:pointer;margin-right:6px}
 .you button:hover{border-color:var(--jin);color:var(--jin)}
 
+/* ---------- 今译 ---------- */
+.doc{display:grid;gap:14px;min-width:0}
+.trans{display:none;background:rgba(231,223,206,.03);border:1px solid var(--line);border-radius:4px;padding:16px 18px}
+#view-codex.show-trans .trans{display:block;animation:fadeIn .3s ease}
+.trans h5{margin:0 0 10px;font-family:var(--f-ui);font-size:11px;letter-spacing:.2em;color:var(--faint);font-weight:500}
+.trans p{margin:0 0 .8em;font-family:var(--f-story);font-size:15px;line-height:1.85;color:#cfc6b1}
+.trans p .n{font-family:var(--f-mono);font-size:11px;color:var(--faint);margin-right:8px}
+.trans .warn{font-family:var(--f-ui);font-size:12px;color:var(--faint);border-top:1px dashed var(--line);padding-top:10px;margin-top:2px;line-height:1.7}
+
+/* ---------- 人物卡 ---------- */
+.note .who{display:inline-block;background:none;border:none;padding:0 0 1px;margin-bottom:2px;font-family:var(--f-ui);font-size:11px;letter-spacing:.1em;font-style:normal;cursor:pointer;text-align:left;border-bottom:1px dotted #4a4032}
+.note .who:hover{border-bottom-color:var(--jin);color:var(--jin)}
+.modal{position:fixed;inset:0;z-index:30;display:none}
+.modal.on{display:block}
+.modal-bg{position:absolute;inset:0;background:rgba(8,7,5,.74);backdrop-filter:blur(2px)}
+.modal-card{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:460px;background:#1b1712;border:1px solid var(--line);border-radius:10px 10px 0 0;padding:24px 20px calc(22px + env(safe-area-inset-bottom));animation:sheet .24s ease}
+@media(min-width:700px){.modal-card{top:50%;bottom:auto;border-radius:8px;transform:translate(-50%,-50%);padding:26px;animation:pop .2s ease}}
+@keyframes sheet{from{transform:translate(-50%,26px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@keyframes pop{from{transform:translate(-50%,-46%);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
+.modal-x{position:absolute;right:12px;top:8px;background:none;border:none;color:var(--faint);font-size:22px;cursor:pointer;line-height:1;padding:4px}
+.pm-tag{font-family:var(--f-ui);font-size:10.5px;letter-spacing:.14em;color:var(--jin);border:1px solid var(--line);border-radius:999px;padding:2px 8px;display:inline-block;margin-bottom:8px}
+.pm-name{font-family:var(--f-title);font-weight:400;font-size:21px;margin:0 0 2px;color:var(--paper)}
+.pm-meta{font-family:var(--f-ui);font-size:12px;color:var(--faint);margin:0 0 12px}
+.pm-desc{font-size:14.5px;line-height:1.8;color:#cfc6b1;margin:0 0 10px}
+.pm-rel{font-family:var(--f-ui);font-size:12.5px;color:var(--zhu2);margin:0;border-top:1px dashed var(--line);padding-top:10px;line-height:1.7}
+
 /* ---------- 人物 / 年表 ---------- */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .card{border:1px solid var(--line);border-radius:5px;background:rgba(25,22,18,.6);padding:14px 16px}
@@ -260,11 +286,15 @@ main{flex:1;display:block;margin-top:16px}
         <button class="vbtn on" data-v="jia">甲本 · 阙氏</button>
         <button class="vbtn" data-v="bing">丙本 · 军府</button>
         <button class="vbtn" data-v="yi">乙本 · 秘府</button>
+        <button class="toggle" id="transToggle">今译</button>
         <button class="toggle" id="noteToggle">隐藏批注</button>
       </div>
       <div class="codex">
-        <div class="scrollpaper">
-          <div class="vtext" id="codexText"></div>
+        <div class="doc">
+          <div class="scrollpaper">
+            <div class="vtext" id="codexText"></div>
+          </div>
+          <div class="trans" id="codexTrans"></div>
         </div>
         <div class="notes" id="codexNotes"></div>
       </div>
@@ -305,6 +335,18 @@ main{flex:1;display:block;margin-top:16px}
       </div>
     </div>
   </footer>
+
+  <div class="modal" id="pm" aria-hidden="true">
+    <div class="modal-bg"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="人物介绍">
+      <button class="modal-x" aria-label="关闭">×</button>
+      <span class="pm-tag"></span>
+      <h3 class="pm-name"></h3>
+      <p class="pm-meta"></p>
+      <p class="pm-desc"></p>
+      <p class="pm-rel"></p>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -418,13 +460,19 @@ const codex={
 function renderCodex(k){
   const c=codex[k];
   document.getElementById('codexText').innerHTML=c.text;
+  const t=trans[k]||[];
+  document.getElementById('codexTrans').innerHTML=
+    '<h5>今译 · 白话</h5>'+
+    t.map((p,i)=>'<p><span class="n">'+(i+1)+'</span>'+p+'</p>').join('')+
+    '<div class="warn">今译只求读通，不求精确。异文在原文里高亮，换版本可对照；点批注者姓名，可看这个人是谁。</div>';
   const box=document.getElementById('codexNotes');
   box.innerHTML='';
   c.notes.forEach((n,i)=>{
     const d=document.createElement('div');
     d.className='note '+n[0];
     d.style.animationDelay=(i*80)+'ms';
-    d.innerHTML='<span class="who">'+n[1]+'</span>'+n[2];
+    const nm=n[1].split(' · ')[0];
+    d.innerHTML='<button class="who" data-p="'+nm+'" title="点击查看人物">'+n[1]+'</button>'+n[2];
     box.appendChild(d);
   });
   box.classList.remove('hide');
@@ -442,6 +490,82 @@ document.getElementById('noteToggle').addEventListener('click',e=>{
   box.classList.toggle('hide');
   e.target.textContent=box.classList.contains('hide')?'显示批注':'隐藏批注';
 });
+/* ---------- 今译 ---------- */
+const trans={
+ jia:[
+  '最初有一扇门，门分上下。上通天上，下通地下，中间通人间。',
+  '门还没有断绝的时候，人可以上去，神可以下来，来往像赶集一样。',
+  '有一个能人叫殳，吹一口气成风，风过百里，麦子全都伏倒。',
+  '有一个能人叫祝，能在没有火的地方取来火；火不烧柴，只烧影子。',
+  '有一个能人叫医，断了能接上，死了能坐起来，坐起来先问一句：「饭好了没有？」',
+  '门断绝的时候，颛顼命重管天、黎管地，门闩和锁各自归位。',
+  '守门的人世代分三支：一支在北方，一支在南方，还有一支不知道去了哪里。',
+  '岁星走到鹑火那一年，有星坠在旷野，门开了三分。',
+  '后来的人守着它：不要打开，不要凿它，不要拿它去问天。'
+ ],
+ bing:[
+  '最初有一扇门，门分上下。上通天上，下通地下，中间通人间。',
+  '门还没有断绝的时候，人可以上去，神可以下来，来往像赶集一样。',
+  '有一个能人叫殳，吹一口气成风，风过百里，麦子全都伏倒。',
+  '有一个能人叫祝，能在没有火的地方取来火；火不烧柴，只烧影子。',
+  '有一个能人叫医，断了能接上，死了能坐起来，坐起来先问一句：「有水没有？」<br><small style="color:#8a7a5c">此本作「饮未」，与祖本「饭未」差一字。</small>',
+  '门断绝的时候，颛顼命重管天、黎管地，门闩和锁各自归位。',
+  '守门的人世代分二支：一支在北方，一支在南方。<br><small style="color:#8a7a5c">此本漏了「不知所在」那一支。</small>',
+  '岁星走到鹑火那一年，有星坠在旷野，门开了三夜。<br><small style="color:#8a7a5c">此本作「三夕」。</small>',
+  '后来的人守着它：不要打开，不要凿它，不要拿它去问天。'
+ ],
+ yi:[
+  '最初有一扇门，门分上下。上通天上，下通地下，中间通人间。',
+  '门还没有断绝的时候，人可以上去，神可以下来，来往像赶集一样。',
+  '有一个能人叫医，断了能接上，死了能坐起来，坐起来先问一句：「饭好了没有？」',
+  '门断绝的时候，颛顼命重管天、黎管地，门闩和锁各自归位。',
+  '守门的人世代分三支：一支在北方，一支在南方，还有一支在宫中。<br><small style="color:#8a7a5c">「在宫中」三字是萧绎朱笔旁补，祖本无。</small>',
+  '岁星走到鹑火那一年，有星坠在旷野，门开了三分。',
+  '后来的人守着它：不要打开，不要凿它，不要拿它去问天。<br><small style="color:#8a7a5c">「勿以问天」四字被萧绎划去，旁批：天可问。</small>'
+ ]
+};
+
+/* ---------- 人物卡 ---------- */
+const persons={
+ '阙辛':{tag:'虚构 · 寻仙者',meta:'战国中期 · 阙氏始祖',desc:'带着族人走了三千里，见三座祠，都没有门，祠里只有两个没有脸的石头人。他的批注是所有后来者的起点。',rel:'与主角：隔两千年，找的是同一件东西。'},
+ '阙石':{tag:'虚构 · 寻仙者',meta:'秦代 · 阙氏二世',desc:'跟着方士卢生入海求仙。海上有门，没有柱。他不敢近，回来后被父亲削去了名字。',rel:'与主角：简上那道削痕，是他父亲留下的。'},
+ '阙季':{tag:'虚构 · 寻仙者',meta:'西汉 · 阙氏三世',desc:'发现祖上见过的东西如今都不见了，开始怀疑「门是不是也会老」。',rel:'与主角：第一个承认自己找不到的寻仙者。'},
+ '阙无咎':{tag:'虚构 · 寻仙者',meta:'东晋 · 阙氏五世',desc:'家藏三本，两本互异。他留下最重要的一句：削改处最可信——改的人心里有怕。',rel:'与主角：教你怎么读抄本的人。'},
+ '阙守拙':{tag:'虚构 · 司天氏',meta:'北魏末 · 司天氏执灯人',desc:'守了三十年，连门在哪儿都不知道。祖训只有四个字：守，勿启。',rel:'与主角：你会在某个副本里遇到他。'},
+ '寇谦之':{tag:'正史',meta:'365–448 · 北魏天师道改革者',desc:'托神授立新天师道，设科仪，把「人与神交易」变成一套可以收税的仪式。',rel:'与主角：他死时你尚未出生，但他的科仪还在。'},
+ '高欢':{tag:'正史',meta:'496–547 · 怀朔镇出身，东魏权臣',desc:'此刻还只是个军中少年。二十四年后，他会决定天下归谁。看什么都是「能不能打仗」。',rel:'与主角：同乡、同镇、同一个乱世起点。'},
+ '高澄':{tag:'正史',meta:'521–549 · 高欢长子',desc:'精敏狠厉，比父亲更不信鬼神。549 年被家奴兰京刺杀。',rel:'与主角：同龄人，另一种主角。'},
+ '温子升':{tag:'正史',meta:'495–547 · 东魏文士',desc:'校书出身，文章冠世。因案下狱，547 年饿死狱中——与高欢同年走。',rel:'与主角：写字的人怎么死在武将手里。'},
+ '陶弘景':{tag:'正史',meta:'456–536 · 茅山道士，「山中宰相」',desc:'梁武帝书信往来四十年的方外之臣。信仙，且守秘；他的批注从不把话说满。',rel:'与主角：他死后，茅山只剩洞府与药方。'},
+ '萧衍':{tag:'正史',meta:'464–549 · 梁武帝',desc:'崇佛近五十年，以佛法收编一切「仙说」。549 年台城陷，饿死。',rel:'与主角：慈悲收留了祸患的人。'},
+ '萧绎':{tag:'正史',meta:'508–555 · 梁元帝',desc:'藏书家，也是焚书人。554 年江陵陷落，焚书十四万卷，把最要紧的一匣亲手抱走。',rel:'与主角：他会划掉「勿以问天」。'}
+};
+const pm=document.getElementById('pm');
+function closePerson(){pm.classList.remove('on');pm.setAttribute('aria-hidden','true')}
+function openPerson(name){
+  const p=persons[name];
+  if(!p) return;
+  pm.querySelector('.pm-tag').textContent=p.tag;
+  pm.querySelector('.pm-name').textContent=name;
+  pm.querySelector('.pm-meta').textContent=p.meta;
+  pm.querySelector('.pm-desc').textContent=p.desc;
+  pm.querySelector('.pm-rel').textContent=p.rel;
+  pm.classList.add('on');pm.setAttribute('aria-hidden','false');
+}
+document.getElementById('codexNotes').addEventListener('click',e=>{
+  const b=e.target.closest('.who'); if(b) openPerson(b.dataset.p);
+});
+pm.querySelector('.modal-bg').addEventListener('click',closePerson);
+pm.querySelector('.modal-x').addEventListener('click',closePerson);
+addEventListener('keydown',e=>{if(e.key==='Escape')closePerson()});
+
+/* ---------- 今译开关 ---------- */
+document.getElementById('transToggle').addEventListener('click',e=>{
+  const v=document.getElementById('view-codex');
+  v.classList.toggle('show-trans');
+  e.target.textContent=v.classList.contains('show-trans')?'收起今译':'今译';
+});
+
 renderCodex('jia');
 
 /* ---------- 雪 ---------- */
