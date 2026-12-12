@@ -22,10 +22,11 @@ VAR yinji = ""
 VAR echo_iron = false
 VAR echo_old = false
 
-VAR ehp = 30
-VAR emax = 30
-VAR edist = 1
-VAR rounds = 0
+VAR weapon = "dao"
+VAR armor = "布衣"
+VAR pin = 2
+
+VAR combat_result = ""
 
 -> origin
 
@@ -37,18 +38,27 @@ VAR rounds = 0
     ~ danqi = danqi + 2
     ~ shigu = shigu - 1
     ~ yinji = "军户"
+    ~ weapon = "dao"
+    ~ armor = "轻甲"
+    ~ pin = 3
     -> q1
 * [武川边民少年]
     ~ danqi = danqi + 1
     ~ huiyin = huiyin + 1
     ~ shigu = shigu - 2
     ~ yinji = "边民"
+    ~ weapon = "gong"
+    ~ armor = "布衣"
+    ~ pin = 2
     -> q1
 * [洛阳太学生]
     ~ yi = yi + 2
     ~ shigu = shigu + 1
     ~ danqi = danqi - 1
     ~ yinji = "太学生"
+    ~ weapon = "jian"
+    ~ armor = "布衣"
+    ~ pin = 2
     -> q1
 
 === q1 ===
@@ -162,75 +172,19 @@ VAR rounds = 0
 
 === wolf ===
 # scene:狼
-# combat:饿狼
+# combat:wolf
 雪地里，一只饿狼拖着半只羊，从墙根绕过来。
--> wolf_round
+# await_combat
+-> wolf_after
 
-=== wolf_round ===
-~ rounds = rounds + 1
-{edist == 2: 狼退到十几步外，伏在雪里，没有走。}
-{edist == 1: 狼在你五六步外，低着身子。}
-{edist == 0: 狼就在你面前，热气喷在你手背上。}
-* [出刀]
-    ~ temp roll = RANDOM(1,20) + 6
-    { roll >= 12:
-        ~ temp dmg = 6 + RANDOM(0,3)
-        ~ ehp = ehp - dmg
-        刀落在它肩上。狼嚎了一声。你造成 {dmg} 点伤害。
-    - else:
-        你一刀劈空，雪沫溅起来。
-    }
-    -> wolf_check
-* [持火逼退]
-    { danqi >= 6:
-        ~ edist = 1
-        火把燎到它的毛，狼退了两步。
-    - else:
-        ~ hp = hp - 2
-        火折子被风打灭了一半。
-    }
-    -> wolf_check
-* {edist >= 1} [后退]
-    ~ st = st - 1
-    ~ edist = edist + 1
-    你退了几步，脚陷进雪里。
-    -> wolf_check
-* {edist >= 2} [转身就跑]
-    -> wolf_escape
-* [喊人]
-    ~ st = st - 1
-    阿六敦从城头扔下一支火把，大喊了一声。
-    狼看了看城头，退进黑地里。
-    -> wolf_escape
-
-=== wolf_check ===
-{ ehp <= 0:
-    -> wolf_win
+=== wolf_after ===
+{ combat_result == "win":
+    狼倒在雪里，抽了两下，不动了。
+- else:
+    狼退进黑地里，回头看了你一眼。
+    那一眼不像是怕你，像是记住了你。
 }
-{ rounds > 8:
-    -> wolf_escape
-}
-{ edist < 2:
-    ~ hp = hp - (4 + RANDOM(0,3))
-    { hp <= 0:
-        ~ hp = 1
-        你眼前一黑，跪在雪里。狼听见城上的动静，叼着羊走了。
-        -> wolf_escape
-    }
-    狼又扑了一次。
-}
--> wolf_round
-
-=== wolf_win ===
 # combat_end
-狼倒进雪里，抽了两下，不动了。
--> dawn
-
-=== wolf_escape ===
-# combat_end
-# scene:狼 · 尾声
-狼退进黑地里，回头看了你一眼。
-那一眼不像是怕你，像是记住了你。
 -> dawn
 
 === dawn ===
@@ -239,7 +193,7 @@ VAR rounds = 0
 城下那三个人还缩在墙根，冻得像两块石头。
 队主站在垛口，说："我阿爷说，咱守的不是边。边是给朝廷看的。"
 他停了停。
-"咱守的是底下那根梁。"
+"咱守的是底下的梁。"
 * [留下，守烽燧]
     ~ route = "守烽"
     -> chapter_end

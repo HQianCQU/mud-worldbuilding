@@ -219,6 +219,23 @@ html { scroll-padding-bottom: 340px; }
 .choices .choice small { display: block; font-family: var(--f-ui); font-size: 11.5px; color: var(--faint); margin-top: 3px; }
 .choices.end { position: static; background: none; }
 
+/* 战斗动作 */
+.choices.moves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.choices.moves .choice {
+  margin: 0;
+  max-width: none;
+  width: auto;
+  padding: 12px 14px;
+  min-height: 48px;
+  font-size: 15.5px;
+}
+.choices.moves .choice small { font-size: 10.5px; margin-top: 2px; }
+.combatlog { margin: -0.1em 0 0.7em; font-size: 15px; color: #cfc6b1; }
+
 .endcard {
   border: 1px solid var(--line);
   border-radius: 8px;

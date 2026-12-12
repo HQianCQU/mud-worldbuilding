@@ -2,6 +2,7 @@ import './style.css'
 import { Compiler } from 'inkjs/full'
 import inkSource from '../content/prologue.ink?raw'
 import { GLOSSARY } from './glossary'
+import { Combat, WEAPONS } from './combat'
 
 const SAVE_KEY = 'duantianlu.save.v1'
 
@@ -28,6 +29,11 @@ let story: any = null
 let day = 1
 let ended = false
 let combatOn = false
+
+let combat: Combat | null = null
+let awaitingCombat = false
+let pendingEnemy = 'wolf'
+let combatLogCursor = 0
 
 type Stats = { hp: number; qi: number; st: number }
 let lastStats: Stats = { hp: 42, qi: 3, st: 6 }
@@ -58,10 +64,14 @@ function compile(): void {
   day = 1
   ended = false
   combatOn = false
+  combat = null
+  awaitingCombat = false
+  combatLogCursor = 0
   ui.combat.classList.remove('on')
   ui.story.innerHTML = ''
   ui.choices.innerHTML = ''
   ui.choices.classList.remove('end')
+  ui.choices.classList.remove('moves')
   lastStats = currentStats()
 }
 
@@ -135,11 +145,14 @@ function handleTags(tags: string[]): void {
     else if (key === 'chapter_end') ended = true
     else if (key === 'combat') {
       combatOn = true
+      pendingEnemy = val || 'wolf'
       ui.cName.textContent = val || '敌'
       ui.combat.classList.add('on')
     } else if (key === 'combat_end') {
       combatOn = false
       ui.combat.classList.remove('on')
+    } else if (key === 'await_combat') {
+      awaitingCombat = true
     }
   }
 }
@@ -181,6 +194,92 @@ function announceDelta(): void {
   lastStats = cur
 }
 
+function syncCombatToInk(c: Combat): void {
+  story.variablesState['hp'] = c.player.hp
+  story.variablesState['st'] = c.player.st
+  story.variablesState['qi'] = c.player.qi
+}
+
+function pushCombatLog(text: string): void {
+  const p = document.createElement('p')
+  p.className = 'para combatlog'
+  p.appendChild(renderInline(text))
+  ui.story.appendChild(p)
+}
+
+function updateCombatHud(): void {
+  if (!combat) return
+  ui.cName.textContent = combat.enemy.name
+  ui.cBar.style.width = pct(combat.enemy.hp, combat.enemy.maxHp)
+  ui.cDist.textContent = combat.rangeName()
+  ui.combat.classList.add('on')
+}
+
+function renderCombatMoves(): void {
+  if (!combat) return
+  ui.choices.innerHTML = ''
+  ui.choices.classList.remove('end')
+  ui.choices.classList.add('moves')
+  for (const m of combat.moves()) {
+    const b = document.createElement('button')
+    b.className = 'choice move'
+    const label = document.createElement('span')
+    label.textContent = m.name
+    const hint = document.createElement('small')
+    hint.textContent = m.hint + (combat.canUse(m) ? '' : ' · 距离不符')
+    b.append(label, hint)
+    if (!combat.canUse(m)) b.disabled = true
+    b.addEventListener('click', () => doCombatMove(m.id))
+    ui.choices.appendChild(b)
+  }
+}
+
+function startCombat(): void {
+  const hp = num('hp')
+  const maxhp = num('maxhp') || 42
+  const pin = num('pin') || 2
+  const weapon = String(story.variablesState['weapon'] ?? 'dao') as keyof typeof WEAPONS
+  const armor = String(story.variablesState['armor'] ?? '布衣')
+  const st = num('st')
+  const qi = num('qi')
+  combat = new Combat({ hp, maxHp: maxhp, pin, weapon, armorName: armor, st, qi, enemy: pendingEnemy })
+  const w = WEAPONS[weapon] ?? WEAPONS.dao
+  pushParagraph(`〔兵器：${w.name} · 护具：${armor} · 品级：${pin} 品〕`)
+  for (const line of combat.log) pushCombatLog(line)
+  combatLogCursor = combat.log.length
+  updateCombatHud()
+  renderCombatMoves()
+}
+
+function doCombatMove(id: string): void {
+  const c = combat
+  if (!c || c.result) return
+  c.act(id)
+  for (let i = combatLogCursor; i < c.log.length; i++) pushCombatLog(c.log[i])
+  combatLogCursor = c.log.length
+  syncCombatToInk(c)
+  renderStatus()
+  announceDelta()
+  updateCombatHud()
+  if (c.result) {
+    finishCombat()
+    return
+  }
+  renderCombatMoves()
+}
+
+function finishCombat(): void {
+  const c = combat
+  if (!c) return
+  syncCombatToInk(c)
+  story.variablesState['combat_result'] = c.result === 'win' ? 'win' : 'escape'
+  combat = null
+  combatOn = false
+  ui.combat.classList.remove('on')
+  story.ChoosePathString('wolf_after')
+  next()
+}
+
 function num(key: string): number {
   const v = story?.variablesState?.[key]
   return typeof v === 'number' ? v : 0
@@ -199,18 +298,11 @@ function renderStatus(): void {
   ui.barQi.style.width = pct(qi, maxqi)
   ui.barSt.style.width = pct(st, maxst)
   ui.day.textContent = day <= 1 ? '第 1 日' : `第 ${day} 日`
-
-  if (combatOn) {
-    const ehp = num('ehp')
-    const emax = num('emax') || 30
-    ui.cBar.style.width = pct(ehp, emax)
-    const d = num('edist')
-    ui.cDist.textContent = d >= 2 ? '远距' : d <= 0 ? '贴身' : '中距'
-  }
 }
 
 function renderChoices(): void {
   ui.choices.innerHTML = ''
+  ui.choices.classList.remove('moves')
   if (ended) {
     renderEnd()
     return
@@ -275,7 +367,12 @@ function next(): void {
     handleTags(tags)
     const t = text.trim()
     if (t) pushParagraph(t)
-    if (ended) break
+    if (awaitingCombat || ended) break
+  }
+  if (awaitingCombat) {
+    awaitingCombat = false
+    startCombat()
+    return
   }
   renderChoices()
   renderStatus()
