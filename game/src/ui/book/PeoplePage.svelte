@@ -5,7 +5,7 @@
   import { consume, equip } from '../../inventory'
   import { game, inkVar, num } from '../../state.svelte'
   import { toast } from '../dom'
-  import { qual } from '../sheet'
+  import { qual } from '../format'
   import { announceDelta, renderStatus } from '../status'
 
   // 人物页（原来的人物志弹层并入这里）。用药、换装后状态一变，这页自动刷新。

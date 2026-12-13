@@ -1,7 +1,7 @@
 <script lang="ts">
   import { CODEX_NOTES, CODEX_PERSONS, CODEX_TEXT, CODEX_TITLE, CODEX_TRANS } from '../../data/codex'
   import { game } from '../../state.svelte'
-  import { openScrapCard } from '../term'
+  import { openScrapCard } from '../modals/state.svelte'
   import { book } from './state.svelte'
 
   const hasRubbing = $derived(game.inventory.some(i => i.id === 'rubbing'))

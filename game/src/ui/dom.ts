@@ -16,7 +16,6 @@ export const ui = {
   btnContinue: byId<HTMLButtonElement>('btnContinue'),
   btnBook: byId<HTMLButtonElement>('btnBook'),
   btnCollection: byId<HTMLButtonElement>('btnCollection'),
-  sheetTitle: byId<HTMLElement>('sheetTitle'),
   cover: byId<HTMLElement>('cover'),
   coverMeta: byId<HTMLElement>('coverMeta'),
   setup: byId<HTMLElement>('setup'),
@@ -24,29 +23,10 @@ export const ui = {
   setupText: byId<HTMLElement>('setupText'),
   setupFeedback: byId<HTMLElement>('setupFeedback'),
   setupChoices: byId<HTMLElement>('setupChoices'),
-  sheetModal: byId<HTMLElement>('sheetModal'),
-  tradeModal: byId<HTMLElement>('tradeModal'),
-  tradeMoney: byId<HTMLElement>('tradeMoney'),
-  tradeList: byId<HTMLElement>('tradeList'),
-  sheetBody: byId<HTMLElement>('sheetBody'),
   combat: byId<HTMLElement>('combat'),
   cName: byId<HTMLElement>('cName'),
   cBar: byId<HTMLElement>('cBar'),
-  cDist: byId<HTMLElement>('cDist'),
-  termModal: byId<HTMLElement>('termModal'),
-  termTag: byId<HTMLElement>('termTag'),
-  termName: byId<HTMLElement>('termName'),
-  termDesc: byId<HTMLElement>('termDesc')
-}
-
-export function openModal(el: HTMLElement): void {
-  el.classList.add('on')
-  el.setAttribute('aria-hidden', 'false')
-}
-
-export function closeModal(el: HTMLElement): void {
-  el.classList.remove('on')
-  el.setAttribute('aria-hidden', 'true')
+  cDist: byId<HTMLElement>('cDist')
 }
 
 export function toast(msg: string): void {
