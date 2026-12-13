@@ -2,6 +2,7 @@ import { WEAPONS } from '../combat'
 import { CODEX_NOTES, CODEX_PERSONS, CODEX_TEXT, CODEX_TITLE, CODEX_TRANS } from '../data/codex'
 import { ITEMS } from '../data/items'
 import { MAP_NODES, MAP_ROUTES, nodeById, routeBetween } from '../data/map'
+import { SKILLS } from '../data/skills'
 import { consume, equip } from '../inventory'
 import { loadMeta } from '../meta'
 import { game, inkVar, num, setInkVar } from '../state'
@@ -167,7 +168,8 @@ function itemRowsHTML(): string {
 }
 
 function renderPeople(): void {
-  const { equipped, money } = game
+  const { equipped, money, skills } = game
+  const skillNames = skills.map(id => SKILLS[id]?.name).filter(Boolean).join(' · ')
   const yinji = String(inkVar('yinji') ?? '未定')
   const weaponName = WEAPONS[equipped.weapon]?.name ?? '刀'
   const v = (k: string) => qual(Number(inkVar(k)) || 0)
@@ -176,6 +178,7 @@ function renderPeople(): void {
   ui.bookBody.innerHTML = `
     <div class="sheet-sec"><div class="sheet-h">出身</div><p>${yinji} · ${weaponName} · ${equipped.armor} · ${num('pin') || 2} 品</p></div>
     <div class="sheet-sec"><div class="sheet-h">装备</div>${equipRowsHTML() || '<p>没有可换的。</p>'}</div>
+    <div class="sheet-sec"><div class="sheet-h">会的东西</div><p>${skillNames || '还没有学什么。'}</p></div>
     <div class="sheet-sec"><div class="sheet-h">行囊 · 钱 ${money.qian} · 帛 ${money.bo} · 人情 ${money.renqing}</div>${itemRowsHTML() || '<p>空着。</p>'}</div>
     <div class="sheet-sec"><div class="sheet-h">性情</div>
       <div class="inv-row"><span>恻隐</span><b>${v('huiyin')}</b></div>
