@@ -33,6 +33,9 @@ let logCursor = 0;
 let resume = "";
 /** 这场战斗对应的待处理交互 id；过期回调靠它失效。 */
 let pendingId = "";
+/** 上次出手时间，防止快速双击误吃两个回合。 */
+let lastActionAt = 0;
+const ACTION_GAP_MS = 300;
 
 /** 新开一局或读档时清掉打到一半的战斗。 */
 export function resetCombat(): void {
@@ -40,6 +43,7 @@ export function resetCombat(): void {
   logCursor = 0;
   resume = "";
   pendingId = "";
+  lastActionAt = 0;
   hud.on = false;
 }
 
@@ -149,6 +153,7 @@ export function startCombat(
   const qi = num("qi");
   menu = "moves";
   pendingId = pendingIdArg;
+  lastActionAt = 0;
   resume = resumeAt;
   const c = new Combat({ hp, maxHp: maxhp, pin, weapon, armorName: armor, st, qi, enemy, skills: game.skills });
   if (snapshot) {
@@ -173,6 +178,9 @@ export function startCombat(
 function doMove(id: string): void {
   const c = combat;
   if (!c || c.result) { return; }
+  const now = performance.now();
+  if (now - lastActionAt < ACTION_GAP_MS) { return; }
+  lastActionAt = now;
   c.act(id);
   afterAction(c);
 }
@@ -182,6 +190,9 @@ function doItem(id: string): void {
   const def = ITEMS[id];
   const inv = game.inventory.find(i => i.id === id);
   if (!c || !def || !def.effect || !inv) { return; }
+  const now = performance.now();
+  if (now - lastActionAt < ACTION_GAP_MS) { return; }
+  lastActionAt = now;
   c.useItem(def.effect, def.name);
   removeItem(id);
   afterAction(c);
