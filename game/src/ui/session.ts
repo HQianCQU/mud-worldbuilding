@@ -1,7 +1,8 @@
 import { applySave, readSave, writeSave } from '../save'
 import { game } from '../state.svelte'
 import { compileStory, next } from '../story'
-import { resetCombat } from './combat'
+import { clearChoices } from './choices/state.svelte'
+import { combatHud, resetCombat } from './combat/state.svelte'
 import { toast, ui } from './dom'
 import { pushParagraph } from './log'
 import { hideCover, showCover } from './opening/state.svelte'
@@ -14,10 +15,7 @@ export function freshStory(): void {
   compileStory()
   resetCombat()
   ui.story.innerHTML = ''
-  ui.choices.innerHTML = ''
-  ui.choices.classList.remove('end')
-  ui.choices.classList.remove('moves')
-  ui.choices.classList.remove('combat-actions')
+  clearChoices()
   resetStatsBaseline()
 }
 
@@ -52,8 +50,7 @@ export function loadGame(): void {
 export function backToCover(): void {
   game.story = null
   ui.story.innerHTML = ''
-  ui.choices.innerHTML = ''
-  ui.choices.classList.remove('end')
-  ui.combat.classList.remove('on')
+  clearChoices()
+  combatHud(null)
   showCover()
 }

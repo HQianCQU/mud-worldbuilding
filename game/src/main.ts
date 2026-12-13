@@ -4,8 +4,10 @@ import { bindView } from './story'
 import Overlays from './ui/Overlays.svelte'
 import Opening from './ui/opening/Opening.svelte'
 import { closeBook, openBook } from './ui/book/state.svelte'
-import { renderChoices } from './ui/choices'
-import { combatHud, startCombat } from './ui/combat'
+import ChoiceBar from './ui/choices/ChoiceBar.svelte'
+import { showChoices } from './ui/choices/state.svelte'
+import CombatHud from './ui/combat/CombatHud.svelte'
+import { combatHud, startCombat } from './ui/combat/state.svelte'
 import { byId, ui } from './ui/dom'
 import { pushParagraph } from './ui/log'
 import { askChapterQuestion } from './ui/opening/setup'
@@ -26,7 +28,7 @@ bindView({
   openTrade,
   chapterQuestion: askChapterQuestion,
   idle: () => {
-    renderChoices()
+    showChoices()
     renderStatus()
     announceDelta()
   }
@@ -35,6 +37,8 @@ bindView({
 function boot(): void {
   const app = byId('app')
   mount(Opening, { target: app, anchor: app.firstChild ?? undefined })
+  mount(ChoiceBar, { target: app, anchor: byId('status') })
+  mount(CombatHud, { target: app, anchor: byId('toast') })
   mount(Overlays, { target: app })
 
   ui.btnSave.addEventListener('click', saveGame)

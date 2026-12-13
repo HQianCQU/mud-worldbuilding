@@ -7,8 +7,3 @@ export function qual(v: number): string {
   if (v >= 3) return '有一些'
   return '几乎不计'
 }
-
-/** 章末结算卡里的一行性情。 */
-export function sheetRow(name: string, v: number): string {
-  return `<div class="sheet-row"><span>${name}</span><b>${qual(v)}</b></div>`
-}

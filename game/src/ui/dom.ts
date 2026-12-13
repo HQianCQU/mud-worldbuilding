@@ -1,9 +1,10 @@
+import { flushSync } from 'svelte'
+
 export const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
 /** index.html 里会被脚本改动的元素。 */
 export const ui = {
   story: byId<HTMLElement>('story'),
-  choices: byId<HTMLElement>('choices'),
   place: byId<HTMLElement>('place'),
   day: byId<HTMLElement>('day'),
   barHp: byId<HTMLElement>('barHp'),
@@ -12,11 +13,7 @@ export const ui = {
   toast: byId<HTMLElement>('toast'),
   btnSave: byId<HTMLButtonElement>('btnSave'),
   btnLoad: byId<HTMLButtonElement>('btnLoad'),
-  btnBook: byId<HTMLButtonElement>('btnBook'),
-  combat: byId<HTMLElement>('combat'),
-  cName: byId<HTMLElement>('cName'),
-  cBar: byId<HTMLElement>('cBar'),
-  cDist: byId<HTMLElement>('cDist')
+  btnBook: byId<HTMLButtonElement>('btnBook')
 }
 
 export function toast(msg: string): void {
@@ -33,8 +30,12 @@ export function pulse(el: HTMLElement): void {
   window.setTimeout(() => el.classList.remove('pulse'), 620)
 }
 
-/** 滚到元素处，给顶栏留出位置。 */
+/**
+ * 滚到元素处，给顶栏留出位置。
+ * 先把组件里还没落到页面上的更新刷出来（比如章末结算卡会撑高页面），量到的位置才准。
+ */
 export function scrollToElement(target: HTMLElement, behavior: ScrollBehavior = 'smooth'): void {
+  flushSync()
   const top = target.getBoundingClientRect().top + window.scrollY - 74
   window.scrollTo({ top: Math.max(0, top), behavior })
 }

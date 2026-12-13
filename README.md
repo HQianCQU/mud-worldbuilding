@@ -99,7 +99,7 @@ prototype/   早期静态原型，可直接用浏览器打开
 - **ink**（`content/story.ink`）：专门写分支剧情的脚本语言。正文、选项、条件、变量（属性、血量、钱等）都写在这里，写剧情基本只动这个文件。
 - **inkjs**：在浏览器里运行 ink 的库。游戏启动时把 `story.ink` 编译好，一段段往下读。
 - **TypeScript**（`src/`）：ink 管不了的部分，比如界面、战斗、物品、存档。ink 里写一个标签（如 `# combat:wolf`、`# await_trade`），TS 读到后接管，打完、买完再把结果写回 ink 变量，剧情接着走。
-- **Svelte**（`src/**/*.svelte`）：界面框架。组件直接读游戏状态，状态一变界面自动更新，不用手动重画。正在从手写 DOM 逐块迁移，目前封面与开局准备、「册」与各弹层（名词、结局与成就、货郎）已换成组件。
+- **Svelte**（`src/**/*.svelte`）：界面框架。组件直接读游戏状态，状态一变界面自动更新，不用手动重画。正在从手写 DOM 逐块迁移，目前封面与开局准备、选项区（剧情选项、战斗面板、章末结算卡）、敌人血条、「册」与各弹层（名词、结局与成就、货郎）已换成组件；行记和状态条还是手写 DOM。
 - **Vite**：开发和打包工具。`npm run dev` 起本地服务，改文件浏览器自动刷新；`npm run build` 先用 svelte-check 做类型检查，再把以上全部打成 `dist/` 里的静态网页。
 
 ### 本地运行
@@ -143,13 +143,13 @@ npm run dev
 | `src/ui/log.ts` | 行记：段落、金色名词、选择回声、数值变化 |
 | `src/ui/status.ts` | 状态条 |
 | `src/ui/session.ts` | 重新编译剧本、存档读档、回封面 |
-| `src/ui/choices.ts` | 选项按钮与章末结算卡 |
-| `src/ui/combat.ts` | 战斗界面：敌人血条、招式/技/物 |
+| `src/ui/choices/` | 选项区（Svelte 组件）：`ChoiceBar.svelte` 在剧情选项、战斗面板、结算卡之间切换，`EndCard.svelte` 章末结算卡，`state.svelte.ts` 当前显示什么、点选项后推进剧情 |
+| `src/ui/combat/` | 战斗界面（Svelte 组件）：`CombatHud.svelte` 敌人血条，`CombatPanel.svelte` 招式/技/物三页按钮，`state.svelte.ts` 开战、出手、结束与回到剧本 |
 | `src/ui/book/` | 册（Svelte 组件）：`Book.svelte` 外框与页签，`MapPage` / `CodexPage` / `PeoplePage` / `ChronPage` 四页，`state.svelte.ts` 开关与页签 |
 | `src/ui/modals/` | 弹层（Svelte 组件）：`TermModal` 名词解释、`AchievementsModal` 结局与成就、`TradeModal` 货郎，`state.svelte.ts` 开关与内容 |
 | `src/ui/opening/` | 封面与开局准备（Svelte 组件）：`Cover.svelte` 封面，`Setup.svelte` 准备屏，`setup.ts` 开局三问与章首一问的流程，`state.svelte.ts` 两屏的显示状态 |
 | `src/ui/Overlays.svelte` | 把各弹层与册按顺序挂到页面上 |
-| `src/ui/format.ts` | 性情说法等显示小工具 |
+| `src/ui/format.ts` | 性情说法（很重/明显/……） |
 
 ### 部署（GitHub Pages）
 
