@@ -326,6 +326,7 @@ VAR guard_result = ""
 === ch1_road ===
 # scene:南下
 # day:3
+# arrive:post
 你沿着官道往南走。路上的流民越来越多，脸上的表情越来越像。
 -> ch1_post
 

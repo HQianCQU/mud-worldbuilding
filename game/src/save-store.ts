@@ -52,6 +52,9 @@ export type SaveData = {
   chapterQuestionIds: string[];
   settledEvents: string[];
   rngState: number;
+  site: string;
+  campArrived: boolean;
+  journey: unknown;
   journal?: Journal;
   pending: unknown;
   legacy?: boolean;
@@ -120,6 +123,9 @@ export function validateSave(raw: string): SlotRead {
     chapterQuestionIds: Array.isArray(parsed.chapterQuestionIds) ? (parsed.chapterQuestionIds as string[]) : [],
     settledEvents: Array.isArray(parsed.settledEvents) ? (parsed.settledEvents as string[]) : [],
     rngState: Number(parsed.rngState) || 0,
+    site: String(parsed.site ?? ""),
+    campArrived: !!parsed.campArrived,
+    journey: parsed.journey ?? null,
     journal: parsed.journal as Journal | undefined,
     pending: parsed.pending ?? null,
     legacy: !!parsed.legacy,
@@ -220,6 +226,9 @@ export function createSaveStore(kv: KV) {
       chapterQuestionIds: [],
       settledEvents: [],
       rngState: 0,
+      site: "",
+      campArrived: false,
+      journey: null,
       pending: old.pending ?? null,
       legacy: true,
     };

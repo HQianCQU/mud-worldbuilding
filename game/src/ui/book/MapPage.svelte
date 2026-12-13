@@ -1,40 +1,51 @@
 <script lang="ts">
-  import { MAP_NODES, MAP_ROUTES, type MapNode, nodeById, routeBetween } from "../../data/map";
+  import { MAP_NODES, MAP_ROUTES, type MapNode, nodeById, road, siteName } from "../../data/map";
   import { risk } from "../../journal";
   import { game } from "../../state.svelte";
-  import { inkVar, num, setInkVar } from "../../state.svelte";
-  import { advanceDays, getDay } from "../../time";
+  import { inkVar, setInkVar } from "../../state.svelte";
+  import {
+    advanceTravel,
+    beginTravel,
+    finishJourney,
+    getCurrentSite,
+    getDay,
+    getJourney,
+    travelSummary,
+  } from "../../travel";
   import { bar, showChoices } from "../choices/state.svelte";
   import { pushParagraph } from "../log/state.svelte";
   import { setPlace, toast } from "../page.svelte";
   import { autoSave } from "../session";
   import { renderStatus, status } from "../status/state.svelte";
+  import { book } from "./state.svelte";
 
   const edges = MAP_ROUTES.map(r => ({ a: nodeById(r.a) as MapNode, b: nodeById(r.b) as MapNode }));
 
   /** 点中的城；null 时信息栏显示提示语。 */
   let selected = $state<string | null>(null);
 
-  // 当前城池存在剧本的 place 变量里，随新局重置、随存档保存
-  const place = $derived(String(inkVar("place") || "怀朔"));
-  const placeId = $derived(MAP_NODES.find(n => n.name === place)?.id ?? "huaishuo");
+  const placeId = $derived(getCurrentSite());
+  const place = $derived(siteName(placeId));
   const node = $derived(selected ? nodeById(selected) : undefined);
-  const route = $derived(selected ? routeBetween(placeId, selected) : undefined);
-  const canGo = $derived(!game.ended && !!selected && selected !== placeId && !!route);
+  const route = $derived(selected ? road(placeId, selected) : undefined);
+  const journey = $derived(getJourney());
+  const canGo = $derived(!game.ended && !!selected && selected !== placeId && !!route && !journey);
 
   function go(): void {
-    // 先记下出发时的值：改了 place 之后，place / route 这些派生值会立刻按新位置重算
     const to = node;
-    const r = route;
-    const before = place;
-    if (!to || !r) { return; }
-    advanceDays(r.days);
+    if (!to) { return; }
+    const started = beginTravel(to.id);
+    if (!started) { return; }
+    const r = started.route;
+    advanceTravel(r.days);
+    finishJourney();
     setInkVar("day", getDay());
     setInkVar("place", to.name);
     setPlace(to.name);
-    pushParagraph(`你从${before}上路。走了 ${r.days} 日，到了${to.name}。`);
+    pushParagraph(`你从${siteName(started.journey.from)}上路。走了 ${r.days} 日，到了${to.name}。`);
     toast(`到了${to.name}`);
     selected = null;
+    book.renderKey++;
     renderStatus();
     if (bar.mode === "choices") { showChoices(); }
     autoSave();
@@ -55,7 +66,7 @@
     {/each}
   </svg>
 </div>
-<p class="map-hint">当前：{place} · {status.day}</p>
+<p class="map-hint">当前：{place} · {status.day}{journey ? ` · ${travelSummary(journey)}` : ""}</p>
 <div class="map-info" id="mapInfo">
   {#if node}
     <h4>{node.name}</h4>
@@ -63,6 +74,7 @@
     {#if node.id === placeId}<p class="map-now">你在这里。</p>{/if}
     {#if route}
       <p class="map-now">从{place}去，约 {route.days} 日。{risk(game.journal, route.days)}</p>
+      {#if selected === "camp"}<p class="map-now">到邺不算抵营；营地要另行前往。</p>{/if}
     {:else}
       <p class="map-now">没有直路。</p>
     {/if}

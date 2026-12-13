@@ -8,6 +8,7 @@ import { clearLog, pushParagraph } from "./log/state.svelte";
 import { hideCover, showCover } from "./opening/state.svelte";
 import { setPlace, toast } from "./page.svelte";
 import { renderStatus, resetStatsBaseline } from "./status/state.svelte";
+import { resetTravel } from "../travel";
 
 // 一局的开始与结束：重新编译剧本、槽位存读档、铁人模式与死亡
 
@@ -23,6 +24,7 @@ export function initSaves(): void {
 /** 编译新剧本，清掉战斗、行记和选项。开新局和读档前都要走一遍。 */
 export function freshStory(): void {
   compileStory();
+  resetTravel();
   resetCombat();
   clearLog();
   clearChoices();

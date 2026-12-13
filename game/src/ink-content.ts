@@ -21,6 +21,7 @@ const KNOWN_TAGS = new Set([
   "way",
   "checkpoint",
   "survival",
+  "arrive",
   "require",
   "act",
 ]);
@@ -177,6 +178,9 @@ export function validateInkSource(source: string): string[] {
       }
       if (key === "act" && !val) {
         issues.push(`${at} #act 缺少动作标识`);
+      }
+      if (key === "arrive" && !val) {
+        issues.push(`${at} #arrive 缺少地点标识`);
       }
       if (key === "survival" && !val) {
         issues.push(`${at} #survival 缺少事件实例 id`);

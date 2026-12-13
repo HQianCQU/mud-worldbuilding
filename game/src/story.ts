@@ -2,6 +2,7 @@ import { Compiler } from "inkjs/full";
 import inkSource from "../content/story.ink?raw";
 import type { CombatSnapshot } from "./combat";
 import { agreement, dispatches } from "./data/dispatches";
+import { siteName } from "./data/map";
 import { InkContentError, validateInkSource } from "./ink-content";
 import { addItem, syncInventoryToInk } from "./inventory";
 import { acceptPromise, backgrounds, flushNotice, learn, recordObservationAt, settle } from "./journal";
@@ -9,6 +10,7 @@ import { recordChronicle } from "./meta";
 import { game, inkChanged, inkVar } from "./state.svelte";
 import { settleOnce } from "./survival";
 import { advanceDays, getDay, resetTime } from "./time";
+import { arriveAt } from "./travel";
 
 /**
  * ink 驱动：编译剧本、往下推进、处理标签。这里不碰页面，
@@ -232,6 +234,13 @@ function handleTags(tags: string[]): void {
       case "checkpoint":
         view.checkpoint(val || "章首");
         break;
+      case "arrive": {
+        arriveAt(val);
+        const name = siteName(val);
+        game.story.variablesState["place"] = name;
+        inkChanged();
+        break;
+      }
       case "survival": {
         const settled = settleOnce({ settled: game.settledEvents }, val, () => {
           const hp = Number(inkVar("hp")) || 0;
