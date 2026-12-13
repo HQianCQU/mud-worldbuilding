@@ -1,0 +1,26 @@
+{
+  "lineWidth": 120,
+  "typescript": {
+    "useBraces": "always"
+  },
+  "json": {},
+  "malva": {},
+  "markup": {
+    "scriptIndent": true,
+    "styleIndent": true
+  },
+  "yaml": {},
+  "excludes": [
+    "**/node_modules",
+    "**/dist",
+    "**/*-lock.json",
+    "prototype/**"
+  ],
+  "plugins": [
+    "npm:@dprint/typescript@0.101.0",
+    "npm:@dprint/json@0.26.0",
+    "npm:dprint-plugin-malva@0.16.1",
+    "npm:dprint-plugin-markup@0.28.0",
+    "npm:dprint-plugin-yaml@0.6.0"
+  ]
+}
