@@ -27,6 +27,7 @@ VAR armor = "布衣"
 VAR pin = 2
 
 VAR combat_result = ""
+VAR traded = false
 
 -> night
 
@@ -119,6 +120,12 @@ VAR combat_result = ""
 队主站在垛口，说："我阿爷说，咱守的不是边。边是给朝廷看的。"
 他停了停。
 "咱守的是底下的梁。"
+-> dawn_choices
+
+=== dawn_choices ===
+* {traded == false} [叫住路过的货郎]
+    ~ traded = true
+    -> trade
 * [留下，守烽燧]
     ~ route = "守烽"
     -> chapter_end
@@ -128,6 +135,11 @@ VAR combat_result = ""
 * [带阿六敦南下，去洛阳]
     ~ route = "南下"
     -> chapter_end
+
+=== trade ===
+# trade:huolang
+# await_trade
+-> dawn_choices
 
 === chapter_end ===
 # scene:章末 · 纪年

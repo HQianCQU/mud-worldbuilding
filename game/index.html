@@ -80,6 +80,17 @@
         <div class="sheet-body" id="sheetBody"></div>
       </div>
     </div>
+
+    <div class="modal" id="tradeModal" aria-hidden="true">
+      <div class="modal-bg" id="tradeBg"></div>
+      <div class="modal-card trade-card" role="dialog" aria-modal="true" aria-label="货郎">
+        <button class="modal-x" id="tradeClose" aria-label="关闭">×</button>
+        <h3 class="pm-name">货郎</h3>
+        <p class="trade-money" id="tradeMoney"></p>
+        <div class="trade-list" id="tradeList"></div>
+        <p class="sheet-note">只收钱。讲价是以后的事。</p>
+      </div>
+    </div>
   </div>
   <script type="module" src="/src/main.ts"></script>
 </body>

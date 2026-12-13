@@ -6,6 +6,7 @@ import { Combat, WEAPONS } from './combat'
 import { BASE_ATTRS, ORIGINS, pickQuestions, feedbackLine, type AttrKey, type Deltas, type Origin, type Question } from './questions'
 import { ORIGIN_SKILL, SKILLS } from './skills'
 import { ENDINGS, ACHIEVEMENTS } from './achievements'
+import { ITEMS, START_KITS, TRADE_GOODS } from './items'
 
 const SAVE_KEY = 'duantianlu.save.v1'
 const META_KEY = 'duantianlu.meta.v1'
@@ -70,6 +71,9 @@ const ui = {
   setupFeedback: byId<HTMLElement>('setupFeedback'),
   setupChoices: byId<HTMLElement>('setupChoices'),
   sheetModal: byId<HTMLElement>('sheetModal'),
+  tradeModal: byId<HTMLElement>('tradeModal'),
+  tradeMoney: byId<HTMLElement>('tradeMoney'),
+  tradeList: byId<HTMLElement>('tradeList'),
   sheetBody: byId<HTMLElement>('sheetBody'),
   combat: byId<HTMLElement>('combat'),
   cName: byId<HTMLElement>('cName'),
@@ -88,6 +92,11 @@ let pendingEnemy = 'wolf'
 let combatLogCursor = 0
 let skills: string[] = []
 let wolfWon = false
+
+type InvItem = { id: string; count: number }
+let inventory: InvItem[] = []
+let money = { qian: 0, bo: 0, renqing: 0 }
+let awaitingTrade = false
 
 type Stats = { hp: number; qi: number; st: number }
 let lastStats: Stats = { hp: 42, qi: 3, st: 6 }
@@ -133,6 +142,14 @@ function openSheet(): void {
   const w = WEAPONS[weapon] ?? WEAPONS.dao
   const echoIron = Boolean(story.variablesState['echo_iron'])
   const echoOld = Boolean(story.variablesState['echo_old'])
+  const itemRows = inventory.length
+    ? inventory.map(inv => {
+        const def = ITEMS[inv.id]
+        if (!def) return ''
+        const useBtn = def.effect ? `<button class="mini" data-use="${inv.id}">用</button>` : ''
+        return `<div class="inv-row"><span>${def.name} ×${inv.count}</span>${useBtn}</div>`
+      }).join('')
+    : '<p>空着。</p>'
   ui.sheetTitle.textContent = '人物志'
   ui.sheetBody.innerHTML = `
     <div class="sheet-sec">
@@ -142,6 +159,11 @@ function openSheet(): void {
     <div class="sheet-sec">
       <div class="sheet-h">会的东西</div>
       <p>${skills.map(id => SKILLS[id]?.name).filter(Boolean).join(' · ') || '还没有学什么。'}</p>
+    </div>
+    <div class="sheet-sec">
+      <div class="sheet-h">行囊</div>
+      <p>钱 ${money.qian} · 帛 ${money.bo} · 人情 ${money.renqing}</p>
+      ${itemRows}
     </div>
     <div class="sheet-sec">
       <div class="sheet-h">性情</div>
@@ -160,6 +182,9 @@ function openSheet(): void {
     </div>
     <p class="sheet-note">这些只是说法，不是数字。</p>
   `
+  ui.sheetBody.querySelectorAll<HTMLElement>('[data-use]').forEach(btn => {
+    btn.addEventListener('click', () => useItem(btn.dataset.use ?? ''))
+  })
   ui.sheetModal.classList.add('on')
   ui.sheetModal.setAttribute('aria-hidden', 'false')
 }
@@ -167,6 +192,80 @@ function openSheet(): void {
 function closeSheet(): void {
   ui.sheetModal.classList.remove('on')
   ui.sheetModal.setAttribute('aria-hidden', 'true')
+}
+
+function addItem(id: string, count = 1): void {
+  const inv = inventory.find(i => i.id === id)
+  if (inv) inv.count += count
+  else inventory.push({ id, count })
+}
+
+function removeItem(id: string, count = 1): void {
+  const inv = inventory.find(i => i.id === id)
+  if (!inv) return
+  inv.count -= count
+  if (inv.count <= 0) inventory = inventory.filter(i => i.id !== id)
+}
+
+function useItem(id: string): void {
+  const def = ITEMS[id]
+  const inv = inventory.find(i => i.id === id)
+  if (!def || !inv || !def.effect) return
+  const ef = def.effect
+  if (ef.hp) story.variablesState['hp'] = Math.min(num('maxhp'), num('hp') + ef.hp)
+  if (ef.st) story.variablesState['st'] = Math.min(num('maxst'), num('st') + ef.st)
+  if (ef.qi) story.variablesState['qi'] = Math.min(num('maxqi'), num('qi') + ef.qi)
+  removeItem(id)
+  renderStatus()
+  announceDelta()
+  toast(`用了${def.name}`)
+  openSheet()
+}
+
+function renderTrade(): void {
+  ui.tradeMoney.textContent = `钱 ${money.qian} · 帛 ${money.bo} · 人情 ${money.renqing}`
+  ui.tradeList.innerHTML = ''
+  for (const g of TRADE_GOODS) {
+    const def = ITEMS[g.id]
+    if (!def) continue
+    const row = document.createElement('div')
+    row.className = 'trade-row'
+    const info = document.createElement('div')
+    info.className = 'trade-name'
+    const name = document.createElement('span')
+    name.textContent = def.name
+    const desc = document.createElement('small')
+    desc.textContent = def.desc
+    info.append(name, desc)
+    const btn = document.createElement('button')
+    btn.className = 'btn mini'
+    btn.textContent = `${g.price} 钱`
+    btn.addEventListener('click', () => {
+      if (money.qian < g.price) {
+        toast('钱不够')
+        return
+      }
+      money.qian -= g.price
+      addItem(g.id)
+      renderTrade()
+      toast(`买了${def.name}`)
+    })
+    row.append(info, btn)
+    ui.tradeList.appendChild(row)
+  }
+}
+
+function openTrade(): void {
+  renderTrade()
+  ui.tradeModal.classList.add('on')
+  ui.tradeModal.setAttribute('aria-hidden', 'false')
+}
+
+function closeTrade(): void {
+  ui.tradeModal.classList.remove('on')
+  ui.tradeModal.setAttribute('aria-hidden', 'true')
+  story.ChoosePathString('dawn_choices')
+  next()
 }
 
 function openAchievements(): void {
@@ -243,6 +342,8 @@ function startSetup(): void {
   setupAttrs = { ...BASE_ATTRS }
   setupOrigin = null
   skills = []
+  inventory = []
+  money = { qian: 0, bo: 0, renqing: 0 }
   ui.setup.classList.remove('off')
   renderSetupStep()
 }
@@ -324,6 +425,12 @@ function finishSetup(): void {
       const startSkill = ORIGIN_SKILL[setupOrigin.id]
       skills = startSkill ? [startSkill] : []
       if (setupAttrs.yi >= 6) skills.push('shiting')
+
+      const kit = START_KITS[setupOrigin.id]
+      if (kit) {
+        inventory = kit.items.map(i => ({ ...i }))
+        money = { qian: kit.qian, bo: kit.bo, renqing: kit.renqing }
+      }
     }
     next()
   } catch (e) {
@@ -342,6 +449,7 @@ function compile(): void {
   awaitingCombat = false
   combatLogCursor = 0
   wolfWon = false
+  awaitingTrade = false
   ui.combat.classList.remove('on')
   ui.story.innerHTML = ''
   ui.choices.innerHTML = ''
@@ -428,6 +536,8 @@ function handleTags(tags: string[]): void {
       ui.combat.classList.remove('on')
     } else if (key === 'await_combat') {
       awaitingCombat = true
+    } else if (key === 'await_trade') {
+      awaitingTrade = true
     }
   }
 }
@@ -718,6 +828,11 @@ function next(): void {
     startCombat()
     return
   }
+  if (awaitingTrade) {
+    awaitingTrade = false
+    openTrade()
+    return
+  }
   renderChoices()
   renderStatus()
   announceDelta()
@@ -725,7 +840,7 @@ function next(): void {
 
 function save(): void {
   if (!story) return
-  localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, ink: story.state.ToJson(), day, ended, skills, at: Date.now() }))
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, ink: story.state.ToJson(), day, ended, skills, inventory, money, at: Date.now() }))
   toast('已存档')
 }
 
@@ -743,6 +858,8 @@ function load(): void {
     day = data.day ?? 1
     ended = !!data.ended
     skills = Array.isArray(data.skills) ? data.skills : []
+    inventory = Array.isArray(data.inventory) ? data.inventory : []
+    money = data.money ?? { qian: 0, bo: 0, renqing: 0 }
     lastStats = currentStats()
     ui.story.innerHTML = ''
     pushParagraph('（读取存档）')
@@ -766,6 +883,8 @@ function boot(): void {
   ui.btnCollection.addEventListener('click', openAchievements)
   byId<HTMLElement>('sheetBg').addEventListener('click', closeSheet)
   byId<HTMLElement>('sheetClose').addEventListener('click', closeSheet)
+  byId<HTMLElement>('tradeBg').addEventListener('click', closeTrade)
+  byId<HTMLElement>('tradeClose').addEventListener('click', closeTrade)
 
   ui.story.addEventListener('click', (e) => {
     const hit = (e.target as HTMLElement).closest('.term') as HTMLElement | null
@@ -783,6 +902,10 @@ function boot(): void {
   byId<HTMLElement>('termClose').addEventListener('click', closeTerm)
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (ui.tradeModal.classList.contains('on')) {
+        closeTrade()
+        return
+      }
       closeTerm()
       closeSheet()
     }
