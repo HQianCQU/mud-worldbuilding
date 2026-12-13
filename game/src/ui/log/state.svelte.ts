@@ -1,5 +1,7 @@
 import { flushSync } from "svelte";
 import { GLOSSARY } from "../../data/glossary";
+import { encounter } from "../../guidance";
+import { game } from "../../state.svelte";
 import { scrollToElement } from "../dom";
 
 // 行记：正文区一段段往下加的文字。每条记录渲染成 #story 下的一个段落。
@@ -35,6 +37,7 @@ function withTerms(text: string): Part[] {
       break;
     }
     if (next > i) { parts.push({ text: text.slice(i, next) }); }
+    encounter(game.journal, matched);
     parts.push({ text: matched, term: true });
     i = next + matched.length;
   }

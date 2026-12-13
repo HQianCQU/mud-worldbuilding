@@ -145,6 +145,7 @@ npm run dev
 | `content/story.ink` | 剧本（序章 + 第一章） |
 | `src/main.ts` | 入口：把剧情驱动接到界面，挂上整个页面 |
 | **逻辑** | |
+| `src/guidance.ts` | 史注揭示、教学偏好与历世档案 |
 | `src/journal.ts` | 本局认知、见闻、承诺、材料与查询 |
 | `src/story.ts` | ink 驱动：编译、推进、处理标签（`# combat`、`# await_trade`、`# item` 等） |
 | `src/ink-content.ts` | 编译前内容校验：未知标签、缺参数、悬空段、无出口分支、循环依赖 |
@@ -176,7 +177,7 @@ npm run dev
 | `src/ui/choices/` | 选项区：`ChoiceBar.svelte` 在剧情选项、战斗面板、结算卡之间切换，`EndCard.svelte` 章末结算卡，`state.svelte.ts` 当前显示什么、点选项后推进剧情 |
 | `src/ui/combat/` | 战斗界面：`CombatHud.svelte` 敌人血条，`CombatPanel.svelte` 招式/技/物三页按钮，`state.svelte.ts` 开战、出手、结束与回到剧本 |
 | `src/ui/status/` | 底部状态条：`StatusStrip.svelte` 血、息、力与天数，`state.svelte.ts` 刷新数值、写〔气血 -3〕这样的提示 |
-| `src/ui/book/` | 册：`Book.svelte` 外框与页签，`MapPage` / `CodexPage` / `PeoplePage` / `ChronPage` 四页，`state.svelte.ts` 开关与页签 |
+| `src/ui/book/` | 册：`Guide.svelte` 玩法偏好、`Book.svelte` 外框与页签，`MapPage` / `CodexPage` / `PeoplePage` / `ChronPage` 四页，`state.svelte.ts` 开关与页签 |
 | `src/ui/modals/` | 弹层：`TermModal` 名词解释、`AchievementsModal` 结局与成就、`TradeModal` 货郎，`state.svelte.ts` 开关与内容 |
 | `src/ui/session.ts` | 开新局前的清场、存档读档、回封面 |
 | `src/ui/page.svelte.ts` | 顶栏地名与 toast |

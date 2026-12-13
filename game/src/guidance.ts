@@ -1,0 +1,53 @@
+import { type Segment, segments } from "./data/glossary";
+import type { Journal } from "./journal";
+export const options = { underline: "史注下划线", tutorial: "首次教学", notify: "记事通知", deadline: "期限提醒" };
+export function defaults(simple = false) {
+  return { underline: !simple, tutorial: !simple, notify: !simple, deadline: true };
+}
+export type Archive = { run: string; route: string; lines: string[] };
+export type Profile = { prefs: ReturnType<typeof defaults>; seenHints: string[]; read: string[]; archives: Archive[] };
+export const profileKey = "duantianlu.guide.v1";
+export function readProfile(storage: Pick<Storage, "getItem">): Profile {
+  let p: Partial<Profile> = {};
+  try {
+    p = JSON.parse(storage.getItem(profileKey) ?? "{}") ?? {};
+  } catch {
+    p = {};
+  }
+  return {
+    prefs: { ...defaults(), ...p.prefs },
+    seenHints: Array.isArray(p.seenHints) ? p.seenHints : [],
+    read: Array.isArray(p.read) ? p.read : [],
+    archives: Array.isArray(p.archives) ? p.archives : [],
+  };
+}
+export function revealed(j: Journal, s: Segment) {
+  return (s.gate === "遇见" || j.knowledge.includes(s.gate))
+    && (!s.event
+      || j.events.some(e => e.occurrenceId === s.event && e.happened !== undefined && e.happened <= e.learned));
+}
+export function encounter(j: Journal, name: string) {
+  for (const s of segments) {
+    if (s.term === name && revealed(j, s) && !j.segments.includes(s.id)) { j.segments.push(s.id); }
+  }
+}
+export function comparison(j: Journal) {
+  return j.events.filter(e => e.major).map(e =>
+    e.occurrenceId === "fall"
+      ? "史载怀朔陷落。此局你亲历城破。"
+      : e.occurrenceId === "revolt"
+      ? "史载沃野起兵。你从镇人口中得知乱事已延及六镇。"
+      : ""
+  ).filter(Boolean);
+}
+export function archive(p: Profile, j: Journal, run: string, route: string) {
+  if (!run || p.archives.some(a => a.run === run)) { return; }
+  p.archives.push({
+    run,
+    route,
+    lines: [
+      ...j.events.map(e => "第 " + (e.learned + 1) + " 日 · " + e.place + " · " + e.person + " · " + e.claim),
+      ...comparison(j),
+    ],
+  });
+}

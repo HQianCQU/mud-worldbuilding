@@ -1,9 +1,11 @@
+import { segments } from "../../data/glossary";
 import { GLOSSARY } from "../../data/glossary";
 import { ITEMS } from "../../data/items";
 import { addItem } from "../../inventory";
 import { loadMeta, type Meta } from "../../meta";
 import { game } from "../../state.svelte";
 import { jumpTo, resolvePending } from "../../story";
+import { hint, persist, profile } from "../book/state.svelte";
 import { toast } from "../page.svelte";
 
 // 三个弹层的开关与内容：名词解释（抄本人物卡也借用它）、结局与成就、货郎
@@ -13,9 +15,13 @@ export const term = $state({ open: false, tag: "", name: "", desc: "" });
 export function openTerm(name: string): void {
   const t = GLOSSARY[name];
   if (!t) { return; }
-  term.tag = t.tag ?? "";
+  const parts = segments.filter(s => s.term === name && game.journal.segments.includes(s.id));
+  if (!parts.length) { return; }
+  for (const s of parts) { if (!profile.read.includes(s.id)) { profile.read.push(s.id); } }
+  persist();
+  term.tag = parts[0].category;
   term.name = t.title;
-  term.desc = t.body;
+  term.desc = parts.map(s => s.body + " 【" + s.source + "】").join("\n");
   term.open = true;
 }
 
@@ -50,6 +56,7 @@ let tradePendingId = "";
 export function openTrade(pendingId: string, _resume: string): void {
   tradePendingId = pendingId;
   trade.open = true;
+  hint("trade", "货郎只收钱，关窗即可离开。", () => trade.open);
 }
 
 export function closeTrade(): void {

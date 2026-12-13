@@ -2,10 +2,12 @@ import { preview } from "../../choices-filter";
 import { buildChoiceViews, type ChoiceView } from "../../choices-filter";
 import { ACHIEVEMENTS, ENDINGS } from "../../data/achievements";
 import { uses } from "../../data/dispatches";
+import { archive } from "../../guidance";
 import { resolveUse } from "../../journal";
 import { recordEnding } from "../../meta";
 import { game, inkVar, num } from "../../state.svelte";
 import { choose } from "../../story";
+import { hint, persist, profile } from "../book/state.svelte";
 import { pushChosen, scrollToEntry } from "../log/state.svelte";
 import { toast } from "../page.svelte";
 
@@ -80,6 +82,7 @@ export function showChoices(): void {
 /** 战斗开始：选项区让给战斗面板。 */
 export function showCombatPanel(): void {
   bar.mode = "combat";
+  hint("combat", "留意体力，气血耗尽就会倒下。", () => bar.mode === "combat");
 }
 
 /** 点选一个选项：按稳定 id 回查 ink 原下标；隐藏项不在视图里，无法被选中。 */
@@ -116,6 +119,8 @@ function showEnd(): void {
   const route = String(inkVar("route") ?? "");
   const echoIron = Boolean(inkVar("echo_iron"));
   const { meta, unlockedNow, newAchievement } = recordEnding(route, echoIron);
+  archive(profile, game.journal, game.runId, route);
+  persist();
   bar.end = {
     route,
     echoIron,

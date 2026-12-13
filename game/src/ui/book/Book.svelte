@@ -1,6 +1,7 @@
 <script lang="ts">
   import ChronPage from "./ChronPage.svelte";
   import CodexPage from "./CodexPage.svelte";
+  import Guide from "./Guide.svelte";
   import MapPage from "./MapPage.svelte";
   import PeoplePage from "./PeoplePage.svelte";
   import { book, type BookTab, closeBook, switchBookTab } from "./state.svelte";
@@ -12,6 +13,7 @@
     ["codex", "抄本"],
     ["people", "人物"],
     ["chron", "年表"],
+    ["guide", "玩法"],
   ];
 </script>
 
@@ -34,7 +36,7 @@
             <CodexPage />
           {:else if book.tab === "people"}
             <PeoplePage />
-          {:else}
+          {:else if book.tab === "guide"}<Guide />{:else}
             <ChronPage />
           {/if}
         {/key}

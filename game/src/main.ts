@@ -1,3 +1,6 @@
+import { game } from "./state.svelte";
+import { hint, profile } from "./ui/book/state.svelte";
+import { toast } from "./ui/page.svelte";
 import "./style.css";
 import { mount } from "svelte";
 import { onDeath } from "./death";
@@ -17,7 +20,15 @@ import { announceDelta, renderStatus } from "./ui/status/state.svelte";
 
 bindView({
   paragraph: pushParagraph,
-  scene: setPlace,
+  scene: name => {
+    setPlace(name);
+    if (name === "雪夜守夜") {
+      hint("night", "点金色词读史注。追问与翻册不走日。", () => game.scene === name && !!game.story);
+    }
+  },
+  notice: () => {
+    if (profile.prefs.notify) { toast("年表添了新记。"); }
+  },
   combatHud,
   startCombat: (pendingId, enemy, resume, snapshot) => startCombat(pendingId, enemy, resume, snapshot),
   openTrade: (pendingId, resume) => openTrade(pendingId, resume),
