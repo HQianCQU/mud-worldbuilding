@@ -80,6 +80,14 @@ export const dispatches: Dispatch[] = [
   { ...ledger, occurrenceId: "handed", source: "亲见", claim: "驿吏接了簿，落了印。" },
   { ...ledger, occurrenceId: "late", source: "文书", claim: "驿吏捎来封条，簿已过期不收。" },
   { ...ledger, occurrenceId: "release", source: "亲见", claim: "驿吏允你辞去差事。" },
+  {
+    occurrenceId: "yin",
+    topic: "阴山传闻",
+    place: "怀朔",
+    source: "传闻",
+    person: "行商",
+    claim: "北边第三烽下，有一道门，只在大雪后开。",
+  },
 ];
 export const agreement: Matter = { ...ledger, evidence: "request", due: 9, criterion: "交付" };
 export const uses: Use[] = [

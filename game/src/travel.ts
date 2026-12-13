@@ -1,4 +1,4 @@
-import { type MapRoute, road, siteName } from "./data/map";
+import { defaultRoom, type MapRoute, road, type RoomExit, roomOf, siteName } from "./data/map";
 import { advanceDays, getDay } from "./time";
 
 /** 唯一位置：正在走的路段，或已经抵达的地点。 */
@@ -14,11 +14,13 @@ export type Journey = {
 
 let journey: Journey | null = null;
 let currentSite = "huaishuo";
+let currentRoom = defaultRoom("huaishuo");
 let campArrived = false;
 
 export function resetTravel(site = "huaishuo"): void {
   journey = null;
   currentSite = site;
+  currentRoom = defaultRoom(site);
   campArrived = false;
 }
 
@@ -26,13 +28,46 @@ export function getCurrentSite(): string {
   return journey?.to && journey.phase === "arrived" ? journey.to : currentSite;
 }
 
+/** 当前房间；走在路上时没有房间。 */
+export function getCurrentRoom(): string {
+  return journey && journey.phase !== "arrived" ? "" : currentRoom;
+}
+
+export function setCurrentRoom(room: string): void {
+  if (roomOf(currentSite, room)) {
+    currentRoom = room;
+  }
+}
+
+/** 城内移动：零日，按出口图走。返回是否成功与原因。 */
+export function moveRoom(
+  exitId: string,
+  facts: Record<string, boolean | number> = {},
+): { ok: boolean; reason?: string } {
+  const room = roomOf(currentSite, currentRoom);
+  const exit = room?.exits.find(e => e.id === exitId);
+  if (!exit) {
+    return { ok: false, reason: "没有这条路" };
+  }
+  if (exit.requires && !facts[exit.requires]) {
+    return { ok: false, reason: "这条路还没发现" };
+  }
+  currentRoom = exit.target;
+  return { ok: true };
+}
+
+export function roomExits(): RoomExit[] {
+  return roomOf(currentSite, currentRoom)?.exits ?? [];
+}
+
 export function getJourney(): Journey | null {
   return journey;
 }
 
-export function restoreJourney(snapshot: Journey | null, site: string, camp: boolean): void {
+export function restoreJourney(snapshot: Journey | null, site: string, camp: boolean, room = ""): void {
   journey = snapshot;
   currentSite = site;
+  currentRoom = room && roomOf(site, room) ? room : defaultRoom(site);
   campArrived = camp;
 }
 
@@ -74,6 +109,7 @@ export function advanceTravel(days: number): Journey | null {
   if (journey.progressDays >= journey.totalDays) {
     journey.phase = "arrived";
     currentSite = journey.to;
+    currentRoom = defaultRoom(journey.to);
     if (journey.to === "camp") {
       campArrived = true;
     }
@@ -107,6 +143,7 @@ export function finishJourney(): string {
 /** 剧情里的“已到某地”标记：只写位置，不补走路。 */
 export function arriveAt(site: string): void {
   currentSite = site;
+  currentRoom = defaultRoom(site);
   journey = null;
 }
 

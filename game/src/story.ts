@@ -12,7 +12,15 @@ import { recordChronicle } from "./meta";
 import { game, inkChanged, inkVar, setInkVar } from "./state.svelte";
 import { settleOnce } from "./survival";
 import { advanceDays, getDay, resetTime } from "./time";
-import { advanceTravel, arriveAt, beginTravel, blockJourney, getJourney, resumeJourney } from "./travel";
+import {
+  advanceTravel,
+  arriveAt,
+  beginTravel,
+  blockJourney,
+  getJourney,
+  resumeJourney,
+  setCurrentRoom,
+} from "./travel";
 import { command, type Convoy, dates, delivery } from "./volume";
 
 /**
@@ -281,6 +289,9 @@ function handleTags(tags: string[]): void {
       case "scene":
         game.scene = val;
         view.scene(val);
+        break;
+      case "room":
+        setCurrentRoom(val);
         break;
       case "arrive":
         arriveAt(val);

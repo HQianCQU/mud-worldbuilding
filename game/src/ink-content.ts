@@ -28,6 +28,7 @@ const KNOWN_TAGS = new Set([
   "checkpoint",
   "survival",
   "arrive",
+  "room",
   "require",
   "act",
   "cost",
@@ -194,6 +195,9 @@ export function validateInkSource(source: string): string[] {
         || (key === "travel" && !["block", "finish"].includes(val))
         || (key === "ship" && !/^[1-9][0-9]*$/.test(val))
       ) { issues.push(`${at} 无效参数 #${key}:${val}`); }
+      if (key === "room" && !val) {
+        issues.push(`${at} #room 缺少房间 id`);
+      }
       if (key === "arrive" && !val) {
         issues.push(`${at} #arrive 缺少地点标识`);
       }

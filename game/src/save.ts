@@ -5,7 +5,7 @@ import { createSaveStore, type SaveData, type SlotId, type SlotInfo } from "./sa
 import { game, inkChanged } from "./state.svelte";
 import { CONTENT_VERSION, getPending, restorePending, syncTimeToInk } from "./story";
 import { getDay, setDay } from "./time";
-import { getCurrentSite, getJourney, hasArrivedCamp, type Journey, restoreJourney } from "./travel";
+import { getCurrentRoom, getCurrentSite, getJourney, hasArrivedCamp, type Journey, restoreJourney } from "./travel";
 
 const store = createSaveStore(localStorage);
 
@@ -55,6 +55,7 @@ export function buildSave(): SaveData | null {
     settledEvents: [...game.settledEvents],
     rngState: getRngState(),
     site: getCurrentSite(),
+    room: getCurrentRoom(),
     campArrived: hasArrivedCamp(),
     journey: getJourney(),
     recent: [...game.recent],
@@ -99,7 +100,12 @@ export function applySave(data: SaveData): void {
   game.settledEvents = Array.isArray(data.settledEvents) ? [...data.settledEvents] : [];
   game.recent = Array.isArray(data.recent) ? [...data.recent] : [];
   setRngState(Number(data.rngState) || 0);
-  restoreJourney((data.journey as Journey | null) ?? null, data.site || "huaishuo", !!data.campArrived);
+  restoreJourney(
+    (data.journey as Journey | null) ?? null,
+    data.site || "huaishuo",
+    !!data.campArrived,
+    String(data.room ?? ""),
+  );
   game.originId = String(data.originId ?? "");
   game.questionIds = Array.isArray(data.questionIds) ? [...data.questionIds] : [];
   game.chapterQuestionIds = Array.isArray(data.chapterQuestionIds) ? [...data.chapterQuestionIds] : [];

@@ -59,6 +59,7 @@ VAR grain_done = false
 VAR entry = ""
 VAR town_visited = false
 VAR city_seen = false
+VAR heard_yin = false
 VAR place = "怀朔"  // 舆图上的当前城池；册·舆图「前往」会改它
 VAR route = ""
 VAR yinji = ""
@@ -267,6 +268,7 @@ VAR guard_result = ""
 
 === ch1_city ===
 # scene:城门
+# room:gate
 {city_seen:
     你又回到城门口。守门的兵看了你一眼，没再拦，也没再问。
 - else:
@@ -305,6 +307,7 @@ VAR guard_result = ""
 
 === ch1_town ===
 # scene:怀朔城内
+# room:street
 {entry == "report":
     守门的兵放你进来，朝街里抬了抬下巴，算是认了你的名字。
 - else:
@@ -343,6 +346,7 @@ VAR guard_result = ""
 
 === ch1_wall ===
 # scene:北门墙根
+# room:wall
 墙根背阴，雪化得慢。三根铁柱半埋在泥雪里，露出的一截发黑。
 更远处的墙缝里塞着几片破布，像是有人在这儿躲过夜。
 {echo_iron:
@@ -357,9 +361,14 @@ VAR guard_result = ""
 
 === ch1_tea ===
 # scene:街角茶棚
+# room:tea
 茶棚四面漏风，炉子上的水半开不开。
 卖炭的说，军府的粮只够半个月；挑担的说，南边的驿站已经挤满了人，
 再晚去，连车都雇不上。
+有个从北边回来的行商压低声音：「第三烽下有一道门，只在大雪后开。
+想进山，得先让北门守军认你。」
+~ heard_yin = true
+# observe:yin
 {ch1_grain:
     有人认出你：「你不是在军府排过队么？」
 }
@@ -368,6 +377,7 @@ VAR guard_result = ""
 
 === ch1_ah_town ===
 # scene:阿六敦的墙根
+# room:wall
 阿六敦蹲在墙根磨刀。刀很旧，磨石也缺了一角。
 他抬头看你一眼，又低下头：「军府点粮那天，别走正门。」
 你问他为什么，他没答，只把刀翻了个面。
@@ -376,6 +386,7 @@ VAR guard_result = ""
 
 === ch1_grain_intro ===
 # scene:军府院前
+# room:junfu
 军府院墙很高，墙头插着几面褪色的旗。队伍从仓门一直排到街上。
 院门旁贴着一张新告示，墨还没干：即日起，迁户凭牌领粮，一人一斗。
 附近能去：仓门（排队）、长街（回城）。
@@ -393,6 +404,7 @@ VAR guard_result = ""
 
 === ch1_grain ===
 # scene:军府点粮
+# room:junfu
 军府门口排着队。军需官头也不抬："一人一斗，多的一粒没有。"
 * [替军需官核对重名的粮簿] # cost:1
     # day:1
@@ -432,6 +444,7 @@ VAR guard_result = ""
 
 === ch1_grain_after ===
 # scene:军府院外
+# room:street
 粮袋压在肩上，比看上去沉。队伍还在往前挪，有人为半斗粮吵起来。
 附近能去：长街（再逛逛）、住处（准备南迁）。
 + [再在城里转转]
@@ -464,6 +477,17 @@ VAR guard_result = ""
     ~ heirloom = false
 }
 # scene:第一章 · 南迁前夜
+{heard_yin && (echo_iron == false || danqi < 5 || office < 40):
+    {echo_iron == false:
+        北边第三烽的事，你还没见过那道门。
+    - else:
+        {danqi < 5:
+            你还差些胆气，不敢一个人往北去。
+        - else:
+            军府没把腰牌给你，北门守军不会放行。
+        }
+    }
+}
 {guard_result == "win":
     你闯粮仓的事传开了。军府门口有人指你，也有人悄悄问你那袋粮从哪儿来。
 }

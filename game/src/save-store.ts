@@ -53,6 +53,7 @@ export type SaveData = {
   settledEvents: string[];
   rngState: number;
   site: string;
+  room: string;
   campArrived: boolean;
   journey: unknown;
   recent: string[];
@@ -125,6 +126,7 @@ export function validateSave(raw: string): SlotRead {
     settledEvents: Array.isArray(parsed.settledEvents) ? (parsed.settledEvents as string[]) : [],
     rngState: Number(parsed.rngState) || 0,
     site: String(parsed.site ?? ""),
+    room: String(parsed.room ?? ""),
     campArrived: !!parsed.campArrived,
     journey: parsed.journey ?? null,
     recent: Array.isArray(parsed.recent) ? (parsed.recent as string[]) : [],
@@ -229,6 +231,7 @@ export function createSaveStore(kv: KV) {
       settledEvents: [],
       rngState: 0,
       site: "",
+      room: "",
       campArrived: false,
       journey: null,
       recent: [],
