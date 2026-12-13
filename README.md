@@ -89,9 +89,18 @@ prototype/   早期静态原型，可直接用浏览器打开
 - 轻装备四槽；物品不限格；说话不耗日
 - 三层显示：数值 / 档位 / 叙述
 
-## M1 · 序章（可运行）
+## M1 · 序章与第一章（可运行）
 
 工程在 [game/](game/)：Vite + TypeScript + inkjs。
+
+### 工程怎么运转
+
+- **ink**（`content/story.ink`）：专门写分支剧情的脚本语言。正文、选项、条件、变量（属性、血量、钱等）都写在这里，写剧情基本只动这个文件。
+- **inkjs**：在浏览器里运行 ink 的库。游戏启动时把 `story.ink` 编译好，一段段往下读。
+- **TypeScript**（`src/*.ts`）：ink 管不了的部分，比如界面、战斗、物品、存档。ink 里写一个标签（如 `# combat:wolf`、`# trade:huolang`），TS 读到后接管，打完、买完再把结果写回 ink 变量，剧情接着走。
+- **Vite**：开发和打包工具。`npm run dev` 起本地服务，改文件浏览器自动刷新；`npm run build` 把以上全部打成 `dist/` 里的静态网页。
+
+### 本地运行
 
 ```bash
 cd game
@@ -101,7 +110,21 @@ npm run dev
 ```
 
 已实现：封面与继续、章首背景、出身选择、问题池随机三问（每题有反馈）、序章（守夜、叩墙、铁梁、狼战、货郎）、第一章（章首一问、城门、军府点粮多路径、城破、生存、阿六敦、南下、驿站、去向、回声与纪年）、技能与招式、物品与货币、装备切换与战斗用物、册（舆图/抄本/人物/年表）、结局成就册、存档/读档。
-文本在 `game/content/prologue.ink`，开局问题池在 `game/src/questions.ts`，战斗引擎在 `game/src/combat.ts`。
+
+代码位置：
+
+| 文件 | 内容 |
+|---|---|
+| `game/content/story.ink` | 剧本（序章 + 第一章） |
+| `game/src/main.ts` | 主流程：界面、ink 驱动、存档、人物志、货郎交易、册面板（舆图数据也在这里） |
+| `game/src/questions.ts` | 属性、出身与开局问题池 |
+| `game/src/combat.ts` | 战斗引擎与招式组 |
+| `game/src/skills.ts` | 技能表与出身技能 |
+| `game/src/items.ts` | 物品与兵刃护具定义、出身初始行囊 |
+| `game/src/achievements.ts` | 成就与结局册 |
+| `game/src/glossary.ts` | 名词解释 |
+| `game/src/codex.ts` | 册·抄本：原文、今译、批注与相关人物 |
+| `game/scripts/inline.mjs` | 把构建产物打成单文件分享版 |
 
 ### 分享版（单文件）
 
@@ -114,6 +137,4 @@ npm run build:single
 
 ## 下一步
 
-1. 第一章补全：回声、多路径细化、章末纪年
-2. 战斗用物与装备切换
-3. 第二章（河阴）场景表与实现
+1. 第二章（河阴）场景表与实现
