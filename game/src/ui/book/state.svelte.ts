@@ -71,12 +71,10 @@ export function syncRewards(): void {
 
   const evidence = game.inventory.map(i => i.id);
   const witnessed: string[] = [];
-  // 香会线的亲历条件要等第二、三章内容接入后才有真实标记；
-  // 这里先把已实装的去处条件记上。
-  if (game.story) {
-    const route = String(game.story.variablesState["route"] ?? "");
-    if (route === "流民" || route === "守烽") {
-      witnessed.push("xiang_ending");
+  if (game.story && game.ended) {
+    const vars = game.story.variablesState;
+    if (vars["witnessed"] && vars["assisted"] && vars["route"] === "流民") {
+      witnessed.push("xiang_fenliang", "xiang_jiming", "xiang_ending");
     }
   }
   const synced = syncIdentity(q, XIANGZHONG, { witnessed, evidence });

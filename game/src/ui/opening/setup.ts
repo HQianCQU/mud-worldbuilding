@@ -1,4 +1,5 @@
 import type { WeaponId } from "../../combat";
+import { FIRST_HEIRLOOM, XIANGZHONG } from "../../data/identity";
 import { START_KITS } from "../../data/items";
 import {
   type AttrKey,
@@ -12,6 +13,7 @@ import {
   type Question,
 } from "../../data/questions";
 import { ORIGIN_SKILL } from "../../data/skills";
+import { readProfile } from "../../guidance";
 import { backgrounds, newJournal } from "../../journal";
 import { loadMeta } from "../../meta";
 import { game, resetRun, type RunMode, setInkVar } from "../../state.svelte";
@@ -64,7 +66,17 @@ function renderStep(): void {
 
   if (step.kind === "origin") {
     setup.question = "你是从哪里来的？";
-    setOptions(ORIGINS.map(o => ({ label: o.name, hint: o.desc, pick: () => chooseOrigin(o) })));
+    const origins = [...ORIGINS];
+    if (readProfile(localStorage).qualifications.unlocked.includes(XIANGZHONG.id)) {
+      origins.push({
+        ...ORIGINS[1],
+        id: XIANGZHONG.id,
+        name: XIANGZHONG.name,
+        desc: XIANGZHONG.desc,
+        deltas: XIANGZHONG.initialDeltas,
+      });
+    }
+    setOptions(origins.map(o => ({ label: o.name, hint: o.desc, pick: () => chooseOrigin(o) })));
     return;
   }
 
@@ -124,12 +136,13 @@ function finishSetup(): void {
       if (attrs.yi >= 6) { game.skills.push("shiting"); }
 
       game.equipped = { weapon: origin.weapon as WeaponId, armor: origin.armor, trinket: "", charm: "" };
-      const kit = START_KITS[origin.id];
+      const kit = START_KITS[origin.id] ?? START_KITS.bianmin;
       if (kit) {
         game.inventory = kit.items.map(i => ({ ...i }));
         game.money = { qian: kit.qian, bo: kit.bo, renqing: kit.renqing };
       }
     }
+    setInkVar("heirloom", loadMeta().endings.includes(FIRST_HEIRLOOM.unlockEnding));
     next();
   } catch (e) {
     console.error(e);

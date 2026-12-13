@@ -68,7 +68,7 @@ export function recordEnding(
 }
 
 export function recordChronicle(route: string, day: number): void {
-  const line = `正光五年春，怀朔陷。你在路上走了 ${day} 日，往${route || "南"}去。`;
+  const line = `528 年九月，河北兵散。此卷历时 ${day} 日，往${route || "南"}去。`;
   const meta = loadMeta();
   if (meta.chronicle[meta.chronicle.length - 1] === line) { return; }
   meta.chronicle.push(line);

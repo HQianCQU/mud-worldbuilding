@@ -3,14 +3,17 @@ import inkSource from "../content/story.ink?raw";
 import type { CombatSnapshot } from "./combat";
 import { agreement, dispatches } from "./data/dispatches";
 import { siteName } from "./data/map";
+import { die } from "./death";
 import { InkContentError, validateInkSource } from "./ink-content";
 import { addItem, syncInventoryToInk } from "./inventory";
-import { acceptPromise, backgrounds, flushNotice, learn, recordObservationAt, settle } from "./journal";
+import { recordObservationAt } from "./journal";
+import { acceptPromise, backgrounds, flushNotice, learn, recordObservation, settle } from "./journal";
 import { recordChronicle } from "./meta";
-import { game, inkChanged, inkVar } from "./state.svelte";
+import { game, inkChanged, inkVar, setInkVar } from "./state.svelte";
 import { settleOnce } from "./survival";
 import { advanceDays, getDay, resetTime } from "./time";
-import { arriveAt } from "./travel";
+import { advanceTravel, arriveAt, beginTravel, blockJourney, getJourney, resumeJourney } from "./travel";
+import { command, type Convoy, dates, delivery } from "./volume";
 
 /**
  * ink 驱动：编译剧本、往下推进、处理标签。这里不碰页面，
@@ -106,7 +109,7 @@ export function clearPending(): void {
 
 /** 读档后把存档里的待处理交互装回来。 */
 export function restorePending(data: Pending | null | undefined): void {
-  pending = data ?? null;
+  pending = data ? createPending(data) : null;
 }
 
 /**
@@ -167,7 +170,7 @@ export function compileStory(): void {
     throw new InkContentError(issues);
   }
   pending = null;
-  pendingSeq = 0;
+
   resetTime(0);
   game.story = new Compiler(inkSource).Compile();
   game.ended = false;
@@ -180,6 +183,52 @@ function tagValue(raw: string): [string, string] {
   return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + 1).trim()];
 }
 
+function elapse(days: number): void {
+  advanceDays(days);
+  syncTimeToInk();
+  const today = getDay();
+  const matter = game.journal.matters.find(m => m.topic === agreement.topic);
+  if (matter && !matter.outcome && matter.due !== undefined && today >= matter.due) {
+    const late = dispatches.find(d => d.occurrenceId === "late");
+    if (late) {
+      recordObservation(game.journal, { ...late, happened: matter.due });
+      settle(game.journal, matter.topic, "失约", "late");
+    }
+  }
+  const cargo = delivery(String(inkVar("cargo")) as Convoy, Number(inkVar("eta")), today);
+  setInkVar("cargo", cargo);
+  for (const [id, date] of Object.entries(dates)) {
+    if (today < date || game.settledEvents.includes(id)) { continue; }
+    if (id === "revolt") {
+      const first = resolveCamp(cargo);
+      if (!first) { continue; }
+      if (!first.privateDebt) { setInkVar("private_debt", false); }
+      setInkVar("leader", first.person);
+      setInkVar("banner", first.banner);
+      setInkVar("cause", first.cause);
+      setInkVar("commander", first.person);
+      setInkVar("standard", first.banner);
+    }
+    game.settledEvents.push(id);
+  }
+  // 起事旧闻不变，后继仅接下营印与公粮。
+  if (inkVar("du_dead") && inkVar("commander") === "杜洛周") {
+    const successor = resolveCamp(cargo);
+    setInkVar("commander", successor?.person ?? "各营留守");
+    setInkVar("standard", successor?.banner ?? "无号");
+    setInkVar("private_debt", false);
+  }
+}
+function resolveCamp(cargo: Convoy) {
+  return command({
+    duAlive: !inkVar("du_dead"),
+    elected: !!inkVar("elected") && !inkVar("deputy_dead"),
+    reserve: !!inkVar("reserve"),
+    allied: !!inkVar("allied"),
+    displaced: !!inkVar("displaced"),
+    cargo,
+  });
+}
 function handleTags(tags: string[]): void {
   for (const raw of tags) {
     const [key, val] = tagValue(raw);
@@ -188,7 +237,9 @@ function handleTags(tags: string[]): void {
         learn(game.journal, val);
         break;
       case "promise":
-        if (val === agreement.evidence) { acceptPromise(game.journal, agreement); }
+        if (val === agreement.evidence) {
+          acceptPromise(game.journal, { ...agreement, due: Number(inkVar("post_due")) || agreement.due });
+        }
         break;
       case "observe": {
         const e = dispatches.find(d => d.occurrenceId === val);
@@ -198,10 +249,18 @@ function handleTags(tags: string[]): void {
             game.journal,
             {
               ...e,
-              happened: e.source === "亲见" ? getDay() : val === "receipt" ? getDay() - 1 : undefined,
+              place: e.topic === "秋赈" ? String(inkVar("place")) : e.place,
+              availableDay: val === "lost_cart" ? getDay() : e.topic === "秋赈" ? dates.rumor + 2 : undefined,
+              happened: e.topic === "秋赈" && e.source === "文书"
+                ? Number(inkVar("eta"))
+                : e.source === "亲见"
+                ? getDay()
+                : val === "receipt"
+                ? getDay() - 1
+                : undefined,
             },
             getDay(),
-            String(inkVar("place") ?? ""),
+            String(inkVar("place")),
           )
         ) { break; }
         if (val === "alarm") { view.paragraph(backgrounds[game.originId] ?? "西面又起了火。"); }
@@ -218,7 +277,45 @@ function handleTags(tags: string[]): void {
         game.scene = val;
         view.scene(val);
         break;
+      case "arrive":
+        arriveAt(val);
+        setInkVar("place", siteName(val));
+        break;
+      case "travel": {
+        const to = String(inkVar("destination"));
+        if (getJourney()?.phase === "blocked" && getJourney()?.to === to) {
+          resumeJourney();
+        } else if (!beginTravel(to)) {
+          throw new Error("此地没有通往目的地的道路");
+        }
+        const trip = advanceTravel(val === "block" ? 2 : Infinity);
+        if (trip?.phase === "arrived") {
+          setInkVar("place", siteName(trip.to));
+        } else {
+          blockJourney("渡口断桥");
+          setInkVar("place", "渡口");
+        }
+        elapse(0);
+        break;
+      }
+      case "ship":
+        if (inkVar("cargo") === "未发" || inkVar("cargo") === "扣押") {
+          setInkVar("cargo", "在途");
+          setInkVar("eta", getDay() + Number(val));
+        }
+        break;
+      case "until": {
+        const date = dates[val as keyof typeof dates];
+        if (date === undefined) { throw new Error("年表缺项 " + val); }
+        elapse(Math.max(0, date - getDay()));
+        break;
+      }
+      case "death":
+        die();
+        return;
       case "chapter_end":
+        break;
+      case "volume_end":
         game.ended = true;
         recordChronicle(String(inkVar("route") ?? ""), getDay());
         break;
@@ -234,23 +331,14 @@ function handleTags(tags: string[]): void {
       case "checkpoint":
         view.checkpoint(val || "章首");
         break;
-      case "arrive": {
-        arriveAt(val);
-        const name = siteName(val);
-        game.story.variablesState["place"] = name;
-        inkChanged();
-        break;
-      }
       case "survival": {
-        const settled = settleOnce({ settled: game.settledEvents }, val, () => {
+        settleOnce({ settled: game.settledEvents }, val, () => {
           const hp = Number(inkVar("hp")) || 0;
           game.story.variablesState["hp"] = Math.max(1, hp - 2);
           inkChanged();
           view.paragraph("〔寒夜〕寒气从脚底往上爬。你缩了缩，没缩住。");
         });
-        if (settled) {
-          game.settledEvents.push(val);
-        }
+
         break;
       }
       case "await_combat":
@@ -275,7 +363,7 @@ function handleTags(tags: string[]): void {
         game.money.qian += Number(val) || 0;
         break;
       case "day":
-        advanceDays(Number(val) || 0);
+        elapse(Number(val) || 0);
         syncTimeToInk();
         break;
       default:
@@ -288,10 +376,12 @@ function handleTags(tags: string[]): void {
 /** 一直读到下一个需要玩家做决定的地方。 */
 export function next(): void {
   const story = game.story;
+  syncTimeToInk();
   syncInventoryToInk();
   while (story.canContinue) {
     const text: string = story.Continue();
     handleTags(story.currentTags ?? []);
+    if (game.dead) { return; }
     syncInventoryToInk();
     syncTimeToInk();
     const t = text.trim();

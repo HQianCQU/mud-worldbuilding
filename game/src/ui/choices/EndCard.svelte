@@ -10,7 +10,7 @@
 </script>
 
 <div class="endcard">
-  <div class="ec-eyebrow">第一章 · 完</div>
+  <div class="ec-eyebrow">六镇卷 · 完</div>
   <p class="ec-line">此行去向 · 你选择了「{card.route}」。</p>
   <div class="ec-attrs">
     {#each card.attrs as [name, v]}

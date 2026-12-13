@@ -2,13 +2,13 @@ import { applySave, listSlots, migrateLegacy, readSlot, writeSlot } from "../sav
 import type { SlotId } from "../save-store";
 import { game } from "../state.svelte";
 import { compileStory, CONTENT_VERSION, next, recoverLegacyWolfFight, resumePending } from "../story";
+import { resetTravel } from "../travel";
 import { clearChoices } from "./choices/state.svelte";
 import { combatHud, resetCombat } from "./combat/state.svelte";
 import { clearLog, pushParagraph } from "./log/state.svelte";
 import { hideCover, showCover } from "./opening/state.svelte";
 import { setPlace, toast } from "./page.svelte";
 import { renderStatus, resetStatsBaseline } from "./status/state.svelte";
-import { resetTravel } from "../travel";
 
 // 一局的开始与结束：重新编译剧本、槽位存读档、铁人模式与死亡
 
@@ -50,7 +50,21 @@ export function autoSave(): void {
   if (!game.story) {
     return;
   }
-  writeSlot("auto");
+  const result = writeSlot("auto");
+  if (!result.ok) {
+    toast("自动保存失败，旧档保留");
+    return;
+  }
+  if (game.ended) {
+    const snapshot = readSlot("auto");
+    if (snapshot.status === "ok") {
+      try {
+        localStorage.setItem("duantianlu.six-towns.v1." + game.runId, JSON.stringify(snapshot.data));
+      } catch {
+        toast("续卷快照写入失败，仍可读自动档");
+      }
+    }
+  }
 }
 
 /** 章首检查点；铁人模式不写检查点，避免回滚。 */

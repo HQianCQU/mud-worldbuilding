@@ -4,6 +4,25 @@ type Dispatch = Omit<Observation, "learned"> & { usable?: boolean };
 const post = { place: "驿站", topic: "粮车去向" };
 const ledger = { place: "驿站", topic: "查簿", person: "驿吏" };
 export const dispatches: Dispatch[] = [
+  { occurrenceId: "lost_cart", topic: "秋赈", place: "官道", source: "传闻", person: "商旅", claim: "车丢了。" },
+  {
+    occurrenceId: "timely",
+    topic: "秋赈",
+    place: "官署",
+    source: "文书",
+    person: "仓吏",
+    claim: "封账前入仓。",
+    links: [{ kind: "更正", target: "lost_cart" }],
+  },
+  {
+    occurrenceId: "belated",
+    topic: "秋赈",
+    place: "官署",
+    source: "文书",
+    person: "仓吏",
+    claim: "第十日入仓，迟济。",
+    links: [{ kind: "更正", target: "lost_cart" }],
+  },
   { occurrenceId: "alarm", topic: "沃野告急", place: "怀朔", source: "传闻", person: "邻烽军士", claim: "沃野反了。" },
   {
     occurrenceId: "iron",
@@ -20,7 +39,7 @@ export const dispatches: Dispatch[] = [
     place: "怀朔",
     source: "传闻",
     person: "镇人",
-    claim: "沃野的火已烧了半年。",
+    claim: "三月，沃野举兵。",
   },
   {
     occurrenceId: "fall",
@@ -29,7 +48,7 @@ export const dispatches: Dispatch[] = [
     place: "怀朔",
     source: "亲见",
     person: "自己",
-    claim: "正光五年春，怀朔陷。",
+    claim: "孝昌元年春，怀朔陷。",
   },
   { ...post, occurrenceId: "crowd", topic: "官道流民", source: "亲见", person: "自己", claim: "官道上流民渐多。" },
   {
