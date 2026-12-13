@@ -1,5 +1,6 @@
 import { createSubscriber } from "svelte/reactivity";
 import type { WeaponId } from "./combat";
+import { newJournal } from "./journal";
 
 export type InvItem = { id: string; count: number };
 export type Money = { qian: number; bo: number; renqing: number };
@@ -15,6 +16,7 @@ export type Equipped = { weapon: WeaponId; armor: string };
 export type RunMode = "normal" | "ironman";
 
 export const game = $state({
+  journal: newJournal(),
   story: null as any,
   ended: false,
   dead: false,
@@ -33,6 +35,7 @@ export const game = $state({
 
 /** 新开一局时清空技能、行囊、钱和装备。 */
 export function resetRun(): void {
+  game.journal = newJournal();
   game.dead = false;
   game.scene = "";
   game.seq = 0;

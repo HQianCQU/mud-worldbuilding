@@ -145,6 +145,7 @@ npm run dev
 | `content/story.ink` | 剧本（序章 + 第一章） |
 | `src/main.ts` | 入口：把剧情驱动接到界面，挂上整个页面 |
 | **逻辑** | |
+| `src/journal.ts` | 本局认知、见闻、承诺、材料与查询 |
 | `src/story.ts` | ink 驱动：编译、推进、处理标签（`# combat`、`# await_trade`、`# item` 等） |
 | `src/ink-content.ts` | 编译前内容校验：未知标签、缺参数、悬空段、无出口分支、循环依赖 |
 | `src/random.ts` | 可注入种子的随机源（战斗、抽题共用） |

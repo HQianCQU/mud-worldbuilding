@@ -1,3 +1,4 @@
+import type { Journal } from "./journal";
 /**
  * 版本化存档层：槽位、校验、旧档迁移。
  * 不碰 ink / Svelte，测试里可以注入内存版 KV。
@@ -49,6 +50,7 @@ export type SaveData = {
   originId: string;
   questionIds: string[];
   chapterQuestionIds: string[];
+  journal?: Journal;
   pending: unknown;
   legacy?: boolean;
 };
@@ -114,6 +116,7 @@ export function validateSave(raw: string): SlotRead {
     originId: String(parsed.originId ?? ""),
     questionIds: Array.isArray(parsed.questionIds) ? (parsed.questionIds as string[]) : [],
     chapterQuestionIds: Array.isArray(parsed.chapterQuestionIds) ? (parsed.chapterQuestionIds as string[]) : [],
+    journal: parsed.journal as Journal | undefined,
     pending: parsed.pending ?? null,
     legacy: !!parsed.legacy,
   };

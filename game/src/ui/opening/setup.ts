@@ -12,6 +12,7 @@ import {
   type Question,
 } from "../../data/questions";
 import { ORIGIN_SKILL } from "../../data/skills";
+import { newJournal } from "../../journal";
 import { loadMeta } from "../../meta";
 import { game, resetRun, type RunMode, setInkVar } from "../../state.svelte";
 import { jumpTo, next, resolvePending } from "../../story";
@@ -86,6 +87,7 @@ function showFeedback(text: string): void {
 function chooseOrigin(o: Origin): void {
   origin = o;
   game.originId = o.id;
+  game.journal = newJournal(o.id);
   applyDeltas(attrs, o.deltas);
   showFeedback(`${feedbackLine(o.deltas)}　${o.desc}`);
 }
