@@ -17,6 +17,7 @@ VAR st = 6
 VAR maxst = 10
 
 VAR day = 0
+VAR place = "怀朔"  // 舆图上的当前城池；册·舆图「前往」会改它
 VAR route = ""
 VAR yinji = ""
 VAR echo_iron = false

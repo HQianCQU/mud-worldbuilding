@@ -16,7 +16,6 @@ import { openScrapCard } from './term'
 export type BookTab = 'map' | 'codex' | 'people' | 'chron'
 
 let tab: BookTab = 'map'
-let currentPlace = '怀朔'
 let codexShowTrans = true
 
 export function openBook(t: BookTab): void {
@@ -47,8 +46,13 @@ function renderBook(): void {
 
 // ── 舆图
 
+/** 当前城池存在剧本的 place 变量里，随新局重置、随存档保存。 */
+function currentPlace(): string {
+  return String(inkVar('place') || '怀朔')
+}
+
 function currentPlaceId(): string {
-  return MAP_NODES.find(n => n.name === currentPlace)?.id ?? 'huaishuo'
+  return MAP_NODES.find(n => n.name === currentPlace())?.id ?? 'huaishuo'
 }
 
 function renderMap(): void {
@@ -64,7 +68,7 @@ function renderMap(): void {
   }).join('')
   ui.bookBody.innerHTML = `
     <div class="map-box"><svg viewBox="0 0 100 60">${lines}${nodes}</svg></div>
-    <p class="map-hint">当前：${currentPlace} · ${dayLabel()}</p>
+    <p class="map-hint">当前：${currentPlace()} · ${dayLabel()}</p>
     <div class="map-info" id="mapInfo"><p>点一座城，看能不能去。</p></div>
   `
   ui.bookBody.querySelectorAll<SVGGElement>('[data-node]').forEach(g => {
@@ -84,15 +88,15 @@ function showMapNode(id: string): void {
     <h4>${n.name}</h4>
     <p>${n.desc}</p>
     ${id === from ? '<p class="map-now">你在这里。</p>' : ''}
-    ${route ? `<p class="map-now">从${currentPlace}去，约 ${route.days} 日。</p>` : '<p class="map-now">没有直路。</p>'}
+    ${route ? `<p class="map-now">从${currentPlace()}去，约 ${route.days} 日。</p>` : '<p class="map-now">没有直路。</p>'}
     ${canGo ? `<button class="btn primary" id="mapGo">前往</button>` : ''}
   `
   const go = document.getElementById('mapGo') as HTMLButtonElement | null
   if (go && route) {
     go.addEventListener('click', () => {
-      const before = currentPlace
+      const before = currentPlace()
       setInkVar('day', num('day') + route.days)
-      currentPlace = n.name
+      setInkVar('place', n.name)
       ui.place.textContent = n.name
       pushParagraph(`你从${before}上路。走了 ${route.days} 日，到了${n.name}。`)
       toast(`到了${n.name}`)
