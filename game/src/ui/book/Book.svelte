@@ -1,19 +1,19 @@
 <script lang="ts">
   import ChronPage from "./ChronPage.svelte";
   import CodexPage from "./CodexPage.svelte";
-  import Guide from "./Guide.svelte";
   import MapPage from "./MapPage.svelte";
   import PeoplePage from "./PeoplePage.svelte";
   import { book, type BookTab, closeBook, switchBookTab } from "./state.svelte";
+  import SystemPage from "./SystemPage.svelte";
 
-  // 「册」：舆图、抄本、人物、年表四页
+  // 「册」：舆图、抄本、人物、年表、系统（含玩法与存读档）
 
   const TABS: [BookTab, string][] = [
     ["map", "舆图"],
     ["codex", "抄本"],
     ["people", "人物"],
     ["chron", "年表"],
-    ["guide", "玩法"],
+    ["system", "系统"],
   ];
 </script>
 
@@ -36,7 +36,9 @@
             <CodexPage />
           {:else if book.tab === "people"}
             <PeoplePage />
-          {:else if book.tab === "guide"}<Guide />{:else}
+          {:else if book.tab === "system"}
+            <SystemPage />
+          {:else}
             <ChronPage />
           {/if}
         {/key}

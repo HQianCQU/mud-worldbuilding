@@ -220,6 +220,14 @@ html {
 .sheet-body {
   margin-top: 4px;
 }
+.sys-actions {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+.sys-actions .btn {
+  flex: 1;
+}
 .sheet-sec {
   margin-bottom: 16px;
 }
@@ -411,6 +419,14 @@ html {
 }
 .sp {
   flex: 1;
+}
+.ibtn.gold {
+  color: var(--jin);
+  border-color: rgba(198, 161, 91, 0.55);
+}
+.ibtn.gold:hover {
+  border-color: var(--jin);
+  background: rgba(198, 161, 91, 0.08);
 }
 .ibtn {
   font-family: var(--f-ui);

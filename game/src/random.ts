@@ -18,6 +18,12 @@ export function setRngState(value: number): void {
   rngState = value >>> 0;
 }
 
+/** 用当前时间与随机数给新局播种，避免每次刷新都抽到同一组题。 */
+export function seedFromClock(): void {
+  const entropy = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+  seedRng(entropy);
+}
+
 /** 0 ≤ x < 1。 */
 export function random(): number {
   rngState = (rngState + 0x6d2b79f5) >>> 0;

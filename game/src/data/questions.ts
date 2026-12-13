@@ -200,6 +200,72 @@ const GLOBAL_QUESTIONS: Question[] = [
       { text: "等天亮", deltas: { shigu: 1, danqi: -1 }, feedback: "你在背风处坐了一夜。有些机会，天亮了就没了。" },
     ],
   },
+  {
+    id: "q_trust_blade",
+    chapter: "global",
+    theme: "信任",
+    text: "同路的人说知道一条近路，但要你先交出刀。",
+    options: [
+      { text: "交刀", deltas: { xin: 2, danqi: -1 }, feedback: "你把刀递过去。他掂了掂，还给你时刀把朝前。" },
+      { text: "不交", deltas: { yi: 2, caiji: 1 }, feedback: "你把手按在刀柄上。他笑了笑，说那就走大路。" },
+      { text: "一起走", deltas: { shigu: 1, xin: 1 }, feedback: "你们并排走，谁也没再提刀的事。" },
+    ],
+  },
+  {
+    id: "q_share_extra",
+    chapter: "global",
+    theme: "规矩",
+    text: "分粮时，有人多拿了一把。",
+    options: [
+      { text: "当众揭穿", deltas: { danqi: 2, shigu: -1 }, feedback: "你把他的手按住。队伍安静下来。" },
+      { text: "私下补上", deltas: { shigu: 2, huiyin: 1 }, feedback: "你从自己的份里补了。没人知道，你知道。" },
+      { text: "装作没看见", deltas: { yi: 1, huiyin: -1 }, feedback: "你移开目光。那把粮在他袖子里，硌得你难受。" },
+    ],
+  },
+  {
+    id: "q_hunger_wheat",
+    chapter: "global",
+    theme: "饥饿",
+    text: "三天没吃东西，田里的麦还没熟。",
+    options: [
+      { text: "割一把", deltas: { danqi: 1, xin: -1 }, feedback: "青麦嚼起来发涩。你吃了一半，把另一半塞进怀里。" },
+      { text: "再等等", deltas: { shigu: 2, zhinan: 1 }, feedback: "你坐在田边等到天黑。肚子叫得比风还响。" },
+      { text: "找主家买", deltas: { xin: 2, shigu: 1 }, feedback: "主家收了钱，给了你一小捆。他说，别让人看见。" },
+    ],
+  },
+  {
+    id: "q_credit_name",
+    chapter: "global",
+    theme: "名声",
+    text: "有人要把你的名字写进功劳簿。",
+    options: [
+      { text: "让他写", deltas: { shigu: 2, caiji: 1 }, feedback: "你的名字落在纸上。从此有人会照着这个名字找你。" },
+      { text: "推掉", deltas: { xin: 2, shigu: -1 }, feedback: "你说不是一个人的功劳。他看了你一会儿，把笔放下。" },
+      { text: "写成死人的名字", deltas: { yi: 2, zhinan: 1 }, feedback: "他照做了。你在旁边站着，像在给自己上坟。" },
+    ],
+  },
+  {
+    id: "q_road_home",
+    chapter: "global",
+    theme: "退路",
+    text: "前面是战场，后面是家。",
+    options: [
+      { text: "回头", deltas: { huiyin: 2, danqi: -1 }, feedback: "你往回走。身后的鼓声越来越远。" },
+      { text: "继续", deltas: { danqi: 2, zhinan: 1 }, feedback: "你没有回头。家在后头，像一盏没吹灭的灯。" },
+      { text: "留一封信", deltas: { shigu: 1, huiyin: 1 }, feedback: "你把信压在灶台边，没有写落款。" },
+    ],
+  },
+  {
+    id: "q_wounded",
+    chapter: "global",
+    theme: "同伴",
+    text: "同伴走不动了，追兵在后。",
+    options: [
+      { text: "背他", deltas: { huiyin: 2, danqi: 1 }, feedback: "你把他背上肩。他咬着牙，没喊疼。" },
+      { text: "留下药和粮", deltas: { shigu: 2, huiyin: -1 }, feedback: "你没回头。走了很远，还能听见他咳嗽。" },
+      { text: "一起躲", deltas: { yi: 2, huiyin: 1 }, feedback: "你们躲进沟里。追兵的马蹄从头顶过去。" },
+    ],
+  },
 ];
 
 const CHAPTER_QUESTIONS: Question[] = [
@@ -312,6 +378,98 @@ const CHAPTER_QUESTIONS: Question[] = [
       { text: "南下", deltas: { shigu: 2, yi: 1 }, feedback: "你往南走。身后的事，你决定不再回头。" },
       { text: "北上", deltas: { danqi: 2, zhinan: 1 }, feedback: "你往北走。风更冷，人也更少。" },
       { text: "留下", deltas: { xin: 2, huiyin: 1 }, feedback: "你留下了。留下来的人总得有人看着。" },
+    ],
+  },
+  {
+    id: "q_ch1_watch",
+    chapter: "ch1",
+    theme: "夜巡",
+    text: "夜巡时，你抓到城头打瞌睡的兵。",
+    options: [
+      { text: "报上去", deltas: { xin: 2, shigu: 1 }, feedback: "军法官记了他的名字。他再看你时，眼里没有睡意。" },
+      { text: "替他顶一班", deltas: { huiyin: 2, danqi: 1 }, feedback: "你替他站到天亮。他塞给你半块饼，没说话。" },
+      { text: "当没看见", deltas: { shigu: 2, caiji: 1 }, feedback: "你走过去了。脚步声在城头响得很清楚。" },
+    ],
+  },
+  {
+    id: "q_ch1_price",
+    chapter: "ch1",
+    theme: "粮价",
+    text: "粮价一天三涨，你手里只有这点钱。",
+    options: [
+      { text: "现在买", deltas: { shigu: 2, danqi: -1 }, feedback: "你把钱都换成了粮。担子压在肩上，心里踏实了一点。" },
+      { text: "再等等", deltas: { yi: 2, caiji: 1 }, feedback: "你等到天黑。价格又变了，你反而不敢买了。" },
+      {
+        text: "拿东西换",
+        deltas: { shigu: 1, huiyin: 1 },
+        feedback: "你用一件旧物换了两升。那人说，这年头，物比钱实在。",
+      },
+    ],
+  },
+  {
+    id: "q_ch2_cart",
+    chapter: "ch2",
+    theme: "借车",
+    text: "车夫只肯借半天车。",
+    options: [
+      { text: "答应", deltas: { shigu: 2, yi: -1 }, feedback: "半天就半天。你把最重的几袋先装上去。" },
+      { text: "加钱", deltas: { shigu: 2, danqi: -1 }, feedback: "钱递过去，车夫改口说能借到明天。" },
+      { text: "找别人", deltas: { yi: 1, zhinan: 1 }, feedback: "你问了半条街，最后还是一个老汉把车推出来。" },
+    ],
+  },
+  {
+    id: "q_ch2_porridge",
+    chapter: "ch2",
+    theme: "分粥",
+    text: "粥不够分，锅边排着长队。",
+    options: [
+      { text: "先给孩子", deltas: { huiyin: 2, shigu: -1 }, feedback: "孩子们捧着碗蹲在墙根。后面的人没说话。" },
+      { text: "按人头分", deltas: { xin: 2, shigu: 1 }, feedback: "一人一勺，最后锅底刮得见铁。" },
+      { text: "留给明天", deltas: { yi: 2, caiji: 1 }, feedback: "你把锅盖上。有人骂了一句，没人站出来。" },
+    ],
+  },
+  {
+    id: "q_ch2_refugee",
+    chapter: "ch2",
+    theme: "逃户",
+    text: "一个逃户求你把他藏起来。",
+    options: [
+      { text: "藏他", deltas: { huiyin: 2, caiji: 1 }, feedback: "你把他塞进草垛。搜的人从旁边过去，没停。" },
+      { text: "拒绝", deltas: { shigu: 2, xin: -1 }, feedback: "你摇了摇头。他转身走了，没再求第二句。" },
+      { text: "报官", deltas: { xin: 2, huiyin: -2 }, feedback: "差役把人带走。赏钱在手里，比石头沉。" },
+    ],
+  },
+  {
+    id: "q_ch3_camp",
+    chapter: "ch3",
+    theme: "营地",
+    text: "营里有人抢锅，两边都动了刀。",
+    options: [
+      { text: "镇住", deltas: { danqi: 2, shigu: 1 }, feedback: "你把刀拍在锅沿上。两边都停了。" },
+      { text: "劝开", deltas: { huiyin: 2, shigu: -1 }, feedback: "你挤到中间，把两个人推开。锅里的水洒了一地。" },
+      { text: "不管", deltas: { yi: 2, caiji: 1 }, feedback: "你退到人群外。刀碰刀的声音，听得很清楚。" },
+    ],
+  },
+  {
+    id: "q_ch3_news",
+    chapter: "ch3",
+    theme: "消息",
+    text: "两个消息对不上，你信哪个？",
+    options: [
+      { text: "信先到的", deltas: { xin: 2, shigu: 1 }, feedback: "你先听到的那句在脑子里扎了根，后面的都像辩解。" },
+      { text: "信后到的", deltas: { yi: 2, caiji: 1 }, feedback: "后来的消息更细。细的东西，往往更像真的。" },
+      { text: "两个都查", deltas: { zhinan: 2, shigu: 1 }, feedback: "你跑了两趟。两句话都有假，也都有一点真。" },
+    ],
+  },
+  {
+    id: "q_ch3_surrender",
+    chapter: "ch3",
+    theme: "投降",
+    text: "对面派人来劝降，说降者不杀。",
+    options: [
+      { text: "降", deltas: { shigu: 2, danqi: -2 }, feedback: "你放下刀。对面的人笑了，笑得像早就知道。" },
+      { text: "战", deltas: { danqi: 2, zhinan: 1 }, feedback: "你把刀重新握紧。来劝降的人退了两步。" },
+      { text: "拖", deltas: { yi: 2, shigu: 1 }, feedback: "你说再想想。两边都开始防着你。" },
     ],
   },
 ];

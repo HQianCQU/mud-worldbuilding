@@ -16,6 +16,7 @@ import { ORIGIN_SKILL } from "../../data/skills";
 import { readProfile } from "../../guidance";
 import { backgrounds, newJournal } from "../../journal";
 import { loadMeta } from "../../meta";
+import { seedFromClock } from "../../random";
 import { game, resetRun, type RunMode, setInkVar } from "../../state.svelte";
 import { jumpTo, next, resolvePending } from "../../story";
 import { pushParagraph } from "../log/state.svelte";
@@ -36,6 +37,9 @@ export function startSetup(mode: RunMode = "normal"): void {
   game.mode = mode;
   game.dead = false;
   game.runId = crypto.randomUUID?.() ?? `run-${Date.now().toString(36)}`;
+  // 先清本局状态，再播种、抽题；否则 questionIds 会被 resetRun 清掉。
+  resetRun();
+  seedFromClock();
   const questions = pickQuestions(3, "global", loadMeta().unlockedQuestions);
   game.questionIds = questions.map(q => q.id);
   steps = [
@@ -46,7 +50,6 @@ export function startSetup(mode: RunMode = "normal"): void {
   index = 0;
   attrs = { ...BASE_ATTRS };
   origin = null;
-  resetRun();
   setup.visible = true;
   renderStep();
 }

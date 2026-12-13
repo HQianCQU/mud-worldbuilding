@@ -13,7 +13,7 @@
   import Setup from "./opening/Setup.svelte";
   import { dismissToast, page } from "./page.svelte";
   import SlotsModal from "./save/SlotsModal.svelte";
-  import { closeSlots, openSlots } from "./save/state.svelte";
+  import { closeSlots } from "./save/state.svelte";
   import StatusStrip from "./status/StatusStrip.svelte";
 
   // 整个页面。顺序就是叠放顺序：封面、开局准备、正文这一屏，最后是盖在上面的弹层与册
@@ -46,10 +46,14 @@
   <div class="era"><b id="year">{eraYear}</b><span id="season">{eraSeason}</span></div>
   <div class="loc" id="place">{page.place}</div>
   <div class="sp"></div>
-  <button class="ibtn" id="btnTravel" aria-label="舆图与赶路" onclick={() => openBook("map")}>舆图</button>
-  <button class="ibtn" id="btnBook" onclick={() => openBook("map")}>册</button>
-  <button class="ibtn" id="btnSave" onclick={() => openSlots("save")}>存</button>
-  <button class="ibtn" id="btnLoad" onclick={() => openSlots("load")}>读</button>
+  <button
+    class="ibtn gold"
+    id="btnBook"
+    aria-label="打开册：舆图、抄本、人物、年表、玩法、系统"
+    onclick={() => openBook("map")}
+  >
+    册
+  </button>
 </header>
 
 <StoryLog />

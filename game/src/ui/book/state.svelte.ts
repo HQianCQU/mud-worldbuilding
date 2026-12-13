@@ -6,7 +6,7 @@ import { game } from "../../state.svelte";
 import { getDay } from "../../time";
 import { page, toast } from "../page.svelte";
 
-export type BookTab = "map" | "codex" | "people" | "chron" | "guide";
+export type BookTab = "map" | "codex" | "people" | "chron" | "system";
 
 /** 「册」的开关、当前页签与抄本今译开关。 */
 export const book = $state({
