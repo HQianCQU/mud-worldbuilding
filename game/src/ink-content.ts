@@ -161,7 +161,7 @@ export function validateInkSource(source: string): string[] {
     let tm: RegExpExecArray | null;
     while ((tm = tagRe.exec(line)) !== null) {
       const key = tm[1];
-      const val = (tm[2] ?? "").trim();
+      const val = (tm[2] ?? "").trim().replace(/\]$/, "").trim();
       const at = `story.ink:${lineNo}（段 ${segment}）`;
 
       if (!KNOWN_TAGS.has(key)) {

@@ -184,26 +184,26 @@ VAR guard_result = ""
 # scene:城门
 你站在城门口。守门的兵认得你，也认得你身后没有靠山。
 {echo_iron: 你想起墙根那三根铁柱。城门的样子，有点像。}
-* [报上出身，求个差事] # act:city_report
+* [报上出身，求个差事 # act:city_report]
     ~ shigu = shigu + 1
     # day:1
     你进了城。有人给你记了个名字。
     -> ch1_grain
-* [绕到城墙背面，找铁柱的入口] # require:yi>=6 # act:city_secret
+* [绕到城墙背面，找铁柱的入口 # require:yi>=6 # act:city_secret]
     ~ yi = yi + 1
     # day:1
     你绕到城墙背面。石缝里有个能过人的缺口，像是早年挖的。
     -> ch1_grain
-* [翻墙进城] # act:city_climb
+* [翻墙进城 # act:city_climb]
     ~ danqi = danqi + 1
     # day:1
     你从一段塌了的墙翻进去。落地时崴了脚，但不严重。
     -> ch1_grain
-* [塞钱给守门兵] # act:city_bribe
+* [塞钱给守门兵 # act:city_bribe]
     钱递过去，门开了一条缝。 # money:-10
     # day:1
     -> ch1_grain
-* [在城外等到天黑] # act:city_wait
+* [在城外等到天黑 # act:city_wait]
     # day:3
     城门关了。你在墙根蹲了一夜，听见城里有哭声。
     -> ch1_grain
@@ -221,7 +221,7 @@ VAR guard_result = ""
     你在校场赢了两个兵。军需官看了看你，多给了两斗。
     # item:food,2
     -> ch1_break
-* [花钱买] # act:buy_food
+* [花钱买 # act:buy_food]
     你数出二十个钱，换了一袋粮。
     # money:-20
     # item:food,3
@@ -372,13 +372,13 @@ VAR guard_result = ""
 你在仓里找到原簿，三车都有押字。脚夫还在等消息。
 * [挑选交给驿吏的材料]
     -> present
-* [向脚夫复述账目] # act:tell
+* [向脚夫复述账目 # act:tell]
     -> report
 * [收好原簿，继续赶路]
     -> ch1_choice
 
 === present ===
-* [交出账簿原件] # act:give
+* [交出账簿原件 # act:give]
     # observe:handed
     驿吏收下账簿，郑重落印。
     -> after_delivery
@@ -386,7 +386,7 @@ VAR guard_result = ""
     -> after_delivery
 
 === after_delivery ===
-* [向脚夫复述账目] # act:tell
+* [向脚夫复述账目 # act:tell]
     -> report
 * [继续赶路]
     -> ch1_choice
