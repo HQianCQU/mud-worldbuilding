@@ -1,5 +1,6 @@
 import { Compiler } from "inkjs/full";
 import inkSource from "../content/story.ink?raw";
+import type { CombatSnapshot } from "./combat";
 import { ITEMS } from "./data/items";
 import { addItem, syncInventoryToInk } from "./inventory";
 import { recordChronicle } from "./meta";
@@ -14,7 +15,7 @@ export interface StoryView {
   scene(name: string): void;
   /** 显示（给名字）或收起（null）敌人血条。 */
   combatHud(enemyName: string | null): void;
-  startCombat(pendingId: string, enemy: string, resume: string): void;
+  startCombat(pendingId: string, enemy: string, resume: string, snapshot?: CombatSnapshot): void;
   openTrade(pendingId: string, resume: string): void;
   chapterQuestion(pendingId: string, chapterId: string, resume: string): void;
   /** 剧本停在选项上，刷新选项与状态。 */
@@ -42,7 +43,11 @@ export type Pending = {
   version: number;
   enemy?: string;
   chapterId?: string;
+  /** 可序列化载荷：目前只有战斗快照。 */
+  payload?: PendingPayload;
 };
+
+export type PendingPayload = { combat?: CombatSnapshot };
 
 let pending: Pending | null = null;
 let pendingSeq = 0;
@@ -50,6 +55,14 @@ let pendingSeq = 0;
 function createPending(data: Omit<Pending, "id" | "version">): Pending {
   pendingSeq += 1;
   return { ...data, id: `ink-${pendingSeq}`, version: pendingSeq };
+}
+
+/** 更新待处理交互的载荷（战斗中每次出手后写入快照）。 */
+export function setPendingPayload(payload: PendingPayload): void {
+  if (!pending) {
+    return;
+  }
+  pending = { ...pending, payload };
 }
 
 /** 当前待处理交互；没有则为 null。 */
@@ -106,7 +119,7 @@ function dispatchPending(p: Pending): void {
     return;
   }
   if (p.kind === "combat") {
-    view.startCombat(p.id, p.enemy ?? "wolf", p.resume);
+    view.startCombat(p.id, p.enemy ?? "wolf", p.resume, p.payload?.combat);
     return;
   }
   if (p.kind === "trade") {

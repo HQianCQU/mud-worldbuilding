@@ -146,6 +146,18 @@ export type CombatOptions = {
 
 export type CombatResult = "win" | "escape" | "down";
 
+/** 可序列化的战斗中状态；存档与读档靠它恢复。 */
+export type CombatSnapshot = {
+  playerHp: number;
+  playerSt: number;
+  playerQi: number;
+  enemyHp: number;
+  distance: number;
+  round: number;
+  guard: boolean;
+  log: string[];
+};
+
 export type Fighter = {
   name: string;
   hp: number;
@@ -374,6 +386,35 @@ export class Combat {
     }
 
     this.afterPlayerAction();
+  }
+
+  snapshot(): CombatSnapshot {
+    return {
+      playerHp: this.player.hp,
+      playerSt: this.player.st,
+      playerQi: this.player.qi,
+      enemyHp: this.enemy.hp,
+      distance: this.distance,
+      round: this.round,
+      guard: this.guard,
+      log: [...this.log],
+    };
+  }
+
+  restore(s: CombatSnapshot): void {
+    this.player.hp = s.playerHp;
+    this.player.st = s.playerSt;
+    this.player.qi = s.playerQi;
+    this.enemy.hp = s.enemyHp;
+    this.distance = s.distance;
+    this.round = s.round;
+    this.guard = s.guard;
+    this.log = [...s.log];
+    if (this.enemy.hp <= 0) { this.result = "win"; }
+    if (this.player.hp <= 0) {
+      this.player.hp = 1;
+      this.result = "down";
+    }
   }
 
   escape(): void {

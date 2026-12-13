@@ -1,9 +1,9 @@
-import { Combat, WEAPONS } from "../../combat";
+import { Combat, type CombatSnapshot, WEAPONS } from "../../combat";
 import { ITEMS } from "../../data/items";
 import { removeItem } from "../../inventory";
 import { unlockAchievement } from "../../meta";
 import { game, num, setInkVar } from "../../state.svelte";
-import { jumpTo, resolvePending } from "../../story";
+import { jumpTo, resolvePending, setPendingPayload } from "../../story";
 import { showCombatPanel } from "../choices/state.svelte";
 import { pct } from "../dom";
 import { pushCombatLog, pushParagraph, scrollToEntry } from "../log/state.svelte";
@@ -135,7 +135,12 @@ function actionsFor(c: Combat): CombatAction[] {
   });
 }
 
-export function startCombat(pendingIdArg: string, enemy: string, resumeAt: string): void {
+export function startCombat(
+  pendingIdArg: string,
+  enemy: string,
+  resumeAt: string,
+  snapshot?: CombatSnapshot,
+): void {
   const hp = num("hp");
   const maxhp = num("maxhp") || 42;
   const pin = num("pin") || 2;
@@ -146,7 +151,12 @@ export function startCombat(pendingIdArg: string, enemy: string, resumeAt: strin
   pendingId = pendingIdArg;
   resume = resumeAt;
   const c = new Combat({ hp, maxHp: maxhp, pin, weapon, armorName: armor, st, qi, enemy, skills: game.skills });
+  if (snapshot) {
+    c.restore(snapshot);
+    syncCombatToInk(c);
+  }
   combat = c;
+  setPendingPayload({ combat: c.snapshot() });
   const w = WEAPONS[weapon] ?? WEAPONS.dao;
   pushParagraph(`〔兵器：${w.name} · 护具：${armor} · 品级：${pin} 品〕`);
   let firstLog: number | null = null;
@@ -186,6 +196,7 @@ function afterAction(c: Combat): void {
   }
   logCursor = c.log.length;
   syncCombatToInk(c);
+  setPendingPayload({ combat: c.snapshot() });
   renderStatus();
   announceDelta();
   updateCombatHud(c);
