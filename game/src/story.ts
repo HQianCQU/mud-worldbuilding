@@ -285,6 +285,9 @@ function handleTags(tags: string[]): void {
       case "act":
       case "require":
       case "way":
+      case "cost":
+      case "been":
+      case "chapter":
         break;
       case "scene":
         game.scene = val;

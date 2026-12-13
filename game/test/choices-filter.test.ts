@@ -25,6 +25,19 @@ describe("秘密选项过滤", () => {
     expect(views.map(v => v.id)).toEqual(["city_report", "city_secret", "city_climb"]);
   });
 
+  it("chapter 标签单独拆出章节名", () => {
+    const views = buildChoiceViews([{ text: "进怀朔", tags: ["chapter:开始第一章"] }], {});
+    expect(views[0].text).toBe("进怀朔");
+    expect(views[0].chapter).toBe("开始第一章");
+  });
+
+  it("been 标签按事实标记已去过", () => {
+    const views = buildChoiceViews([{ text: "往北门墙根走", tags: ["been:town_wall"] }], { town_wall: true });
+    expect(views[0].been).toBe(true);
+    const notYet = buildChoiceViews([{ text: "往北门墙根走", tags: ["been:town_wall"] }], {});
+    expect(notYet[0].been).toBe(false);
+  });
+
   it("没有 act 标签时按文本生成稳定 id，重复文本也能区分", () => {
     const views = buildChoiceViews([{ text: "等" }, { text: "等" }], {});
     expect(views[0].id).not.toBe(views[1].id);

@@ -12,6 +12,10 @@ export type ChoiceView = {
   ways: string;
   /** 选项标注的耗日；来自 # cost 标签，不参与结算。 */
   costDays?: number;
+  /** 是否已去过，来自 # been 标签；由界面用符号标记。 */
+  been?: boolean;
+  /** 章节入口标签，如“开始第一章”；界面用金色小字。 */
+  chapter?: string;
 };
 
 function hashText(text: string): string {
@@ -43,6 +47,9 @@ export function buildChoiceViews(raw: RawChoice[], facts: Facts): ChoiceView[] {
       .join(" · ");
     const cost = tags.find(t => t.startsWith("cost:"));
     const costDays = cost ? Number(cost.slice("cost:".length)) : undefined;
+    const chapterTag = tags.find(t => t.startsWith("chapter:"));
+    const beenTag = tags.find(t => t.startsWith("been:"));
+    const been = beenTag ? Boolean(facts[beenTag.slice("been:".length)]) : undefined;
     const actionId = tags.find(t => t.startsWith("act:"));
     let id = actionId?.slice("act:".length) ?? "";
     if (!id) {
@@ -50,7 +57,15 @@ export function buildChoiceViews(raw: RawChoice[], facts: Facts): ChoiceView[] {
       occurrences.set(choice.text, n);
       id = `text-${hashText(choice.text)}-${n}`;
     }
-    views.push({ id, index, text: choice.text, ways, costDays: Number.isFinite(costDays) ? costDays : undefined });
+    views.push({
+      id,
+      index,
+      text: choice.text,
+      ways,
+      costDays: Number.isFinite(costDays) ? costDays : undefined,
+      been,
+      chapter: chapterTag?.slice("chapter:".length),
+    });
   });
 
   return views;

@@ -48,7 +48,17 @@ export function clearChoices(): void {
 
 /** 剧本停在选项上：列出选项；章节已结束则换成结算卡。 */
 const ATTR_KEYS = ["huiyin", "caiji", "danqi", "shigu", "xin", "yi", "zhinan"] as const;
-const FLAG_KEYS = ["echo_iron", "echo_old", "helped_ah", "robbed", "guard_result"] as const;
+const FLAG_KEYS = [
+  "echo_iron",
+  "echo_old",
+  "helped_ah",
+  "robbed",
+  "guard_result",
+  "town_wall",
+  "town_rumor",
+  "town_ah",
+  "grain_done",
+] as const;
 
 /** 条件表达式能读到的本局事实：七属性 + 常用回声标记。 */
 function currentFacts(): Record<string, number | boolean> {

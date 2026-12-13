@@ -55,6 +55,7 @@ VAR ch3_title_shown = false
 VAR town_wall = false
 VAR town_rumor = false
 VAR town_ah = false
+VAR town_junfu = false
 VAR grain_done = false
 VAR entry = ""
 VAR town_visited = false
@@ -140,7 +141,7 @@ VAR guard_result = ""
     -> dawn
 * {danqi >= 4} [从城门缝里侧身出去]
     -> wall
-* [回城，叫醒所有人 # act:wake]
+* 回城，叫醒所有人 # act:wake
     ~ st = st - 1
     号角响起来。这一夜，怀朔没有人再睡着。
     -> dawn
@@ -153,13 +154,13 @@ VAR guard_result = ""
 雪没过脚踝。墙根外三丈，一块黑地，干干的。
 地上有三根铁柱，半截埋着，露出的一截全是霜。
 队主在城头喊："那字，能带出去吗？记不住就拓。拓下来的，比记在脑子里可靠。"
-* [读石板上的字 # act:stone]
+* 读石板上的字 # act:stone
     ~ zhinan = zhinan + 1
     ~ echo_iron = true
     你蹲下。石板露出半个面，刻的是更老的隶书：北门第二柱。天地相绝，勿启。
     你正要起身，雪地里有了动静。
     -> wolf
-* [把字拓下来 # act:rub]
+* 把字拓下来 # act:rub
     ~ yi = yi + 1
     ~ echo_iron = true
     { yi >= 4:
@@ -172,7 +173,7 @@ VAR guard_result = ""
     }
     你把纸收进怀里。雪地里有了动静。
     -> wolf
-* {danqi >= 5} [伸手去摸铁柱 # act:touch]
+* {danqi >= 5} 伸手去摸铁柱 # act:touch
     ~ danqi = danqi + 1
     铁柱冷得不像铁，像一块被冬天忘记的东西。你摸完，手指麻了很久。
     你回头看时，雪地里已经有了动静。
@@ -218,13 +219,13 @@ VAR guard_result = ""
 * {traded == false} [叫住路过的货郎]
     ~ traded = true
     -> trade
-* [留下，守烽燧 # act:stay]
+* 留下，守烽燧 # act:stay
     ~ opening = "守烽"
     -> prologue_end
-* [追那三个人，问沃野的情形 # act:chase]
+* 追那三个人，问沃野的情形 # act:chase
     ~ opening = "流民"
     -> prologue_end
-* [约阿六敦来日南下 # act:south]
+* 约阿六敦来日南下 # act:south
     ~ opening = "南下"
     -> prologue_end
 
@@ -244,7 +245,7 @@ VAR guard_result = ""
 }
 天亮了。怀朔的城门还开着，军府的粮车会从这条路上来。
 往后的日子不会只在这一座烽燧上。你要进城了。
-* [进怀朔，开始第一章]
+* 进怀朔 # chapter:开始第一章
     -> ch1_intro
 
 === trade ===
@@ -276,30 +277,30 @@ VAR guard_result = ""
     你站在城门口。守门的兵认得你，也认得你身后没有靠山。
     {echo_iron: 你想起墙根那三根铁柱。城门的样子，有点像。}
 }
-* [报上出身，求个差事 # act:city_report]
+* 报上出身，求个差事 # act:city_report
     ~ shigu = shigu + 1
     ~ entry = "report"
     # day:1
     你进了城。有人给你记了个名字。
     -> ch1_town
-* [绕到城墙背面，找铁柱的入口 # require:yi>=6 # act:city_secret]
+* 绕到城墙背面，找铁柱的入口 # require:yi>=6 # act:city_secret
     ~ yi = yi + 1
     ~ entry = "secret"
     # day:1
     你绕到城墙背面。石缝里有个能过人的缺口，像是早年挖的。
     -> ch1_town
-* [翻墙进城 # act:city_climb]
+* 翻墙进城 # act:city_climb
     ~ danqi = danqi + 1
     ~ entry = "climb"
     # day:1
     你从一段塌了的墙翻进去。落地时崴了脚，但不严重。
     -> ch1_town
-* [塞钱给守门兵 # act:city_bribe]
+* 塞钱给守门兵 # act:city_bribe
     ~ entry = "bribe"
     钱递过去，门开了一条缝。 # money:-10
     # day:1
     -> ch1_town
-* [在城外等到天黑 # act:city_wait]
+* 在城外等到天黑 # act:city_wait
     ~ entry = "wait"
     # day:3
     城门关了。你在墙根蹲了一夜，听见城里有哭声。
@@ -335,26 +336,31 @@ VAR guard_result = ""
     南边街角有个茶棚，几张破桌，坐着几个等消息的人。
 }
 附近能去：军府（西）、北门墙根（北）、茶棚（南）、城门（南）。
-+ [去军府排队领粮]
++ 去军府排队领粮 # been:grain_done
     -> ch1_grain_intro
-+ [往北门墙根走]
++ 往北门墙根走 # been:town_wall
     -> ch1_wall
-+ [去茶棚坐坐]
++ 去茶棚坐坐 # been:town_rumor
     -> ch1_tea
-+ [找阿六敦]
++ 找阿六敦 # been:town_ah
     -> ch1_ah_town
 
 === ch1_wall ===
 # scene:北门墙根
 # room:wall
-墙根背阴，雪化得慢。三根铁柱半埋在泥雪里，露出的一截发黑。
-更远处的墙缝里塞着几片破布，像是有人在这儿躲过夜。
-{echo_iron:
-    石板上你能认出那行字：「北门第二柱。天地相绝，勿启。」
+{town_wall:
+    墙根还是那三根铁柱。你没再蹲下去看。
 - else:
-    ~ echo_iron = true
-    你蹲下，抹开泥。石板上刻着更老的隶书：「北门第二柱。天地相绝，勿启。」
-    字很深，像是刻的人怕后人看不见。
+    ~ town_wall = true
+    墙根背阴，雪化得慢。三根铁柱半埋在泥雪里，露出的一截发黑。
+    更远处的墙缝里塞着几片破布，像是有人在这儿躲过夜。
+    {echo_iron:
+        石板上你能认出那行字：「北门第二柱。天地相绝，勿启。」
+    - else:
+        ~ echo_iron = true
+        你蹲下，抹开泥。石板上刻着更老的隶书：「北门第二柱。天地相绝，勿启。」
+        字很深，像是刻的人怕后人看不见。
+    }
 }
 + [回长街]
     -> ch1_town
@@ -362,13 +368,18 @@ VAR guard_result = ""
 === ch1_tea ===
 # scene:街角茶棚
 # room:tea
-茶棚四面漏风，炉子上的水半开不开。
-卖炭的说，军府的粮只够半个月；挑担的说，南边的驿站已经挤满了人，
-再晚去，连车都雇不上。
-有个从北边回来的行商压低声音：「第三烽下有一道门，只在大雪后开。
-想进山，得先让北门守军认你。」
-~ heard_yin = true
-# observe:yin
+{town_rumor:
+    茶棚里的人少了，还是那几句。水还是半开不开。
+- else:
+    ~ town_rumor = true
+    茶棚四面漏风，炉子上的水半开不开。
+    卖炭的说，军府的粮只够半个月；挑担的说，南边的驿站已经挤满了人，
+    再晚去，连车都雇不上。
+    有个从北边回来的行商压低声音：「第三烽下有一道门，只在大雪后开。
+    想进山，得先让北门守军认你。」
+    ~ heard_yin = true
+    # observe:yin
+}
 {ch1_grain:
     有人认出你：「你不是在军府排过队么？」
 }
@@ -378,17 +389,27 @@ VAR guard_result = ""
 === ch1_ah_town ===
 # scene:阿六敦的墙根
 # room:wall
-阿六敦蹲在墙根磨刀。刀很旧，磨石也缺了一角。
-他抬头看你一眼，又低下头：「军府点粮那天，别走正门。」
-你问他为什么，他没答，只把刀翻了个面。
+{town_ah:
+    阿六敦还在磨刀，没抬头。
+- else:
+    ~ town_ah = true
+    阿六敦蹲在墙根磨刀。刀很旧，磨石也缺了一角。
+    他抬头看你一眼，又低下头：「军府点粮那天，别走正门。」
+    你问他为什么，他没答，只把刀翻了个面。
+}
 + [回长街]
     -> ch1_town
 
 === ch1_grain_intro ===
 # scene:军府院前
 # room:junfu
-军府院墙很高，墙头插着几面褪色的旗。队伍从仓门一直排到街上。
-院门旁贴着一张新告示，墨还没干：即日起，迁户凭牌领粮，一人一斗。
+{town_junfu:
+    军府院前还排着队，和上次一样。
+- else:
+    ~ town_junfu = true
+    军府院墙很高，墙头插着几面褪色的旗。队伍从仓门一直排到街上。
+    院门旁贴着一张新告示，墨还没干：即日起，迁户凭牌领粮，一人一斗。
+}
 附近能去：仓门（排队）、长街（回城）。
 {not grain_done:
     * [排队领粮]
@@ -406,31 +427,31 @@ VAR guard_result = ""
 # scene:军府点粮
 # room:junfu
 军府门口排着队。军需官头也不抬："一人一斗，多的一粒没有。"
-* [替军需官核对重名的粮簿] # cost:1
+* 替军需官核对重名的粮簿 # cost:1
     # day:1
     ~ office = 40
     同名的两个人，一个左手按印，一个缺了左手。军需官添了一行，把腰牌借给了你。
     ~ grain_done = true
     -> ch1_grain_after
-* {shigu >= 4} [讲价 # act:haggle]
+* {shigu >= 4} 讲价 # act:haggle
     # day:1
     你把话说到他爱听的地方。他多给了半斗。
     # item:food,1
     ~ grain_done = true
     -> ch1_grain_after
-* {danqi >= 5} [演武换粮 # act:drill]
+* {danqi >= 5} 演武换粮 # act:drill
     # day:1
     你在校场赢了两个兵。军需官看了看你，多给了两斗。
     # item:food,2
     ~ grain_done = true
     -> ch1_grain_after
-* [花钱买 # act:buy_food]
+* 花钱买 # act:buy_food
     你数出二十个钱，换了一袋粮。
     # money:-20
     # item:food,3
     ~ grain_done = true
     -> ch1_grain_after
-* [硬闯粮仓 # act:raid]
+* 硬闯粮仓 # act:raid
     ~ danqi = danqi + 1
     ~ caiji = caiji + 1
     你把排队的人推开，往里闯。
@@ -498,7 +519,7 @@ VAR guard_result = ""
 你回到住处。门板上已经贴了迁户告示，隔壁的人正在拆门板，预备做车。
 城门上贴出迁户的告示。有人把门板卸了，预备做车。
 {echo_iron:你循着北门第二柱的旧字，在背面摸出一条通往第三烽的道。}
-* {echo_iron && danqi >= 5 && office >= 40} [持军府腰牌北行，访第三烽] # cost:2
+* {echo_iron && danqi >= 5 && office >= 40} 持军府腰牌北行，访第三烽 # cost:2
     # day:2
     # arrive:第三烽外
     -> north
@@ -520,7 +541,7 @@ VAR guard_result = ""
 三更，城外响起号角。怀朔城破了。
 火光从西边烧过来，把半边天照成暗红。雪水混着灰，顺着街往下流。
 有人拖着门板，有人抱着孩子，谁也不看谁。
-* {huiyin >= 4} [去救阿六敦一家 # act:rescue]
+* {huiyin >= 4} 去救阿六敦一家 # act:rescue
     ~ helped_ah = true
     ~ huiyin = huiyin + 1
     # day:1
@@ -539,7 +560,7 @@ VAR guard_result = ""
     你跟着一队骑兵出了西门。他们没有问你叫什么。
     出城后队伍就散了。你落单在道边，摸进一座破庙避风。
     -> ch1_cold
-* [独自出城 # act:escape]
+* 独自出城 # act:escape
     # day:1
     你从城墙的缺口爬出去，没有回头。
     走到天亮，你在城外一座破庙里停下。
@@ -549,17 +570,17 @@ VAR guard_result = ""
 # scene:火与雪
 # survival:cold_night
 你在城外的破庙里歇脚。伤口冻得发木。
-* {has_fire == 1} [用火折生火 # act:fire]
+* {has_fire == 1} 用火折生火 # act:fire
     火亮起来，伤口暖了一点。
     # item:fire,-1
     ~ hp = MIN(maxhp,hp + 5)
     -> ch1_ahliudun
-* {has_food == 1} [吃一块干粮 # act:food]
+* {has_food == 1} 吃一块干粮 # act:food
     你啃了一块干粮，胃里好受了一些。
     # item:food,-1
     ~ st = MIN(maxst,st + 2)
     -> ch1_ahliudun
-* [硬撑 # act:endure]
+* 硬撑 # act:endure
     ~ hp = MAX(1,hp - 5)
     你把头埋进衣领里，等天亮。
     -> ch1_ahliudun
@@ -572,16 +593,16 @@ VAR guard_result = ""
 }
 阿六敦不知从哪儿找来了。他在破庙外等你，说他要去找失散的家人。
 {helped_ah: 他看了你一眼，说："昨天那事，我记着。"}
-* [陪他去 # act:accompany]
+* 陪他去 # act:accompany
     ~ huiyin = huiyin + 2
     # day:2
     你们走了两天，找到了他母亲的鞋，没找到人。
     -> ch1_road
-* [劝他先走 # act:advise]
+* 劝他先走 # act:advise
     ~ shigu = shigu + 1
     "先活下来，再找。"你没有看他的眼睛。
     -> ch1_road
-* [不表态 # act:silent]
+* 不表态 # act:silent
     你什么也没说。他站了一会儿，自己走了。
     -> ch1_road
 
@@ -612,7 +633,7 @@ VAR guard_result = ""
 脚夫说粮车在渡口丢了，车夫却说亲眼见它进仓。驿吏正求人查簿，第十日晨封存。
 驿站里挤满了人。有人在哭，有人在算账，有人在说洛阳。
 {robbed: 有个粮商盯了你很久，最后什么也没说。}
-* [指认脚夫误传粮讯 # act:accuse]
+* 指认脚夫误传粮讯 # act:accuse
     -> rebuttal
 * [问粮价]
     一斗粟涨到了三十钱，还没人肯卖。
@@ -630,11 +651,11 @@ VAR guard_result = ""
 === inquiry ===
 # observe:receipt
 驿吏从袖里抽出一张回执。三车粟，昨日入仓。
-* {day < post_due} [答应查簿 # act:accept]
+* {day < post_due} 答应查簿 # act:accept
     # promise:request
     「第十日一早就封存。你得赶在那以前交给我。」
     -> investigate
-* [指认脚夫误传粮讯 # require:knows_receipt # act:accuse]
+* 指认脚夫误传粮讯 # require:knows_receipt # act:accuse
     -> rebuttal
 * [只看回执，告辞]
     -> ch1_choice
@@ -644,10 +665,10 @@ VAR guard_result = ""
 -> ch1_choice
 
 === investigate ===
-* [沿官道查三日 # act:fast]
+* 沿官道查三日 # act:fast
     # day:3
     -> found
-* [逐户访查四日 # act:slow]
+* 逐户访查四日 # act:slow
     # day:4
     -> found
 * [向驿吏辞去差事]
@@ -661,13 +682,13 @@ VAR guard_result = ""
 你在仓里找到原簿，三车都有押字。脚夫还在等消息。
 * [挑选交给驿吏的材料]
     -> present
-* [向脚夫复述账目 # act:tell]
+* 向脚夫复述账目 # act:tell
     -> report
 * [收好原簿，继续赶路]
     -> ch1_choice
 
 === present ===
-* [交出账簿原件 # act:give]
+* 交出账簿原件 # act:give
     ~ delivered = true
     # observe:handed
     驿吏收下账簿，郑重落印。
@@ -676,7 +697,7 @@ VAR guard_result = ""
     -> after_delivery
 
 === after_delivery ===
-* [向脚夫复述账目 # act:tell]
+* 向脚夫复述账目 # act:tell
     -> report
 * [继续赶路]
     -> ch1_choice
@@ -698,13 +719,13 @@ VAR guard_result = ""
 ~ road_open = true
 # scene:驿外岔路
 官道在柳树底下分岔。到晋阳三日，河北安置点四日，洛阳九日。
-* [去晋阳 # act:road_jinyang]
+* 去晋阳 # act:road_jinyang
     ~ destination = "jinyang"
     -> road
-* [去河北安置点 # act:road_camp]
+* 去河北安置点 # act:road_camp
     ~ destination = "camp"
     -> road
-* [去洛阳 # act:road_luoyang]
+* 去洛阳 # act:road_luoyang
     ~ destination = "luoyang"
     -> road
 * [留在驿站替人写家书]
@@ -730,11 +751,11 @@ VAR guard_result = ""
 # travel:block
 # scene:渡口封路
 渡口浮桥断了。桥那头的车马，一字排开，看不见尾。
-* [沿原路续程] # cost:2
+* 沿原路续程 # cost:2
     # day:2
     你们绕到上游一处浅滩，涉水过去。车轴上缠了草绳，走得比原路慢。
     -> onward
-* [折回驿站] # cost:2
+* 折回驿站 # cost:2
     # day:2
     # arrive:post
     你沿原路回驿站。桥一直没有修好，你在驿站等过了整个夏天。
@@ -759,7 +780,7 @@ VAR guard_result = ""
 # ship:1
 # scene:河北 · 最后一里
 一辆粮车陷在泥里。车夫把肩膀顶在车轴下，半天没动。
-* [护送粮车进营] # cost:1
+* 护送粮车进营 # cost:1
     ~ escorted = true
     ~ voucher = true
     # day:1
@@ -804,7 +825,7 @@ VAR guard_result = ""
 === office_grain ===
 ~ road_open = true
 晋阳仓门上了两道锁。军府肯出粮，还差个肯押字的人。签发一日，路上四日。
-* [沿旧道去邺（四日） # act:road_ye]
+* 沿旧道去邺（四日） # act:road_ye
     ~ road_open = false
     ~ destination = "ye"
     # travel:finish
@@ -822,7 +843,7 @@ VAR guard_result = ""
 
 === ye_gate ===
 ~ road_open = true
-* [随向导赴降户营] # cost:1 # act:road_camp
+* 随向导赴降户营 # cost:1 # act:road_camp
     ~ road_open = false
     ~ destination = "camp"
     # travel:finish
@@ -847,7 +868,7 @@ VAR guard_result = ""
 ~ cargo = "扣押"
 洛阳。商旅在茶棚里说，河北那车粮，连车带人都没了。
 # observe:lost_cart
-* [查赈簿，递更正文书] # cost:4
+* 查赈簿，递更正文书 # cost:4
     # day:2
     扣粮的朱笔压在旧印上。你抄下两处日期，封好递出去。
     # day:2
@@ -895,7 +916,7 @@ VAR guard_result = ""
     -> ch3_gate
 
 === postponed ===
-* [等各营再议] # cost:1
+* 等各营再议 # cost:1
     # day:1
     一日过去，听凭各营自决。
     -> ch3_gate
@@ -909,7 +930,7 @@ VAR guard_result = ""
     -> threshold
 * [独自察看烽门]
     -> threshold
-* [拒绝进入，原路回城] # cost:2
+* 拒绝进入，原路回城 # cost:2
     -> return_home
 
 === return_home ===
@@ -1037,7 +1058,7 @@ VAR guard_result = ""
     -> camp
 
 === shelter ===
-* [借棚接应旧部] # cost:1
+* 借棚接应旧部 # cost:1
     # day:1
     ~ response = "接应"
     来投的只带着半张旧旗。{receipt_read && cargo == "迟到":他们说，迟来的那车粮救下了最后几家。}
@@ -1047,7 +1068,7 @@ VAR guard_result = ""
     -> change
 
 === petition ===
-* {receipt_read} [出示回执，追问经手人] # cost:1
+* {receipt_read} 出示回执，追问经手人 # cost:1
     # day:1
     ~ response = "驳报"
     折上写着全数，附页却短了一行。书吏另取一张纸，把领粮的户名补上。

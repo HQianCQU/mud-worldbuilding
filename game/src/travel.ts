@@ -16,12 +16,19 @@ let journey: Journey | null = null;
 let currentSite = "huaishuo";
 let currentRoom = defaultRoom("huaishuo");
 let campArrived = false;
+const visited = new Set<string>(["huaishuo"]);
 
 export function resetTravel(site = "huaishuo"): void {
   journey = null;
   currentSite = site;
   currentRoom = defaultRoom(site);
   campArrived = false;
+  visited.clear();
+  visited.add(site);
+}
+
+export function getVisited(): string[] {
+  return [...visited];
 }
 
 export function getCurrentSite(): string {
@@ -64,11 +71,20 @@ export function getJourney(): Journey | null {
   return journey;
 }
 
-export function restoreJourney(snapshot: Journey | null, site: string, camp: boolean, room = ""): void {
+export function restoreJourney(
+  snapshot: Journey | null,
+  site: string,
+  camp: boolean,
+  room = "",
+  seen: string[] = [],
+): void {
   journey = snapshot;
   currentSite = site;
   currentRoom = room && roomOf(site, room) ? room : defaultRoom(site);
   campArrived = camp;
+  visited.clear();
+  for (const s of seen) { visited.add(s); }
+  visited.add(site);
 }
 
 export function hasArrivedCamp(): boolean {
@@ -110,6 +126,7 @@ export function advanceTravel(days: number): Journey | null {
     journey.phase = "arrived";
     currentSite = journey.to;
     currentRoom = defaultRoom(journey.to);
+    visited.add(journey.to);
     if (journey.to === "camp") {
       campArrived = true;
     }
@@ -144,6 +161,7 @@ export function finishJourney(): string {
 export function arriveAt(site: string): void {
   currentSite = site;
   currentRoom = defaultRoom(site);
+  visited.add(site);
   journey = null;
 }
 

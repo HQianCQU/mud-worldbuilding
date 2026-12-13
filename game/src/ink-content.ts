@@ -32,6 +32,8 @@ const KNOWN_TAGS = new Set([
   "require",
   "act",
   "cost",
+  "been",
+  "chapter",
 ]);
 
 const WAIT_TAGS = new Set(["await_combat", "await_trade", "await_chapter_question"]);
@@ -183,6 +185,12 @@ export function validateInkSource(source: string): string[] {
 
       if (key === "require" && !val) {
         issues.push(`${at} #require 缺少条件`);
+      }
+      if (key === "chapter" && !val) {
+        issues.push(`${at} #chapter 缺少章节名`);
+      }
+      if (key === "been" && !val) {
+        issues.push(`${at} #been 缺少标记 id`);
       }
       if (key === "cost" && !Number.isFinite(Number(val))) {
         issues.push(`${at} #cost 需要一个数字`);

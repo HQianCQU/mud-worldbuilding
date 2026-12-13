@@ -729,6 +729,20 @@ html {
   cursor: pointer;
   transition: 0.18s;
 }
+.choices .choice.been {
+  border-left: 3px solid var(--jin);
+}
+.choices .choice .chapter-tag {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--f-ui);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--jin);
+}
+.choices .choice.been span {
+  color: var(--faint);
+}
 .choices .choice:hover {
   border-color: var(--jin);
   background: rgba(198, 161, 91, 0.07);
@@ -1073,6 +1087,13 @@ html {
   font-size: 3.1px;
   text-anchor: middle;
 }
+.map-node.visited circle {
+  fill: #2a241b;
+  stroke: #5a4f3c;
+}
+.map-node.visited text {
+  fill: #b8ad92;
+}
 .map-node.current circle {
   stroke: var(--jin);
   fill: #2a231a;
@@ -1294,4 +1315,39 @@ html {
 .btn.danger {
   color: var(--zhu);
   border-color: rgba(198, 91, 74, 0.45);
+}
+
+/* ---------- 城内房间视图 ---------- */
+.room-panel {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(24, 20, 15, 0.4);
+}
+.room-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+.room-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: var(--f-ui);
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+.room-row em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--faint);
+}
+.room-row.locked {
+  opacity: 0.55;
 }
