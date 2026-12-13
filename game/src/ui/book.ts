@@ -5,7 +5,7 @@ import { game, inkVar, num, setInkVar } from '../state'
 import { closeModal, openModal, toast, ui } from './dom'
 import { pushParagraph } from './log'
 import { bindInventoryButtons, peopleSummaryHTML } from './sheet'
-import { renderStatus } from './status'
+import { dayLabel, renderStatus } from './status'
 import { openScrapCard } from './term'
 
 // 「册」：舆图、抄本、人物、年表四页
@@ -61,7 +61,7 @@ function renderMap(): void {
   }).join('')
   ui.bookBody.innerHTML = `
     <div class="map-box"><svg viewBox="0 0 100 60">${lines}${nodes}</svg></div>
-    <p class="map-hint">当前：${currentPlace} · 第 ${num('day')} 日</p>
+    <p class="map-hint">当前：${currentPlace} · ${dayLabel()}</p>
     <div class="map-info" id="mapInfo"><p>点一座城，看能不能去。</p></div>
   `
   ui.bookBody.querySelectorAll<SVGGElement>('[data-node]').forEach(g => {

@@ -7,8 +7,8 @@ export function hasSave(): boolean {
 }
 
 export function writeSave(): void {
-  const { story, day, ended, skills, inventory, money, equipped } = game
-  localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, ink: story.state.ToJson(), day, ended, skills, inventory, money, equipped, at: Date.now() }))
+  const { story, ended, skills, inventory, money, equipped } = game
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, ink: story.state.ToJson(), ended, skills, inventory, money, equipped, at: Date.now() }))
 }
 
 /** 存档原文；没有存档时为 null。 */
@@ -19,7 +19,6 @@ export function readSave(): string | null {
 /** 把解析好的存档装进刚编译好的剧本和本局状态。 */
 export function applySave(data: any): void {
   game.story.state.LoadJson(data.ink)
-  game.day = data.day ?? 1
   game.ended = !!data.ended
   game.skills = Array.isArray(data.skills) ? data.skills : []
   game.inventory = Array.isArray(data.inventory) ? data.inventory : []

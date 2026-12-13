@@ -36,7 +36,6 @@ let awaitingChapterQ = ''
 /** 重新编译剧本，开始新的一局。读档也先走这里。 */
 export function compileStory(): void {
   game.story = new Compiler(inkSource).Compile()
-  game.day = 1
   game.ended = false
   awaitingCombat = false
   awaitingTrade = false
@@ -53,9 +52,6 @@ function handleTags(tags: string[]): void {
     switch (key) {
       case 'scene':
         view.scene(val)
-        break
-      case 'day':
-        game.day = Number(val) || game.day
         break
       case 'chapter_end':
         game.ended = true

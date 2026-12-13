@@ -1,4 +1,4 @@
-import { game, num } from '../state'
+import { num } from '../state'
 import { pct, pulse, ui } from './dom'
 import { pushDelta } from './log'
 
@@ -16,6 +16,12 @@ export function resetStatsBaseline(): void {
   lastStats = currentStats()
 }
 
+/** 天数取剧本里的 day；序章时为 0，也显示成第 1 日。 */
+export function dayLabel(): string {
+  const day = num('day')
+  return day <= 1 ? '第 1 日' : `第 ${day} 日`
+}
+
 export function renderStatus(): void {
   const hp = num('hp'), maxhp = num('maxhp') || 42
   const qi = num('qi'), maxqi = num('maxqi') || 10
@@ -23,7 +29,7 @@ export function renderStatus(): void {
   ui.barHp.style.width = pct(hp, maxhp)
   ui.barQi.style.width = pct(qi, maxqi)
   ui.barSt.style.width = pct(st, maxst)
-  ui.day.textContent = game.day <= 1 ? '第 1 日' : `第 ${game.day} 日`
+  ui.day.textContent = dayLabel()
 }
 
 /** 有数值变化就在行记里写一行，并让对应状态条闪一下。 */

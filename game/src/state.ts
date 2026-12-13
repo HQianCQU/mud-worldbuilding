@@ -5,12 +5,11 @@ export type Money = { qian: number; bo: number; renqing: number }
 export type Equipped = { weapon: WeaponId; armor: string }
 
 /**
- * 本局状态。剧情里的属性、气血、天数等存在 ink 变量里（用 num / inkVar 读），
+ * 本局状态。剧情里的属性、气血、天数（day）等存在 ink 变量里（用 num / inkVar 读），
  * ink 管不到的东西放在这里。
  */
 export const game = {
   story: null as any,
-  day: 1,
   ended: false,
   skills: [] as string[],
   inventory: [] as InvItem[],
