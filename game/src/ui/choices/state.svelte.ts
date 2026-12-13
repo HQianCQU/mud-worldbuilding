@@ -1,3 +1,4 @@
+import { buildChoiceViews, type ChoiceView } from "../../choices-filter";
 import { ACHIEVEMENTS, ENDINGS } from "../../data/achievements";
 import { recordEnding } from "../../meta";
 import { game, inkVar, num } from "../../state.svelte";
@@ -7,7 +8,7 @@ import { toast } from "../page.svelte";
 
 // 正文下方的选项区：剧情选项、战斗面板、章末结算卡，同一时间只出一种
 
-export type StoryChoice = { text: string; ways: string };
+export type StoryChoice = ChoiceView;
 
 export type EndCard = {
   route: string;
@@ -38,20 +39,30 @@ export function clearChoices(): void {
 }
 
 /** 剧本停在选项上：列出选项；章节已结束则换成结算卡。 */
+const ATTR_KEYS = ["huiyin", "caiji", "danqi", "shigu", "xin", "yi", "zhinan"] as const;
+const FLAG_KEYS = ["echo_iron", "echo_old", "helped_ah", "robbed", "guard_result"] as const;
+
+/** 条件表达式能读到的本局事实：七属性 + 常用回声标记。 */
+function currentFacts(): Record<string, number | boolean> {
+  const facts: Record<string, number | boolean> = {};
+  for (const key of ATTR_KEYS) {
+    facts[key] = num(key);
+  }
+  for (const key of FLAG_KEYS) {
+    const value = inkVar(key);
+    facts[key] = typeof value === "boolean" ? value : Boolean(value);
+  }
+  return facts;
+}
+
 export function showChoices(): void {
   if (game.ended) {
     showEnd();
     return;
   }
-  const choices: any[] = game.story.currentChoices ?? [];
+  const choices: { text: string; tags?: string[] }[] = game.story.currentChoices ?? [];
   bar.mode = "choices";
-  bar.choices = choices.map(c => ({
-    text: c.text,
-    ways: ((c.tags ?? []) as string[])
-      .filter(t => t.startsWith("way:"))
-      .map(t => t.slice(4))
-      .join(" · "),
-  }));
+  bar.choices = buildChoiceViews(choices, currentFacts());
   bar.key++;
   bar.locked = false;
 }
@@ -61,13 +72,15 @@ export function showCombatPanel(): void {
   bar.mode = "combat";
 }
 
-/** 点第 i 个选项：先写选择回声，再推进剧情，最后滚到回声处。 */
-export function pickChoice(i: number, text: string): void {
+/** 点选一个选项：按稳定 id 回查 ink 原下标；隐藏项不在视图里，无法被选中。 */
+export function pickChoice(id: string, text: string): void {
   if (bar.locked) { return; }
+  const picked = bar.choices.find(c => c.id === id);
+  if (!picked) { return; }
   bar.locked = true;
   const echo = pushChosen(text);
   scrollToEntry(echo, "auto");
-  choose(i);
+  choose(picked.index);
   scrollToEntry(echo, "smooth");
 }
 

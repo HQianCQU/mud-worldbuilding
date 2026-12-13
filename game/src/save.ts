@@ -46,6 +46,9 @@ export function buildSave(): SaveData | null {
     inventory: game.inventory.map(i => ({ ...i })),
     money: { ...game.money },
     equipped: { ...game.equipped },
+    originId: game.originId,
+    questionIds: [...game.questionIds],
+    chapterQuestionIds: [...game.chapterQuestionIds],
     pending: getPending(),
   };
 }
@@ -76,6 +79,9 @@ export function applySave(data: SaveData): void {
   game.inventory = Array.isArray(data.inventory) ? data.inventory : [];
   game.money = data.money ?? { qian: 0, bo: 0, renqing: 0 };
   game.equipped = (data.equipped as typeof game.equipped) ?? { weapon: "dao", armor: "布衣" };
+  game.originId = String(data.originId ?? "");
+  game.questionIds = Array.isArray(data.questionIds) ? [...data.questionIds] : [];
+  game.chapterQuestionIds = Array.isArray(data.chapterQuestionIds) ? [...data.chapterQuestionIds] : [];
   restorePending(data.pending as Parameters<typeof restorePending>[0]);
   const fallbackDay = Number(game.story.variablesState["day"]) || 0;
   setDay(Number(data.day ?? fallbackDay) || 0);

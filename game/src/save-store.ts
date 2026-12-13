@@ -46,6 +46,9 @@ export type SaveData = {
   inventory: { id: string; count: number }[];
   money: { qian: number; bo: number; renqing: number };
   equipped: { weapon: string; armor: string };
+  originId: string;
+  questionIds: string[];
+  chapterQuestionIds: string[];
   pending: unknown;
   legacy?: boolean;
 };
@@ -108,6 +111,9 @@ export function validateSave(raw: string): SlotRead {
     inventory: Array.isArray(parsed.inventory) ? (parsed.inventory as SaveData["inventory"]) : [],
     money: isRecord(parsed.money) ? (parsed.money as SaveData["money"]) : { qian: 0, bo: 0, renqing: 0 },
     equipped: isRecord(parsed.equipped) ? (parsed.equipped as SaveData["equipped"]) : { weapon: "dao", armor: "布衣" },
+    originId: String(parsed.originId ?? ""),
+    questionIds: Array.isArray(parsed.questionIds) ? (parsed.questionIds as string[]) : [],
+    chapterQuestionIds: Array.isArray(parsed.chapterQuestionIds) ? (parsed.chapterQuestionIds as string[]) : [],
     pending: parsed.pending ?? null,
     legacy: !!parsed.legacy,
   };
@@ -202,6 +208,9 @@ export function createSaveStore(kv: KV) {
       inventory: Array.isArray(old.inventory) ? (old.inventory as SaveData["inventory"]) : [],
       money: isRecord(old.money) ? (old.money as SaveData["money"]) : { qian: 0, bo: 0, renqing: 0 },
       equipped: isRecord(old.equipped) ? (old.equipped as SaveData["equipped"]) : { weapon: "dao", armor: "布衣" },
+      originId: "",
+      questionIds: [],
+      chapterQuestionIds: [],
       pending: old.pending ?? null,
       legacy: true,
     };

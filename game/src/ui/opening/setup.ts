@@ -33,10 +33,12 @@ export function startSetup(mode: RunMode = "normal"): void {
   game.mode = mode;
   game.dead = false;
   game.runId = crypto.randomUUID?.() ?? `run-${Date.now().toString(36)}`;
+  const questions = pickQuestions(3, "global", loadMeta().unlockedQuestions);
+  game.questionIds = questions.map(q => q.id);
   steps = [
     { kind: "intro" },
     { kind: "origin" },
-    ...pickQuestions(3, "global", loadMeta().unlockedQuestions).map(q => ({ kind: "q" as const, q })),
+    ...questions.map(q => ({ kind: "q" as const, q })),
   ];
   index = 0;
   attrs = { ...BASE_ATTRS };
@@ -83,6 +85,7 @@ function showFeedback(text: string): void {
 
 function chooseOrigin(o: Origin): void {
   origin = o;
+  game.originId = o.id;
   applyDeltas(attrs, o.deltas);
   showFeedback(`${feedbackLine(o.deltas)}　${o.desc}`);
 }
@@ -146,6 +149,7 @@ export function askChapterQuestion(pendingId: string, chapterId: string, resume:
   setup.feedback = "";
   setup.feedbackOn = false;
   setup.intro = false;
+  game.chapterQuestionIds.push(q.id);
   setup.question = q.text;
   setOptions(q.options.map(opt => ({
     label: opt.text,

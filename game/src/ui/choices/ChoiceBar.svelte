@@ -11,8 +11,8 @@
     <CombatPanel />
   {:else}
     {#key bar.key}
-      {#each bar.choices as c, i (i)}
-        <button class="choice" disabled={bar.locked} onclick={() => pickChoice(i, c.text)}>
+      {#each bar.choices as c (c.id)}
+        <button class="choice" disabled={bar.locked} onclick={() => pickChoice(c.id, c.text)}>
           <span>{c.text}</span>{#if c.ways}<small>{c.ways}</small>{/if}
         </button>
       {/each}

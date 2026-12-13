@@ -22,6 +22,9 @@ export const game = $state({
   runId: "",
   scene: "",
   seq: 0,
+  originId: "",
+  questionIds: [] as string[],
+  chapterQuestionIds: [] as string[],
   skills: [] as string[],
   inventory: [] as InvItem[],
   money: { qian: 0, bo: 0, renqing: 0 } as Money,
@@ -33,6 +36,9 @@ export function resetRun(): void {
   game.dead = false;
   game.scene = "";
   game.seq = 0;
+  game.originId = "";
+  game.questionIds = [];
+  game.chapterQuestionIds = [];
   game.skills = [];
   game.inventory = [];
   game.money = { qian: 0, bo: 0, renqing: 0 };

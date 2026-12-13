@@ -15,6 +15,8 @@ const KNOWN_TAGS = new Set([
   "day",
   "way",
   "checkpoint",
+  "require",
+  "act",
 ]);
 
 const WAIT_TAGS = new Set(["await_combat", "await_trade", "await_chapter_question"]);
@@ -164,6 +166,12 @@ export function validateInkSource(source: string): string[] {
         continue;
       }
 
+      if (key === "require" && !val) {
+        issues.push(`${at} #require 缺少条件`);
+      }
+      if (key === "act" && !val) {
+        issues.push(`${at} #act 缺少动作标识`);
+      }
       if (key === "checkpoint" && !val) {
         issues.push(`${at} #checkpoint 缺少检查点名`);
       }
