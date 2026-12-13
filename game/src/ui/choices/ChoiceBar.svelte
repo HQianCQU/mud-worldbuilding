@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { overdue } from "../../journal";
   import { game } from "../../state.svelte";
   import { formatDay } from "../../time";
@@ -6,9 +7,31 @@
   import CombatPanel from "../combat/CombatPanel.svelte";
   import EndCard from "./EndCard.svelte";
   import { bar, pickChoice } from "./state.svelte";
+
+  // 选项区是固定底栏：把它的真实高度写进 CSS 变量，
+  // 正文底部留白跟着变，选项再多也能把最后一段滚到栏上方。
+  let footer: HTMLElement | undefined = $state();
+
+  onMount(() => {
+    if (!footer) { return; }
+    const sync = () => {
+      const h = footer?.offsetHeight ?? 0;
+      document.documentElement.style.setProperty("--choices-h", `${h}px`);
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(footer);
+    return () => observer.disconnect();
+  });
 </script>
 
-<footer class="choices" class:end={bar.mode === "end"} class:combat-actions={bar.mode === "combat"} id="choices">
+<footer
+  bind:this={footer}
+  class="choices"
+  class:end={bar.mode === "end"}
+  class:combat-actions={bar.mode === "combat"}
+  id="choices"
+>
   {#if bar.mode === "end" && bar.end}
     <EndCard card={bar.end} />
   {:else if bar.mode === "combat"}
