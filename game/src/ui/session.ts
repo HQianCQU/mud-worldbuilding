@@ -1,27 +1,13 @@
-import { loadMeta } from '../meta'
-import { applySave, hasSave, readSave, writeSave } from '../save'
+import { applySave, readSave, writeSave } from '../save'
 import { game } from '../state.svelte'
 import { compileStory, next } from '../story'
 import { resetCombat } from './combat'
 import { toast, ui } from './dom'
 import { pushParagraph } from './log'
+import { hideCover, showCover } from './opening/state.svelte'
 import { resetStatsBaseline } from './status'
 
-// 一局的开始与结束：封面、重新编译剧本、存档读档、回封面
-
-export function showCover(): void {
-  ui.setup.classList.add('off')
-  ui.cover.classList.remove('off')
-  ui.btnContinue.style.display = hasSave() ? '' : 'none'
-  const meta = loadMeta()
-  ui.coverMeta.textContent = meta.unlockedQuestions.length
-    ? `已记住 ${meta.unlockedQuestions.length} 个问题`
-    : ''
-}
-
-export function hideCover(): void {
-  ui.cover.classList.add('off')
-}
+// 一局的开始与结束：重新编译剧本、存档读档、回封面
 
 /** 编译新剧本，清掉战斗、行记和选项。开新局和读档前都要走一遍。 */
 export function freshStory(): void {

@@ -5,7 +5,7 @@ import { choose } from '../story'
 import { byId, scrollToElement, toast, ui } from './dom'
 import { pushChosen } from './log'
 import { backToCover } from './session'
-import { startSetup } from './setup'
+import { startSetup } from './opening/setup'
 import { sheetRow } from './format'
 
 // 正文下方的选项按钮；章节结束时换成结算卡

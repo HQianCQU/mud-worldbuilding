@@ -1,18 +1,18 @@
-import type { WeaponId } from '../combat'
-import { START_KITS } from '../data/items'
+import type { WeaponId } from '../../combat'
+import { START_KITS } from '../../data/items'
 import {
   BASE_ATTRS, ORIGINS, feedbackLine, pickChapterQuestion, pickQuestions,
   type AttrKey, type Deltas, type Origin, type Question
-} from '../data/questions'
-import { ORIGIN_SKILL } from '../data/skills'
-import { loadMeta } from '../meta'
-import { game, resetRun, setInkVar } from '../state.svelte'
-import { jumpTo, next } from '../story'
-import { ui } from './dom'
-import { pushParagraph } from './log'
-import { freshStory, hideCover } from './session'
+} from '../../data/questions'
+import { ORIGIN_SKILL } from '../../data/skills'
+import { loadMeta } from '../../meta'
+import { game, resetRun, setInkVar } from '../../state.svelte'
+import { jumpTo, next } from '../../story'
+import { pushParagraph } from '../log'
+import { freshStory } from '../session'
+import { hideCover, setOptions, setup } from './state.svelte'
 
-// 开局准备（章首背景、出身、随机三问）与章首一问，共用 #setup 这一屏
+// 开局准备（章首背景、出身、随机三问）与章首一问的流程，共用 #setup 这一屏
 
 type SetupStep = { kind: 'intro' } | { kind: 'origin' } | { kind: 'q'; q: Question }
 
@@ -20,21 +20,6 @@ let steps: SetupStep[] = []
 let index = 0
 let attrs: Record<AttrKey, number> = { ...BASE_ATTRS }
 let origin: Origin | null = null
-
-function setupButton(label: string, onClick: () => void, hint?: string): void {
-  const b = document.createElement('button')
-  b.className = 'choice'
-  const span = document.createElement('span')
-  span.textContent = label
-  b.appendChild(span)
-  if (hint) {
-    const small = document.createElement('small')
-    small.textContent = hint
-    b.appendChild(small)
-  }
-  b.addEventListener('click', onClick)
-  ui.setupChoices.appendChild(b)
-}
 
 export function startSetup(): void {
   hideCover()
@@ -47,37 +32,31 @@ export function startSetup(): void {
   attrs = { ...BASE_ATTRS }
   origin = null
   resetRun()
-  ui.setup.classList.remove('off')
+  setup.visible = true
   renderStep()
 }
 
 function renderStep(): void {
   const step = steps[index]
-  ui.setupProgress.textContent = `序章准备 · ${index + 1} / ${steps.length}`
-  ui.setupFeedback.textContent = ''
-  ui.setupFeedback.classList.remove('on')
-  ui.setupChoices.innerHTML = ''
-  ui.setupText.innerHTML = ''
+  setup.progress = `序章准备 · ${index + 1} / ${steps.length}`
+  setup.feedback = ''
+  setup.feedbackOn = false
+  setup.intro = step.kind === 'intro'
 
   if (step.kind === 'intro') {
-    ui.setupText.innerHTML = `
-      <p>北魏正光四年（523），北方六镇连年饥荒。朝廷迁都洛阳已三十年，镇民仍是军户，世代当兵，不能改行。</p>
-      <p>这一年冬天，沃野镇有人杀了镇将。雪下到第三天。</p>
-      <p>你十六岁，在怀朔镇第三烽燧上守夜。</p>`
-    setupButton('继续', () => advance())
+    setup.question = ''
+    setOptions([{ label: '继续', pick: advance }])
     return
   }
 
   if (step.kind === 'origin') {
-    ui.setupText.innerHTML = '<p class="setup-q">你是从哪里来的？</p>'
-    for (const o of ORIGINS) setupButton(o.name, () => chooseOrigin(o), o.desc)
+    setup.question = '你是从哪里来的？'
+    setOptions(ORIGINS.map(o => ({ label: o.name, hint: o.desc, pick: () => chooseOrigin(o) })))
     return
   }
 
-  ui.setupText.innerHTML = `<p class="setup-q">${step.q.text}</p>`
-  for (const opt of step.q.options) {
-    setupButton(opt.text, () => chooseOption(opt.deltas, opt.feedback))
-  }
+  setup.question = step.q.text
+  setOptions(step.q.options.map(opt => ({ label: opt.text, pick: () => chooseOption(opt.deltas, opt.feedback) })))
 }
 
 function applyDeltas(target: Record<AttrKey, number>, deltas: Deltas): void {
@@ -87,10 +66,9 @@ function applyDeltas(target: Record<AttrKey, number>, deltas: Deltas): void {
 }
 
 function showFeedback(text: string): void {
-  ui.setupFeedback.textContent = text
-  ui.setupFeedback.classList.add('on')
-  ui.setupChoices.innerHTML = ''
-  setupButton('继续', () => advance())
+  setup.feedback = text
+  setup.feedbackOn = true
+  setOptions([{ label: '继续', pick: advance }])
 }
 
 function chooseOrigin(o: Origin): void {
@@ -115,7 +93,7 @@ function advance(): void {
 
 /** 三问答完：编译剧本，写入属性、出身、技能和初始行囊，开始序章。 */
 function finishSetup(): void {
-  ui.setup.classList.add('off')
+  setup.visible = false
   try {
     freshStory()
     for (const key of Object.keys(attrs) as AttrKey[]) {
@@ -151,14 +129,15 @@ export function askChapterQuestion(chapterId: string, resume: string): void {
     if (resume) jumpTo(resume)
     return
   }
-  ui.setup.classList.remove('off')
-  ui.setupProgress.textContent = '第一章 · 一问'
-  ui.setupFeedback.textContent = ''
-  ui.setupFeedback.classList.remove('on')
-  ui.setupChoices.innerHTML = ''
-  ui.setupText.innerHTML = `<p class="setup-q">${q.text}</p>`
-  for (const opt of q.options) {
-    setupButton(opt.text, () => {
+  setup.visible = true
+  setup.progress = '第一章 · 一问'
+  setup.feedback = ''
+  setup.feedbackOn = false
+  setup.intro = false
+  setup.question = q.text
+  setOptions(q.options.map(opt => ({
+    label: opt.text,
+    pick: () => {
       const keys: AttrKey[] = ['huiyin', 'caiji', 'danqi', 'shigu', 'xin', 'yi', 'zhinan']
       for (const key of keys) {
         const delta = opt.deltas[key] ?? 0
@@ -166,13 +145,15 @@ export function askChapterQuestion(chapterId: string, resume: string): void {
         const cur = Number(game.story.variablesState[key]) || 0
         setInkVar(key, Math.max(0, Math.min(10, cur + delta)))
       }
-      ui.setupFeedback.textContent = `${feedbackLine(opt.deltas)}　${opt.feedback}`
-      ui.setupFeedback.classList.add('on')
-      ui.setupChoices.innerHTML = ''
-      setupButton('继续', () => {
-        ui.setup.classList.add('off')
-        jumpTo(resume)
-      })
-    })
-  }
+      setup.feedback = `${feedbackLine(opt.deltas)}　${opt.feedback}`
+      setup.feedbackOn = true
+      setOptions([{
+        label: '继续',
+        pick: () => {
+          setup.visible = false
+          jumpTo(resume)
+        }
+      }])
+    }
+  })))
 }

@@ -2,15 +2,17 @@ import './style.css'
 import { mount } from 'svelte'
 import { bindView } from './story'
 import Overlays from './ui/Overlays.svelte'
+import Opening from './ui/opening/Opening.svelte'
 import { closeBook, openBook } from './ui/book/state.svelte'
 import { renderChoices } from './ui/choices'
 import { combatHud, startCombat } from './ui/combat'
 import { byId, ui } from './ui/dom'
 import { pushParagraph } from './ui/log'
-import { hideCover, loadGame, saveGame, showCover } from './ui/session'
-import { askChapterQuestion, startSetup } from './ui/setup'
+import { askChapterQuestion } from './ui/opening/setup'
+import { showCover } from './ui/opening/state.svelte'
+import { loadGame, saveGame } from './ui/session'
 import {
-  closeAchievements, closeTerm, closeTrade, openAchievements, openTerm, openTrade, trade
+  closeAchievements, closeTerm, closeTrade, openTerm, openTrade, trade
 } from './ui/modals/state.svelte'
 import { announceDelta, renderStatus } from './ui/status'
 
@@ -31,17 +33,13 @@ bindView({
 })
 
 function boot(): void {
-  mount(Overlays, { target: byId('app') })
+  const app = byId('app')
+  mount(Opening, { target: app, anchor: app.firstChild ?? undefined })
+  mount(Overlays, { target: app })
 
   ui.btnSave.addEventListener('click', saveGame)
   ui.btnLoad.addEventListener('click', loadGame)
-  ui.btnStart.addEventListener('click', startSetup)
-  ui.btnContinue.addEventListener('click', () => {
-    hideCover()
-    loadGame()
-  })
   ui.btnBook.addEventListener('click', () => openBook('map'))
-  ui.btnCollection.addEventListener('click', openAchievements)
 
   // 正文里的金色名词：点击或回车打开解释
   ui.story.addEventListener('click', (e) => {
