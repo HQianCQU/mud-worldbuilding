@@ -91,6 +91,7 @@ prototype/   早期静态原型，可直接用浏览器打开
 | 文件 | 内容 | 状态 |
 |---|---|---|
 | [game/](game/) | M1 可玩工程：序章 + 第一章（Vite + TypeScript + Svelte + inkjs） | 可运行 |
+|[六镇卷引导与年表验收](game/test/journal-acceptance.md)|浏览器步骤、规则测试及待接入内容|序章与第一章|
 | [prototype/narrative-map.html](prototype/narrative-map.html) | 可点击的抉择网图（序章—第一章，含隐藏门槛与回声） | 原型 |
 | [prototype/index.html](prototype/index.html) | 可直接打开的 UI 原型：行记 / 舆图 / 抄本 / 人物 / 年表 | 原型 |
 
