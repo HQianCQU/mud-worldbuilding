@@ -33,6 +33,9 @@ VAR qian = 0
 VAR has_food = 0
 VAR has_fire = 0
 VAR has_med = 0
+VAR helped_ah = false
+VAR robbed = false
+VAR guard_result = ""
 
 -> night
 
@@ -161,6 +164,7 @@ VAR has_med = 0
 === ch1_city ===
 # scene:城门
 你站在城门口。守门的兵认得你，也认得你身后没有靠山。
+{echo_iron: 你想起墙根那三根铁柱。城门的样子，有点像。}
 * [报上出身，求个差事]
     ~ shigu = shigu + 1
     ~ day = day + 1
@@ -183,17 +187,17 @@ VAR has_med = 0
 === ch1_grain ===
 # scene:军府点粮
 军府门口排着队。军需官头也不抬："一人一斗，多的一粒没有。"
-* [讲价] {shigu >= 4}
+* {shigu >= 4} [讲价]
     ~ day = day + 1
     你把话说到他爱听的地方。他多给了半斗。
     # item:food,1
     -> ch1_break
-* [演武换粮] {danqi >= 5}
+* {danqi >= 5} [演武换粮]
     ~ day = day + 1
     你在校场赢了两个兵。军需官看了看你，多给了两斗。
     # item:food,2
     -> ch1_break
-* [花钱买] {qian >= 20}
+* {qian >= 20} [花钱买]
     你数出二十个钱，换了一袋粮。
     # money:-20
     # item:food,3
@@ -217,6 +221,7 @@ VAR has_med = 0
 -> ch1_grain_win
 
 === ch1_grain_win ===
+~ guard_result = combat_result
 { combat_result == "win":
     亲兵倒下了。你抢了一袋粮，跑了。
     # item:food,2
@@ -230,12 +235,14 @@ VAR has_med = 0
 # scene:城破
 三更，城外响起号角。怀朔城破了。
 火光从西边烧过来，街上的人像水一样往南流。
-* [去救阿六敦一家] {huiyin >= 4}
+* {huiyin >= 4} [去救阿六敦一家]
+    ~ helped_ah = true
     ~ huiyin = huiyin + 1
     ~ day = day + 1
     你把他们从塌了一半的屋子里拖出来。阿六敦没有说谢。
     -> ch1_cold
 * [抢官仓]
+    ~ robbed = true
     ~ caiji = caiji + 1
     你抢了半袋盐和两匹布，转身就走。
     # item:cloth,2
@@ -270,6 +277,7 @@ VAR has_med = 0
 === ch1_ahliudun ===
 # scene:阿六敦
 阿六敦在破庙外等你。他说他要去找失散的家人。
+{helped_ah: 他看了你一眼，说："昨天那事，我记着。"}
 * [陪他去]
     ~ huiyin = huiyin + 2
     ~ day = day + 2
@@ -292,6 +300,7 @@ VAR has_med = 0
 === ch1_post ===
 # scene:驿站
 驿站里挤满了人。有人在哭，有人在算账，有人在说洛阳。
+{robbed: 有个粮商盯了你很久，最后什么也没说。}
 * [问粮价]
     一斗粟涨到了三十钱，还没人肯卖。
     -> ch1_choice
@@ -317,6 +326,11 @@ VAR has_med = 0
 === ch1_end ===
 # scene:第一章 · 完
 # chapter_end
-正光五年春，怀朔陷。六镇的火，烧到了河北。
-你活下来了。这只是开始。
+正光五年春，怀朔陷。
+{helped_ah: 你带出了阿六敦一家。}
+{robbed: 你也在乱里抢过官仓。}
+{guard_result == "win": 你打翻过一个军府亲兵。}
+你在路上走了 {day} 日，身上还剩 {qian} 钱。
+往{route}去。
+六镇的火，烧到了河北。你活下来了。这只是开始。
 -> END

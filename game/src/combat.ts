@@ -316,6 +316,15 @@ export class Combat {
     this.log.push('你退进黑地里，脱离了战斗。')
   }
 
+  useItem(effect: { hp?: number; st?: number; qi?: number }, name: string): void {
+    if (this.result) return
+    if (effect.hp) this.player.hp = Math.min(this.player.maxHp, this.player.hp + effect.hp)
+    if (effect.st) this.player.st = Math.min(10, this.player.st + effect.st)
+    if (effect.qi) this.player.qi = Math.min(10, this.player.qi + effect.qi)
+    this.log.push(`你用了${name}。`)
+    this.afterPlayerAction()
+  }
+
   private enemyTurn(): void {
     if (this.distance >= 2) {
       if (this.roll(100) <= 40) {

@@ -99,6 +99,7 @@ let money = { qian: 0, bo: 0, renqing: 0 }
 let awaitingTrade = false
 let awaitingChapterQ = ''
 let combatResume = ''
+let equipped: { weapon: keyof typeof WEAPONS; armor: string } = { weapon: 'dao', armor: '布衣' }
 let pendingResume = ''
 
 type Stats = { hp: number; qi: number; st: number }
@@ -139,8 +140,8 @@ function openSheet(): void {
   if (!story) return
   const v = (k: string) => num(k)
   const yinji = String(story.variablesState['yinji'] ?? '未定')
-  const weapon = String(story.variablesState['weapon'] ?? 'dao') as keyof typeof WEAPONS
-  const armor = String(story.variablesState['armor'] ?? '布衣')
+  const weapon = equipped.weapon
+  const armor = equipped.armor
   const pin = num('pin') || 2
   const w = WEAPONS[weapon] ?? WEAPONS.dao
   const echoIron = Boolean(story.variablesState['echo_iron'])
@@ -153,11 +154,22 @@ function openSheet(): void {
         return `<div class="inv-row"><span>${def.name} ×${inv.count}</span>${useBtn}</div>`
       }).join('')
     : '<p>空着。</p>'
+  const equipRows = inventory.filter(inv => ITEMS[inv.id]?.slot).map(inv => {
+    const def = ITEMS[inv.id]
+    const active = def.slot === 'weapon' ? equipped.weapon === def.weapon : equipped.armor === def.armorName
+    const btn = active ? '' : `<button class="mini" data-equip="${inv.id}">换</button>`
+    return `<div class="inv-row"><span>${def.name}${active ? '（已装备）' : ''}</span>${btn}</div>`
+  }).join('')
   ui.sheetTitle.textContent = '人物志'
   ui.sheetBody.innerHTML = `
     <div class="sheet-sec">
       <div class="sheet-h">出身</div>
       <p>${yinji} · ${w.name} · ${armor} · ${pin} 品</p>
+    </div>
+    <div class="sheet-sec">
+      <div class="sheet-h">装备</div>
+      <p>兵刃：${WEAPONS[equipped.weapon].name} · 护具：${equipped.armor}</p>
+      ${equipRows}
     </div>
     <div class="sheet-sec">
       <div class="sheet-h">会的东西</div>
@@ -188,6 +200,9 @@ function openSheet(): void {
   ui.sheetBody.querySelectorAll<HTMLElement>('[data-use]').forEach(btn => {
     btn.addEventListener('click', () => useItem(btn.dataset.use ?? ''))
   })
+  ui.sheetBody.querySelectorAll<HTMLElement>('[data-equip]').forEach(btn => {
+    btn.addEventListener('click', () => equipItem(btn.dataset.equip ?? ''))
+  })
   ui.sheetModal.classList.add('on')
   ui.sheetModal.setAttribute('aria-hidden', 'false')
 }
@@ -208,6 +223,21 @@ function removeItem(id: string, count = 1): void {
   if (!inv) return
   inv.count -= count
   if (inv.count <= 0) inventory = inventory.filter(i => i.id !== id)
+}
+
+function equipItem(id: string): void {
+  const def = ITEMS[id]
+  if (!def || !def.slot) return
+  if (def.slot === 'weapon' && def.weapon) {
+    equipped.weapon = def.weapon
+    story.variablesState['weapon'] = def.weapon
+  }
+  if (def.slot === 'armor' && def.armorName) {
+    equipped.armor = def.armorName
+    story.variablesState['armor'] = def.armorName
+  }
+  toast(`换上了${def.name}`)
+  openSheet()
 }
 
 function useItem(id: string): void {
@@ -347,6 +377,7 @@ function startSetup(): void {
   skills = []
   inventory = []
   money = { qian: 0, bo: 0, renqing: 0 }
+  equipped = { weapon: 'dao', armor: '布衣' }
   ui.setup.classList.remove('off')
   renderSetupStep()
 }
@@ -429,6 +460,7 @@ function finishSetup(): void {
       skills = startSkill ? [startSkill] : []
       if (setupAttrs.yi >= 6) skills.push('shiting')
 
+      equipped = { weapon: setupOrigin.weapon as keyof typeof WEAPONS, armor: setupOrigin.armor }
       const kit = START_KITS[setupOrigin.id]
       if (kit) {
         inventory = kit.items.map(i => ({ ...i }))
@@ -693,14 +725,28 @@ function renderCombatMoves(): void {
     b.addEventListener('click', () => doCombatMove('skill:' + s.id))
     ui.choices.appendChild(b)
   }
+
+  for (const inv of inventory) {
+    const def = ITEMS[inv.id]
+    if (!def || !def.effect) continue
+    const b = document.createElement('button')
+    b.className = 'choice move item'
+    const label = document.createElement('span')
+    label.textContent = `物 · ${def.name} ×${inv.count}`
+    const hint = document.createElement('small')
+    hint.textContent = def.desc
+    b.append(label, hint)
+    b.addEventListener('click', () => doCombatItem(inv.id))
+    ui.choices.appendChild(b)
+  }
 }
 
 function startCombat(): void {
   const hp = num('hp')
   const maxhp = num('maxhp') || 42
   const pin = num('pin') || 2
-  const weapon = String(story.variablesState['weapon'] ?? 'dao') as keyof typeof WEAPONS
-  const armor = String(story.variablesState['armor'] ?? '布衣')
+  const weapon = equipped.weapon
+  const armor = equipped.armor
   const st = num('st')
   const qi = num('qi')
   combat = new Combat({ hp, maxHp: maxhp, pin, weapon, armorName: armor, st, qi, enemy: pendingEnemy, skills })
@@ -721,6 +767,32 @@ function doCombatMove(id: string): void {
   const c = combat
   if (!c || c.result) return
   c.act(id)
+  let firstNew: HTMLElement | null = null
+  for (let i = combatLogCursor; i < c.log.length; i++) {
+    const node = pushCombatLog(c.log[i])
+    if (!firstNew) firstNew = node
+  }
+  combatLogCursor = c.log.length
+  syncCombatToInk(c)
+  renderStatus()
+  announceDelta()
+  updateCombatHud()
+  if (c.result) {
+    finishCombat()
+    if (firstNew) scrollToElement(firstNew, 'smooth')
+    return
+  }
+  renderCombatMoves()
+  if (firstNew) scrollToElement(firstNew, 'smooth')
+}
+
+function doCombatItem(id: string): void {
+  const c = combat
+  const def = ITEMS[id]
+  const inv = inventory.find(i => i.id === id)
+  if (!c || !def || !def.effect || !inv) return
+  c.useItem(def.effect, def.name)
+  removeItem(id)
   let firstNew: HTMLElement | null = null
   for (let i = combatLogCursor; i < c.log.length; i++) {
     const node = pushCombatLog(c.log[i])
@@ -909,7 +981,7 @@ function next(): void {
 
 function save(): void {
   if (!story) return
-  localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, ink: story.state.ToJson(), day, ended, skills, inventory, money, at: Date.now() }))
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, ink: story.state.ToJson(), day, ended, skills, inventory, money, equipped, at: Date.now() }))
   toast('已存档')
 }
 
@@ -929,6 +1001,7 @@ function load(): void {
     skills = Array.isArray(data.skills) ? data.skills : []
     inventory = Array.isArray(data.inventory) ? data.inventory : []
     money = data.money ?? { qian: 0, bo: 0, renqing: 0 }
+    equipped = data.equipped ?? { weapon: 'dao', armor: '布衣' }
     lastStats = currentStats()
     ui.story.innerHTML = ''
     pushParagraph('（读取存档）')
