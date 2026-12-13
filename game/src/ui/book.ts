@@ -1,11 +1,14 @@
+import { WEAPONS } from '../combat'
 import { CODEX_NOTES, CODEX_PERSONS, CODEX_TEXT, CODEX_TITLE, CODEX_TRANS } from '../data/codex'
+import { ITEMS } from '../data/items'
 import { MAP_NODES, MAP_ROUTES, nodeById, routeBetween } from '../data/map'
+import { consume, equip } from '../inventory'
 import { loadMeta } from '../meta'
 import { game, inkVar, num, setInkVar } from '../state'
 import { closeModal, openModal, toast, ui } from './dom'
 import { pushParagraph } from './log'
-import { bindInventoryButtons, peopleSummaryHTML } from './sheet'
-import { dayLabel, renderStatus } from './status'
+import { qual } from './sheet'
+import { announceDelta, dayLabel, renderStatus } from './status'
 import { openScrapCard } from './term'
 
 // 「册」：舆图、抄本、人物、年表四页
@@ -138,11 +141,74 @@ function renderCodex(): void {
   })
 }
 
-// ── 人物
+// ── 人物（原来的人物志弹层并入这里）
+
+function equipRowsHTML(): string {
+  const { inventory, equipped } = game
+  return inventory.filter(inv => ITEMS[inv.id]?.slot).map(inv => {
+    const def = ITEMS[inv.id]
+    const active = def.slot === 'weapon' ? equipped.weapon === def.weapon : equipped.armor === def.armorName
+    const btn = active ? '' : `<button class="mini" data-equip="${inv.id}">换</button>`
+    return `<div class="inv-row"><span>${def.name}${active ? '（已装备）' : ''}</span>${btn}</div>`
+  }).join('')
+}
+
+function itemRowsHTML(): string {
+  return game.inventory.map(inv => {
+    const def = ITEMS[inv.id]
+    if (!def) return ''
+    const useBtn = def.effect ? `<button class="mini" data-use="${inv.id}">用</button>` : ''
+    return `<div class="inv-row"><span>${def.name} ×${inv.count}</span>${useBtn}</div>`
+  }).join('')
+}
 
 function renderPeople(): void {
-  ui.bookBody.innerHTML = peopleSummaryHTML()
-  bindInventoryButtons(ui.bookBody)
+  const { equipped, money } = game
+  const yinji = String(inkVar('yinji') ?? '未定')
+  const weaponName = WEAPONS[equipped.weapon]?.name ?? '刀'
+  const v = (k: string) => qual(Number(inkVar(k)) || 0)
+  const echoIron = Boolean(inkVar('echo_iron'))
+  const echoOld = Boolean(inkVar('echo_old'))
+  ui.bookBody.innerHTML = `
+    <div class="sheet-sec"><div class="sheet-h">出身</div><p>${yinji} · ${weaponName} · ${equipped.armor} · ${num('pin') || 2} 品</p></div>
+    <div class="sheet-sec"><div class="sheet-h">装备</div>${equipRowsHTML() || '<p>没有可换的。</p>'}</div>
+    <div class="sheet-sec"><div class="sheet-h">行囊 · 钱 ${money.qian} · 帛 ${money.bo} · 人情 ${money.renqing}</div>${itemRowsHTML() || '<p>空着。</p>'}</div>
+    <div class="sheet-sec"><div class="sheet-h">性情</div>
+      <div class="inv-row"><span>恻隐</span><b>${v('huiyin')}</b></div>
+      <div class="inv-row"><span>猜忌</span><b>${v('caiji')}</b></div>
+      <div class="inv-row"><span>胆气</span><b>${v('danqi')}</b></div>
+      <div class="inv-row"><span>世故</span><b>${v('shigu')}</b></div>
+      <div class="inv-row"><span>信</span><b>${v('xin')}</b></div>
+      <div class="inv-row"><span>疑</span><b>${v('yi')}</b></div>
+      <div class="inv-row"><span>执念</span><b>${v('zhinan')}</b></div>
+    </div>
+    <div class="sheet-sec"><div class="sheet-h">记得的事</div>
+      <p>${echoIron ? '墙根下那三根铁柱。' : '还没有什么非记住不可的事。'}</p>
+      ${echoOld ? '<p>老卒数到七，没停。</p>' : ''}
+    </div>
+  `
+  ui.bookBody.querySelectorAll<HTMLElement>('[data-use]').forEach(btn => {
+    btn.addEventListener('click', () => useItem(btn.dataset.use ?? ''))
+  })
+  ui.bookBody.querySelectorAll<HTMLElement>('[data-equip]').forEach(btn => {
+    btn.addEventListener('click', () => equipItem(btn.dataset.equip ?? ''))
+  })
+}
+
+function equipItem(id: string): void {
+  const def = equip(id)
+  if (!def) return
+  toast(`换上了${def.name}`)
+  renderPeople()
+}
+
+function useItem(id: string): void {
+  const def = consume(id)
+  if (!def) return
+  renderStatus()
+  announceDelta()
+  toast(`用了${def.name}`)
+  renderPeople()
 }
 
 // ── 年表
