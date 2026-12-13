@@ -76,7 +76,14 @@ VAR guard_result = ""
 === reply ===
 # scene:墙外的人
 墙外传来人声，闷闷的："开开门……我们是邻烽的……沃野反了……"
-队主从垛口往下看，没有说话。
+# observe:alarm
+队主一把按住号角。「沃野在咱们西头。那边要是断了粮道，下一个挨饿的就是怀朔。」
+* [追问六镇如何相守]
+    # learn:junhu
+    # learn:bianmin
+    # learn:taixuesheng
+    「朝廷迁去洛阳，镇兵还得守在这里。军府发粮，各镇举火相救。你瞧，西边亮了几处？」
+    -> dawn
 * {danqi >= 4} [从城门缝里侧身出去]
     -> wall
 * [回城，叫醒所有人]
@@ -88,6 +95,7 @@ VAR guard_result = ""
 
 === wall ===
 # scene:墙根 · 铁柱
+# observe:iron
 雪没过脚踝。墙根外三丈，一块黑地，干干的。
 地上有三根铁柱，半截埋着，露出的一截全是霜。
 队主在城头喊："那字，能带出去吗？记不住就拓。拓下来的，比记在脑子里可靠。"
@@ -165,6 +173,7 @@ VAR guard_result = ""
 # scene:第一章 · 怀朔将破
 # checkpoint:第一章
 # day:1
+# observe:revolt
 正光五年（524）春，怀朔。
 雪化了，路还是泥的。沃野的火已经烧了半年，六镇都在等一个说法。
 军府把城门关了一半：只许进，不许出。
@@ -212,7 +221,7 @@ VAR guard_result = ""
     你在校场赢了两个兵。军需官看了看你，多给了两斗。
     # item:food,2
     -> ch1_break
-* {qian >= 20} [花钱买]
+* [花钱买] # act:buy_food
     你数出二十个钱，换了一袋粮。
     # money:-20
     # item:food,3
@@ -248,6 +257,7 @@ VAR guard_result = ""
 
 === ch1_break ===
 # scene:城破
+# observe:fall
 三更，城外响起号角。怀朔城破了。
 火光从西边烧过来，街上的人像水一样往南流。
 * {huiyin >= 4} [去救阿六敦一家]
@@ -262,7 +272,7 @@ VAR guard_result = ""
     你抢了半袋盐和两匹布，转身就走。
     # item:cloth,2
     -> ch1_cold
-* [跟高欢旧部走]
+* [跟骑兵走]
     ~ shigu = shigu + 1
     你跟着一队骑兵出了西门。他们没有问你叫什么。
     -> ch1_cold
@@ -314,6 +324,11 @@ VAR guard_result = ""
 
 === ch1_post ===
 # scene:驿站
+# observe:crowd
+# observe:missing
+# observe:arrived
+# observe:request
+脚夫说粮车在渡口丢了，车夫却说亲眼见它进仓。驿吏正求人查簿，第十日晨封存。
 驿站里挤满了人。有人在哭，有人在算账，有人在说洛阳。
 {robbed: 有个粮商盯了你很久，最后什么也没说。}
 * [问粮价]
@@ -324,6 +339,69 @@ VAR guard_result = ""
     -> ch1_choice
 * [问路]
     往南三条路，一条近，一条有兵，一条没人走过。
+    -> ch1_choice
+
+* [向驿吏打听粮车]
+    -> inquiry
+
+=== inquiry ===
+# observe:receipt
+驿吏从袖里抽出一张回执。三车粟，昨日入仓。
+* {day < 9} [答应查簿]
+    # promise:request
+    「第十日一早就封存。你得赶在那以前交给我。」
+    -> investigate
+* [只看回执，告辞]
+    -> ch1_choice
+
+=== investigate ===
+* [沿官道查三日]
+    # day:3
+    -> found
+* [逐户访查四日]
+    # day:4
+    -> found
+* [向驿吏辞去差事]
+    # observe:release
+    「也好，我另找人。」
+    -> ch1_choice
+
+=== found ===
+# observe:book
+# item:ledger,1
+你在仓里找到原簿，三车都有押字。脚夫还在等消息。
+* [挑选交给驿吏的材料]
+    -> present
+* [向脚夫复述账目] # act:tell
+    -> report
+* [收好原簿，继续赶路]
+    -> ch1_choice
+
+=== present ===
+* [交出账簿原件] # act:give
+    # observe:handed
+    驿吏收下账簿，郑重落印。
+    -> after_delivery
+* [取消，收回原簿]
+    -> after_delivery
+
+=== after_delivery ===
+* [向脚夫复述账目] # act:tell
+    -> report
+* [继续赶路]
+    -> ch1_choice
+
+=== report ===
+「三车，一车也没少。」脚夫低头掰着手指，又算了一遍。
+* [等驿里回音]
+    {day >= 9:
+        # observe:late
+        驿里捎来封条：过期不收。
+    - else:
+        驿里没有新信。
+    }
+    -> ch1_choice
+* [不等了]
     -> ch1_choice
 
 === ch1_choice ===

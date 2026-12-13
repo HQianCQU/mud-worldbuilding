@@ -1,9 +1,13 @@
 <script lang="ts">
   import { MAP_NODES, MAP_ROUTES, type MapNode, nodeById, routeBetween } from "../../data/map";
+  import { risk } from "../../journal";
+  import { game } from "../../state.svelte";
   import { inkVar, num, setInkVar } from "../../state.svelte";
   import { advanceDays, getDay } from "../../time";
+  import { bar, showChoices } from "../choices/state.svelte";
   import { pushParagraph } from "../log/state.svelte";
   import { setPlace, toast } from "../page.svelte";
+  import { autoSave } from "../session";
   import { dayLabel, renderStatus } from "../status/state.svelte";
 
   const edges = MAP_ROUTES.map(r => ({ a: nodeById(r.a) as MapNode, b: nodeById(r.b) as MapNode }));
@@ -16,7 +20,7 @@
   const placeId = $derived(MAP_NODES.find(n => n.name === place)?.id ?? "huaishuo");
   const node = $derived(selected ? nodeById(selected) : undefined);
   const route = $derived(selected ? routeBetween(placeId, selected) : undefined);
-  const canGo = $derived(!!selected && selected !== placeId && !!route);
+  const canGo = $derived(!game.ended && !!selected && selected !== placeId && !!route);
 
   function go(): void {
     // 先记下出发时的值：改了 place 之后，place / route 这些派生值会立刻按新位置重算
@@ -32,6 +36,8 @@
     toast(`到了${to.name}`);
     selected = null;
     renderStatus();
+    if (bar.mode === "choices") { showChoices(); }
+    autoSave();
   }
 </script>
 
@@ -56,7 +62,7 @@
     <p>{node.desc}</p>
     {#if node.id === placeId}<p class="map-now">你在这里。</p>{/if}
     {#if route}
-      <p class="map-now">从{place}去，约 {route.days} 日。</p>
+      <p class="map-now">从{place}去，约 {route.days} 日。{risk(game.journal, route.days)}</p>
     {:else}
       <p class="map-now">没有直路。</p>
     {/if}

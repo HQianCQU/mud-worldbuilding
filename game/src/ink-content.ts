@@ -2,6 +2,9 @@ import { ITEMS } from "./data/items";
 
 /** 剧本里允许出现的标签。新增标签必须同时加到这里和 story.ts 的 handleTags。 */
 const KNOWN_TAGS = new Set([
+  "observe",
+  "learn",
+  "promise",
   "scene",
   "chapter_end",
   "combat",
