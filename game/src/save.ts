@@ -1,6 +1,7 @@
 import { now } from "./clock";
 import { game, inkChanged } from "./state.svelte";
-import { getPending, restorePending } from "./story";
+import { getPending, restorePending, syncTimeToInk } from "./story";
+import { getDay, setDay } from "./time";
 
 const SAVE_KEY = "duantianlu.save.v1";
 
@@ -11,6 +12,7 @@ export function hasSave(): boolean {
 export function writeSave(): void {
   const { story, ended, skills, inventory, money, equipped } = game;
   const pending = getPending();
+  const worldDay = getDay();
   localStorage.setItem(
     SAVE_KEY,
     JSON.stringify({
@@ -22,6 +24,7 @@ export function writeSave(): void {
       money,
       equipped,
       pending,
+      worldDay,
       at: now(),
     }),
   );
@@ -42,4 +45,7 @@ export function applySave(data: any): void {
   game.money = data.money ?? { qian: 0, bo: 0, renqing: 0 };
   game.equipped = data.equipped ?? { weapon: "dao", armor: "布衣" };
   restorePending(data.pending ?? null);
+  const fallbackDay = Number(game.story.variablesState["day"]) || 0;
+  setDay(Number(data.worldDay ?? fallbackDay) || 0);
+  syncTimeToInk();
 }

@@ -6,7 +6,7 @@ import { combatHud, resetCombat } from "./combat/state.svelte";
 import { clearLog, pushParagraph } from "./log/state.svelte";
 import { hideCover, showCover } from "./opening/state.svelte";
 import { toast } from "./page.svelte";
-import { resetStatsBaseline } from "./status/state.svelte";
+import { renderStatus, resetStatsBaseline } from "./status/state.svelte";
 
 // 一局的开始与结束：重新编译剧本、存档读档、回封面
 
@@ -41,6 +41,7 @@ export function loadGame(): void {
     pushParagraph("（读取存档）");
     // 先恢复暂停中的战斗/交易/章首提问；旧档没有待处理对象时尝试补回狼战。
     if (recoverLegacyWolfFight() || resumePending()) {
+      renderStatus();
       toast("已读档");
       return;
     }

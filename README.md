@@ -146,6 +146,7 @@ npm run dev
 | `src/ink-content.ts` | 编译前内容校验：未知标签、缺参数、悬空段、无出口分支、循环依赖 |
 | `src/random.ts` | 可注入种子的随机源（战斗、抽题共用） |
 | `src/clock.ts` | 可注入的时钟（存档时间等） |
+| `src/time.ts` | 世界时钟：耗日唯一入口、截止清晨结算、逐日与整段等待一致 |
 | `src/state.svelte.ts` | 本局状态（技能、行囊、钱、装备，响应式）与读写 ink 变量 |
 | `src/inventory.ts` | 物品增减、装备、用药，同步到 ink |
 | `src/combat.ts` | 战斗引擎与招式组 |

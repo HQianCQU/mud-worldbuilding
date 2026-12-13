@@ -163,7 +163,7 @@ VAR guard_result = ""
 // ────────────────────────────── 第一章
 === ch1_intro ===
 # scene:第一章 · 怀朔将破
-~ day = 1
+# day:1
 正光五年（524）春，怀朔。
 雪化了，路还是泥的。沃野的火已经烧了半年，六镇都在等一个说法。
 军府把城门关了一半：只许进，不许出。
@@ -176,20 +176,20 @@ VAR guard_result = ""
 {echo_iron: 你想起墙根那三根铁柱。城门的样子，有点像。}
 * [报上出身，求个差事]
     ~ shigu = shigu + 1
-    ~ day = day + 1
+    # day:1
     你进了城。有人给你记了个名字。
     -> ch1_grain
 * [翻墙进城]
     ~ danqi = danqi + 1
-    ~ day = day + 1
+    # day:1
     你从一段塌了的墙翻进去。落地时崴了脚，但不严重。
     -> ch1_grain
 * [塞钱给守门兵]
     钱递过去，门开了一条缝。 # money:-10
-    ~ day = day + 1
+    # day:1
     -> ch1_grain
 * [在城外等到天黑]
-    ~ day = day + 3
+    # day:3
     城门关了。你在墙根蹲了一夜，听见城里有哭声。
     -> ch1_grain
 
@@ -197,12 +197,12 @@ VAR guard_result = ""
 # scene:军府点粮
 军府门口排着队。军需官头也不抬："一人一斗，多的一粒没有。"
 * {shigu >= 4} [讲价]
-    ~ day = day + 1
+    # day:1
     你把话说到他爱听的地方。他多给了半斗。
     # item:food,1
     -> ch1_break
 * {danqi >= 5} [演武换粮]
-    ~ day = day + 1
+    # day:1
     你在校场赢了两个兵。军需官看了看你，多给了两斗。
     # item:food,2
     -> ch1_break
@@ -247,7 +247,7 @@ VAR guard_result = ""
 * {huiyin >= 4} [去救阿六敦一家]
     ~ helped_ah = true
     ~ huiyin = huiyin + 1
-    ~ day = day + 1
+    # day:1
     你把他们从塌了一半的屋子里拖出来。阿六敦没有说谢。
     -> ch1_cold
 * [抢官仓]
@@ -261,7 +261,7 @@ VAR guard_result = ""
     你跟着一队骑兵出了西门。他们没有问你叫什么。
     -> ch1_cold
 * [独自出城]
-    ~ day = day + 1
+    # day:1
     你从城墙的缺口爬出去，没有回头。
     -> ch1_cold
 
@@ -289,7 +289,7 @@ VAR guard_result = ""
 {helped_ah: 他看了你一眼，说："昨天那事，我记着。"}
 * [陪他去]
     ~ huiyin = huiyin + 2
-    ~ day = day + 2
+    # day:2
     你们走了两天，找到了他母亲的鞋，没找到人。
     -> ch1_road
 * [劝他先走]
@@ -302,7 +302,7 @@ VAR guard_result = ""
 
 === ch1_road ===
 # scene:南下
-~ day = day + 3
+# day:3
 你沿着官道往南走。路上的流民越来越多，脸上的表情越来越像。
 -> ch1_post
 

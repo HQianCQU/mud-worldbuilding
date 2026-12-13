@@ -169,6 +169,9 @@ export function validateInkSource(source: string): string[] {
       if (key === "combat" && !val) {
         issues.push(`${at} #combat 缺少敌人名`);
       }
+      if (key === "day" && !Number.isFinite(Number(val))) {
+        issues.push(`${at} #day 需要一个数字，实际是 "${val}"`);
+      }
       if (key === "money" && !Number.isFinite(Number(val))) {
         issues.push(`${at} #money 需要一个数字，实际是 "${val}"`);
       }

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { MAP_NODES, MAP_ROUTES, type MapNode, nodeById, routeBetween } from "../../data/map";
   import { inkVar, num, setInkVar } from "../../state.svelte";
+  import { advanceDays, getDay } from "../../time";
   import { pushParagraph } from "../log/state.svelte";
   import { setPlace, toast } from "../page.svelte";
   import { dayLabel, renderStatus } from "../status/state.svelte";
@@ -23,7 +24,8 @@
     const r = route;
     const before = place;
     if (!to || !r) { return; }
-    setInkVar("day", num("day") + r.days);
+    advanceDays(r.days);
+    setInkVar("day", getDay());
     setInkVar("place", to.name);
     setPlace(to.name);
     pushParagraph(`你从${before}上路。走了 ${r.days} 日，到了${to.name}。`);

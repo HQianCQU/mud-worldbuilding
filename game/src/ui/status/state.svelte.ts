@@ -1,4 +1,5 @@
 import { num } from "../../state.svelte";
+import { formatDay } from "../../time";
 import { byId, pct, pulse } from "../dom";
 import { pushDelta } from "../log/state.svelte";
 
@@ -24,10 +25,9 @@ export function resetStatsBaseline(): void {
   lastStats = currentStats();
 }
 
-/** 天数取剧本里的 day；序章时为 0，也显示成第 1 日。 */
+/** 天数由世界时钟统一换算：day = 0 显示第一日。 */
 export function dayLabel(): string {
-  const day = num("day");
-  return day <= 1 ? "第 1 日" : `第 ${day} 日`;
+  return formatDay();
 }
 
 export function renderStatus(): void {

@@ -5,6 +5,7 @@ import { InkContentError, validateInkSource } from "./ink-content";
 import { addItem, syncInventoryToInk } from "./inventory";
 import { recordChronicle } from "./meta";
 import { game, inkChanged, inkVar } from "./state.svelte";
+import { advanceDays, getDay, resetTime } from "./time";
 
 /**
  * ink 驱动：编译剧本、往下推进、处理标签。这里不碰页面，
@@ -131,6 +132,15 @@ function dispatchPending(p: Pending): void {
 
 // ── 剧本推进 ─────────────────────────────────────────────────
 
+/** 把世界时钟镜像到 ink 的 day 变量，供剧情文本与存档使用。 */
+export function syncTimeToInk(): void {
+  if (!game.story) {
+    return;
+  }
+  game.story.variablesState["day"] = getDay();
+  inkChanged();
+}
+
 /** 重新编译剧本，开始新的一局。读档也先走这里。 */
 export function compileStory(): void {
   const issues = validateInkSource(inkSource);
@@ -139,8 +149,10 @@ export function compileStory(): void {
   }
   pending = null;
   pendingSeq = 0;
+  resetTime(0);
   game.story = new Compiler(inkSource).Compile();
   game.ended = false;
+  syncTimeToInk();
 }
 
 function tagValue(raw: string): [string, string] {
@@ -158,7 +170,7 @@ function handleTags(tags: string[]): void {
         break;
       case "chapter_end":
         game.ended = true;
-        recordChronicle(String(inkVar("route") ?? ""), Number(inkVar("day")) || 0);
+        recordChronicle(String(inkVar("route") ?? ""), getDay());
         break;
       case "combat":
         view.combatHud(val || "敌");
@@ -190,6 +202,10 @@ function handleTags(tags: string[]): void {
       case "money":
         game.money.qian += Number(val) || 0;
         break;
+      case "day":
+        advanceDays(Number(val) || 0);
+        syncTimeToInk();
+        break;
       default:
         console.error(`[ink] 未知标签 #${key}，位置 ${game.story?.state?.currentPathString ?? "?"}`);
         break;
@@ -205,6 +221,7 @@ export function next(): void {
     const text: string = story.Continue();
     handleTags(story.currentTags ?? []);
     syncInventoryToInk();
+    syncTimeToInk();
     const t = text.trim();
     if (t) {
       view.paragraph(t);
