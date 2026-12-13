@@ -46,6 +46,7 @@
   <div class="era"><b id="year">{eraYear}</b><span id="season">{eraSeason}</span></div>
   <div class="loc" id="place">{page.place}</div>
   <div class="sp"></div>
+  <button class="ibtn" id="btnTravel" aria-label="舆图与赶路" onclick={() => openBook("map")}>行</button>
   <button class="ibtn" id="btnBook" onclick={() => openBook("map")}>册</button>
   <button class="ibtn" id="btnSave" onclick={() => openSlots("save")}>存</button>
   <button class="ibtn" id="btnLoad" onclick={() => openSlots("load")}>读</button>

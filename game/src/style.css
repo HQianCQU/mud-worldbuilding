@@ -668,8 +668,45 @@ html {
   right: 0;
   bottom: 54px;
   z-index: 6;
-  padding: 12px 14px 10px;
+  padding: 30px 14px 10px;
   background: linear-gradient(to top, rgba(18, 16, 12, 0.99) 55%, rgba(18, 16, 12, 0.96) 85%, rgba(18, 16, 12, 0.7));
+}
+.choices.collapsed {
+  transform: translateY(110%);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s;
+}
+.choices-fold {
+  position: absolute;
+  top: 4px;
+  right: 14px;
+  z-index: 2;
+  background: none;
+  border: none;
+  color: var(--faint);
+  font-family: var(--f-ui);
+  font-size: 11px;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.choices-fold:hover {
+  color: var(--jin);
+}
+.choices-restore {
+  position: fixed;
+  right: 14px;
+  bottom: calc(54px + 10px);
+  z-index: 8;
+  padding: 8px 14px;
+  min-height: 38px;
+  border: 1px solid var(--jin);
+  border-radius: 999px;
+  background: rgba(24, 20, 15, 0.96);
+  color: var(--jin);
+  font-family: var(--f-ui);
+  font-size: 12px;
+  cursor: pointer;
 }
 .choices > * {
   max-width: 46em;

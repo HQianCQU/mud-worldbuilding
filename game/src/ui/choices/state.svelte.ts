@@ -31,12 +31,15 @@ export const bar = $state({
   key: 0,
   /** 点了一项、剧情还没推进完时，所有选项先变灰。 */
   locked: false,
+  /** 收起选项区，方便翻看前面的正文。出现新一批选项时自动展开。 */
+  collapsed: false,
   end: null as EndCard | null,
 });
 
 /** 开新局、读档、回封面时清空选项区。 */
 export function clearChoices(): void {
   bar.mode = "choices";
+  bar.collapsed = false;
   bar.choices = [];
   bar.key++;
   bar.locked = false;
@@ -82,7 +85,13 @@ export function showChoices(): void {
 /** 战斗开始：选项区让给战斗面板。 */
 export function showCombatPanel(): void {
   bar.mode = "combat";
+  bar.collapsed = false;
   hint("combat", "留意体力，气血耗尽就会倒下。", () => bar.mode === "combat");
+}
+
+/** 收起/展开选项区，方便翻看前面的正文。 */
+export function toggleChoicesCollapsed(): void {
+  bar.collapsed = !bar.collapsed;
 }
 
 /** 点选一个选项：按稳定 id 回查 ink 原下标；隐藏项不在视图里，无法被选中。 */
