@@ -328,7 +328,7 @@ html { scroll-padding-bottom: 340px; }
 }
 
 /* 名词弹层 */
-.modal { position: fixed; inset: 0; z-index: 30; display: none; }
+.modal { position: fixed; inset: 0; z-index: 50; display: none; }
 .modal.on { display: block; }
 .modal-bg { position: absolute; inset: 0; background: rgba(8, 7, 5, 0.74); backdrop-filter: blur(2px); }
 .modal-card {
