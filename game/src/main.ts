@@ -90,6 +90,7 @@ let combat: Combat | null = null
 let awaitingCombat = false
 let pendingEnemy = 'wolf'
 let combatLogCursor = 0
+let combatMenu: 'moves' | 'skills' | 'items' = 'moves'
 let skills: string[] = []
 let wolfWon = false
 
@@ -529,6 +530,7 @@ function compile(): void {
   ui.choices.innerHTML = ''
   ui.choices.classList.remove('end')
   ui.choices.classList.remove('moves')
+  ui.choices.classList.remove('combat')
   lastStats = currentStats()
 }
 
@@ -693,51 +695,91 @@ function updateCombatHud(): void {
   ui.combat.classList.add('on')
 }
 
+function combatTabButton(label: string, key: 'moves' | 'skills' | 'items', count = 0): HTMLButtonElement {
+  const b = document.createElement('button')
+  b.className = 'combat-tab' + (combatMenu === key ? ' on' : '')
+  b.textContent = count > 0 ? `${label} ${count}` : label
+  b.addEventListener('click', () => {
+    combatMenu = key
+    renderCombatMoves()
+  })
+  return b
+}
+
+function makeMoveButton(label: string, hint: string, disabled: boolean, onClick: () => void, extra = ''): HTMLButtonElement {
+  const b = document.createElement('button')
+  b.className = 'choice move' + (extra ? ' ' + extra : '')
+  const l = document.createElement('span')
+  l.textContent = label
+  const h = document.createElement('small')
+  h.textContent = hint
+  b.append(l, h)
+  b.disabled = disabled
+  b.addEventListener('click', onClick)
+  return b
+}
+
 function renderCombatMoves(): void {
   if (!combat) return
   ui.choices.innerHTML = ''
   ui.choices.classList.remove('end')
-  ui.choices.classList.add('moves')
-  for (const m of combat.moves()) {
-    const b = document.createElement('button')
-    b.className = 'choice move'
-    const label = document.createElement('span')
-    label.textContent = m.name
-    const hint = document.createElement('small')
-    hint.textContent = m.hint + (combat.canUse(m) ? '' : ' · 距离不符')
-    b.append(label, hint)
-    if (!combat.canUse(m)) b.disabled = true
-    b.addEventListener('click', () => doCombatMove(m.id))
-    ui.choices.appendChild(b)
+  ui.choices.classList.add('combat')
+
+  const tabs = document.createElement('div')
+  tabs.className = 'combat-tabs'
+  tabs.append(
+    combatTabButton('招式', 'moves'),
+    combatTabButton('技', 'skills', combat.skills().length),
+    combatTabButton('物', 'items', inventory.filter(i => ITEMS[i.id]?.effect).length)
+  )
+  ui.choices.appendChild(tabs)
+
+  const grid = document.createElement('div')
+  grid.className = 'combat-grid'
+  ui.choices.appendChild(grid)
+
+  if (combatMenu === 'moves') {
+    for (const m of combat.moves()) {
+      const disabled = !combat.canUse(m)
+      grid.appendChild(makeMoveButton(
+        m.name,
+        m.hint + (disabled ? ' · 距离不符' : ''),
+        disabled,
+        () => doCombatMove(m.id)
+      ))
+    }
+    return
   }
 
-  for (const s of combat.skills()) {
-    const b = document.createElement('button')
-    b.className = 'choice move skill'
-    const label = document.createElement('span')
-    label.textContent = `技 · ${s.name}`
-    const hint = document.createElement('small')
-    const okRange = combat.distance >= s.minRange && combat.distance <= s.maxRange
-    const okQi = combat.player.qi >= s.costQi
-    hint.textContent = `${s.desc} · 内息 ${s.costQi}${okRange ? '' : ' · 距离不符'}${okQi ? '' : ' · 内息不足'}`
-    b.append(label, hint)
-    if (!okRange || !okQi) b.disabled = true
-    b.addEventListener('click', () => doCombatMove('skill:' + s.id))
-    ui.choices.appendChild(b)
+  if (combatMenu === 'skills') {
+    const list = combat.skills()
+    if (!list.length) {
+      grid.appendChild(makeMoveButton('还没有技能', '打赢或学会之后会出现在这里', true, () => {}))
+      return
+    }
+    for (const sk of list) {
+      const okRange = combat.distance >= sk.minRange && combat.distance <= sk.maxRange
+      const okQi = combat.player.qi >= sk.costQi
+      const hint = `${sk.desc} · 内息 ${sk.costQi}${okRange ? '' : ' · 距离不符'}${okQi ? '' : ' · 内息不足'}`
+      grid.appendChild(makeMoveButton(
+        `技 · ${sk.name}`, hint, !okRange || !okQi,
+        () => doCombatMove('skill:' + sk.id), 'skill'
+      ))
+    }
+    return
   }
 
-  for (const inv of inventory) {
+  const items = inventory.filter(i => ITEMS[i.id]?.effect)
+  if (!items.length) {
+    grid.appendChild(makeMoveButton('没有可用的物品', '行囊里没有能用的东西', true, () => {}))
+    return
+  }
+  for (const inv of items) {
     const def = ITEMS[inv.id]
-    if (!def || !def.effect) continue
-    const b = document.createElement('button')
-    b.className = 'choice move item'
-    const label = document.createElement('span')
-    label.textContent = `物 · ${def.name} ×${inv.count}`
-    const hint = document.createElement('small')
-    hint.textContent = def.desc
-    b.append(label, hint)
-    b.addEventListener('click', () => doCombatItem(inv.id))
-    ui.choices.appendChild(b)
+    grid.appendChild(makeMoveButton(
+      `物 · ${def.name} ×${inv.count}`, def.desc, false,
+      () => doCombatItem(inv.id), 'item'
+    ))
   }
 }
 
@@ -749,6 +791,7 @@ function startCombat(): void {
   const armor = equipped.armor
   const st = num('st')
   const qi = num('qi')
+  combatMenu = 'moves'
   combat = new Combat({ hp, maxHp: maxhp, pin, weapon, armorName: armor, st, qi, enemy: pendingEnemy, skills })
   const w = WEAPONS[weapon] ?? WEAPONS.dao
   pushParagraph(`〔兵器：${w.name} · 护具：${armor} · 品级：${pin} 品〕`)
@@ -857,6 +900,7 @@ function renderStatus(): void {
 function renderChoices(): void {
   ui.choices.innerHTML = ''
   ui.choices.classList.remove('moves')
+  ui.choices.classList.remove('combat')
   if (ended) {
     renderEnd()
     return

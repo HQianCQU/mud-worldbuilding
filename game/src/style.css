@@ -525,3 +525,21 @@ html { scroll-padding-bottom: 340px; }
 
 .choices.moves .choice.item { border-color: rgba(198, 161, 91, 0.5); }
 .choices.moves .choice.item span { color: var(--jin); }
+
+/* 战斗分页 */
+.combat-tabs { display: flex; gap: 8px; margin-bottom: 8px; }
+.combat-tab {
+  flex: 1;
+  font-family: var(--f-ui);
+  font-size: 13px;
+  padding: 8px 10px;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  background: rgba(231, 223, 206, 0.04);
+  color: var(--paper-dim);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.combat-tab.on { border-color: var(--jin); color: var(--jin); background: rgba(198, 161, 91, 0.08); }
+.combat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.combat-grid .choice { margin-bottom: 0; }
