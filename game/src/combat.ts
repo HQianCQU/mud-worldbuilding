@@ -97,6 +97,10 @@ export const ENEMIES: Record<string, EnemyDef> = {
   wolf: {
     name: '饿狼', hp: 30, pin: 3, armor: 0, dmg: 4, dmgRange: 3,
     desc: '低着身子，等着一个破绽。'
+  },
+  guard: {
+    name: '军府亲兵', hp: 24, pin: 3, armor: 2, dmg: 4, dmgRange: 2,
+    desc: '披着皮甲，手里一杆长枪。他不想杀人，只想拦住你。'
   }
 }
 

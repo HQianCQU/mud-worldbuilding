@@ -1,9 +1,9 @@
 import './style.css'
 import { Compiler } from 'inkjs/full'
-import inkSource from '../content/prologue.ink?raw'
+import inkSource from '../content/story.ink?raw'
 import { GLOSSARY } from './glossary'
 import { Combat, WEAPONS } from './combat'
-import { BASE_ATTRS, ORIGINS, pickQuestions, feedbackLine, type AttrKey, type Deltas, type Origin, type Question } from './questions'
+import { BASE_ATTRS, ORIGINS, pickQuestions, pickChapterQuestion, feedbackLine, type AttrKey, type Deltas, type Origin, type Question } from './questions'
 import { ORIGIN_SKILL, SKILLS } from './skills'
 import { ENDINGS, ACHIEVEMENTS } from './achievements'
 import { ITEMS, START_KITS, TRADE_GOODS } from './items'
@@ -97,6 +97,9 @@ type InvItem = { id: string; count: number }
 let inventory: InvItem[] = []
 let money = { qian: 0, bo: 0, renqing: 0 }
 let awaitingTrade = false
+let awaitingChapterQ = ''
+let combatResume = ''
+let pendingResume = ''
 
 type Stats = { hp: number; qi: number; st: number }
 let lastStats: Stats = { hp: 42, qi: 3, st: 6 }
@@ -439,6 +442,42 @@ function finishSetup(): void {
   }
 }
 
+function askChapterQuestion(chapterId: string, resume: string): void {
+  const q = pickChapterQuestion(chapterId, loadMeta().unlockedQuestions)
+  if (!q || !resume) {
+    if (resume) {
+      story.ChoosePathString(resume)
+      next()
+    }
+    return
+  }
+  ui.setup.classList.remove('off')
+  ui.setupProgress.textContent = '第一章 · 一问'
+  ui.setupFeedback.textContent = ''
+  ui.setupFeedback.classList.remove('on')
+  ui.setupChoices.innerHTML = ''
+  ui.setupText.innerHTML = `<p class="setup-q">${q.text}</p>`
+  for (const opt of q.options) {
+    setupButton(opt.text, () => {
+      const keys: AttrKey[] = ['huiyin', 'caiji', 'danqi', 'shigu', 'xin', 'yi', 'zhinan']
+      for (const key of keys) {
+        const delta = opt.deltas[key] ?? 0
+        if (!delta) continue
+        const cur = Number(story.variablesState[key]) || 0
+        story.variablesState[key] = Math.max(0, Math.min(10, cur + delta))
+      }
+      ui.setupFeedback.textContent = `${feedbackLine(opt.deltas)}　${opt.feedback}`
+      ui.setupFeedback.classList.add('on')
+      ui.setupChoices.innerHTML = ''
+      setupButton('继续', () => {
+        ui.setup.classList.add('off')
+        story.ChoosePathString(resume)
+        next()
+      })
+    })
+  }
+}
+
 function compile(): void {
   const compiler = new Compiler(inkSource)
   story = compiler.Compile()
@@ -450,6 +489,9 @@ function compile(): void {
   combatLogCursor = 0
   wolfWon = false
   awaitingTrade = false
+  awaitingChapterQ = ''
+  pendingResume = ''
+  combatResume = ''
   ui.combat.classList.remove('on')
   ui.story.innerHTML = ''
   ui.choices.innerHTML = ''
@@ -536,8 +578,18 @@ function handleTags(tags: string[]): void {
       ui.combat.classList.remove('on')
     } else if (key === 'await_combat') {
       awaitingCombat = true
+      combatResume = val || 'wolf_after'
     } else if (key === 'await_trade') {
       awaitingTrade = true
+    } else if (key === 'await_chapter_question') {
+      awaitingChapterQ = val
+    } else if (key === 'resume') {
+      pendingResume = val
+    } else if (key === 'item') {
+      const [id, cnt] = val.split(',')
+      if (id) addItem(id, Number(cnt ?? 1) || 1)
+    } else if (key === 'money') {
+      money.qian += Number(val) || 0
     }
   }
 }
@@ -583,6 +635,14 @@ function syncCombatToInk(c: Combat): void {
   story.variablesState['hp'] = c.player.hp
   story.variablesState['st'] = c.player.st
   story.variablesState['qi'] = c.player.qi
+}
+
+function syncInventoryToInk(): void {
+  if (!story) return
+  story.variablesState['qian'] = money.qian
+  story.variablesState['has_food'] = inventory.some(i => i.id === 'food') ? 1 : 0
+  story.variablesState['has_fire'] = inventory.some(i => i.id === 'fire') ? 1 : 0
+  story.variablesState['has_med'] = inventory.some(i => i.id === 'medicine') ? 1 : 0
 }
 
 function pushCombatLog(text: string): HTMLElement {
@@ -697,7 +757,8 @@ function finishCombat(): void {
   combat = null
   combatOn = false
   ui.combat.classList.remove('on')
-  story.ChoosePathString('wolf_after')
+  story.ChoosePathString(combatResume || 'wolf_after')
+  combatResume = ''
   next()
 }
 
@@ -815,13 +876,15 @@ function renderEnd(): void {
 }
 
 function next(): void {
+  syncInventoryToInk()
   while (story.canContinue) {
     const text: string = story.Continue()
     const tags: string[] = story.currentTags ?? []
     handleTags(tags)
+    syncInventoryToInk()
     const t = text.trim()
     if (t) pushParagraph(t)
-    if (awaitingCombat || ended) break
+    if (awaitingCombat || awaitingChapterQ || ended) break
   }
   if (awaitingCombat) {
     awaitingCombat = false
@@ -831,6 +894,12 @@ function next(): void {
   if (awaitingTrade) {
     awaitingTrade = false
     openTrade()
+    return
+  }
+  if (awaitingChapterQ) {
+    const [chapterId, resume] = awaitingChapterQ.split('-')
+    awaitingChapterQ = ''
+    askChapterQuestion(chapterId, resume || 'ch1_city')
     return
   }
   renderChoices()
