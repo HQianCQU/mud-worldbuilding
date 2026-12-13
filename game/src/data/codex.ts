@@ -64,3 +64,9 @@ export const CODEX_PERSONS: Record<string, { tag: string; meta: string; body: st
     body: "守了三十年，连门在哪儿都不知道。祖训只有四个字：守，勿启。",
   },
 };
+
+export const YINSHAN = [
+  { source: "甲本 · 第三烽铁牌背纸", text: "饭未", material: "下有铁梁，上有烽火。夜半叩墙三声者，勿应。" },
+  { source: "丙本 · 灶下木牍夹纸", text: "饮未", material: "遣卒二人往视，一人还，言见铁柱三。" },
+  { source: "石壁 · 现场摹记", text: "三竖一圆", material: "旧痕平了，新痕里还嵌着石屑。" },
+];

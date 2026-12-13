@@ -1,6 +1,7 @@
 import { agreement, dispatches, uses } from "./data/dispatches";
 import { GLOSSARY, segments } from "./data/glossary";
 import { ITEMS } from "./data/items";
+import { dates } from "./volume";
 
 /** 剧本里允许出现的标签。新增标签必须同时加到这里和 story.ts 的 handleTags。 */
 const KNOWN_TAGS = new Set([
@@ -8,6 +9,11 @@ const KNOWN_TAGS = new Set([
   "learn",
   "promise",
   "scene",
+  "until",
+  "ship",
+  "travel",
+  "volume_end",
+  "death",
   "chapter_end",
   "combat",
   "combat_end",
@@ -179,6 +185,11 @@ export function validateInkSource(source: string): string[] {
       if (key === "act" && !val) {
         issues.push(`${at} #act 缺少动作标识`);
       }
+      if (
+        (key === "until" && !Object.prototype.hasOwnProperty.call(dates, val))
+        || (key === "travel" && !["block", "finish"].includes(val))
+        || (key === "ship" && !/^[1-9][0-9]*$/.test(val))
+      ) { issues.push(`${at} 无效参数 #${key}:${val}`); }
       if (key === "arrive" && !val) {
         issues.push(`${at} #arrive 缺少地点标识`);
       }

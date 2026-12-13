@@ -80,13 +80,13 @@ export function preview(c: ChoiceView, j: Journal, money: number, has: (id: stri
     ? "手里只有两造口供，尚无凭据"
     : money < price
     ? "囊中钱不够"
-    : rule?.due !== undefined && getDay() >= rule.due
+    : rule?.due !== undefined && getDay() >= (j.matters.find(m => m.topic === "查簿")?.due ?? rule.due)
     ? "已过封存时辰"
     : item && !has(item)
     ? "行囊里没有这件东西"
     : rule && !j.knowledge.includes(rule.clue)
     ? "你未见过原簿"
-    : c.id === "accept" && getDay() >= agreement.due!
+    : c.id === "accept" && getDay() >= (j.events.find(e => e.occurrenceId === "request")?.learned ?? 0) + agreement.due!
     ? "已过约期"
     : "";
   const hints = [

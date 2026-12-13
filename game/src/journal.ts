@@ -137,7 +137,7 @@ export function resolveUse(j: Journal, bag: InvItem[], rule: Use, recipient: str
   if (previous) { return true; }
   if (
     !j.events.some(x => x.occurrenceId === rule.clue) || (rule.requires && !j.knowledge.includes(rule.requires))
-    || (rule.due !== undefined && getDay() >= rule.due)
+    || (rule.due !== undefined && getDay() >= (j.matters.find(m => m.topic === "查簿")?.due ?? rule.due))
   ) { return false; }
   if (rule.item) {
     const index = bag.findIndex(x => x.id === rule.item && x.count > 0);

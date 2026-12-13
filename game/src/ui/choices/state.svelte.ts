@@ -4,10 +4,10 @@ import { ACHIEVEMENTS, ENDINGS } from "../../data/achievements";
 import { uses } from "../../data/dispatches";
 import { archive } from "../../guidance";
 import { resolveUse } from "../../journal";
-import { recordEnding } from "../../meta";
+import { recordEnding, unlockAchievement } from "../../meta";
 import { game, inkVar, num } from "../../state.svelte";
 import { choose } from "../../story";
-import { hint, persist, profile } from "../book/state.svelte";
+import { hint, persist, profile, syncRewards } from "../book/state.svelte";
 import { pushChosen, scrollToEntry } from "../log/state.svelte";
 import { toast } from "../page.svelte";
 
@@ -118,9 +118,11 @@ export function pickChoice(id: string, text: string): void {
 function showEnd(): void {
   const route = String(inkVar("route") ?? "");
   const echoIron = Boolean(inkVar("echo_iron"));
+  if (inkVar("echo_old")) { unlockAchievement("ach_echo_old"); }
   const { meta, unlockedNow, newAchievement } = recordEnding(route, echoIron);
   archive(profile, game.journal, game.runId, route);
   persist();
+  syncRewards();
   bar.end = {
     route,
     echoIron,

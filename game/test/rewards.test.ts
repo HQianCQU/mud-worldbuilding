@@ -75,3 +75,15 @@ describe("成就点数与身份补缺", () => {
     expect(twice.q.balance).toBe(2);
   });
 });
+
+it("两证齐全免费解锁，重看结算不发第二次点数", () => {
+  const facts = { witnessed: XIANGZHONG.witnessed.map(w => w.id), evidence: ["liupo_token", "xiang_roster"] };
+  const q = syncIdentity(emptyQ(), XIANGZHONG, facts).q;
+  const offer = quote(q, XIANGZHONG.id);
+  expect(offer?.cost).toBe(0);
+  const unlocked = redeem(q, offer)!;
+  expect(unlocked.unlocked).toContain(XIANGZHONG.id);
+  expect(unlocked.balance).toBe(0);
+  const once = awardPoints(unlocked, ["any_ending"]).q;
+  expect(awardPoints(once, ["any_ending"]).q.balance).toBe(3);
+});

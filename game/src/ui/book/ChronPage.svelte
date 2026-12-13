@@ -59,7 +59,9 @@
       {#each row.events as e (e.occurrenceId)}
         <article>
           <small>{e.source} · {e.person} · {e.place} · 事发{e.happened === undefined ? "日不详" : formatDay(e.happened)}
-            · 获知{formatDay(e.learned)}</small>
+            {e.availableDay === undefined ? "" : " · 可查" + formatDay(e.availableDay)} · 获知{
+              formatDay(e.learned)
+            }</small>
           <p>{e.claim} {e.direction ?? ""}</p>
           {#each e.links ?? [] as ref (ref.target)}
             {@const target = j.events.find(x => x.occurrenceId === ref.target)}

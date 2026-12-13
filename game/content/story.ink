@@ -16,6 +16,37 @@ VAR maxqi = 10
 VAR st = 6
 VAR maxst = 10
 
+VAR opening = ""
+VAR road_open = false
+VAR elected = true
+VAR reserve = true
+VAR allied = true
+VAR displaced = true
+VAR private_debt = false
+VAR cause = ""
+VAR commander = ""
+VAR standard = ""
+VAR voucher = false
+VAR redeemed = false
+VAR heirloom = false
+VAR heard_wall = false
+VAR post_due = 9
+VAR office = 0
+VAR nights = 0
+VAR oral = false
+VAR ring_used = false
+VAR du_dead = false
+VAR deputy_dead = false
+VAR leader = ""
+VAR banner = ""
+VAR cargo = "未发"
+VAR eta = 0
+VAR escorted = false
+VAR receipt_read = false
+VAR witnessed = false
+VAR assisted = false
+VAR response = ""
+VAR destination = ""
 VAR delivered = false
 VAR day = 0
 VAR place = "怀朔"  // 舆图上的当前城池；册·舆图「前往」会改它
@@ -49,7 +80,11 @@ VAR guard_result = ""
 * [侧耳听]
     ~ yi = yi + 1
     墙里有人数数。一、二、三……数到七，停了。过一会儿，又从头数。
+    ~ heard_wall = true
+    -> knock
+* [陪老卒坐一会儿，问他数到了几]
     ~ echo_old = true
+    「往年数到七就停。今年没停。」他把耳朵从砖上挪开，鬓边一片白霜。
     -> knock
 * [走到垛口往下看]
     ~ zhinan = zhinan + 1
@@ -160,13 +195,13 @@ VAR guard_result = ""
     ~ traded = true
     -> trade
 * [留下，守烽燧 # act:stay]
-    ~ route = "守烽"
+    ~ opening = "守烽"
     -> ch1_intro
 * [追那三个人，问沃野的情形 # act:chase]
-    ~ route = "流民"
+    ~ opening = "流民"
     -> ch1_intro
-* [带阿六敦南下，去洛阳 # act:south]
-    ~ route = "南下"
+* [约阿六敦来日南下 # act:south]
+    ~ opening = "南下"
     -> ch1_intro
 
 === trade ===
@@ -178,10 +213,10 @@ VAR guard_result = ""
 === ch1_intro ===
 # scene:第一章 · 怀朔将破
 # checkpoint:第一章
-# day:1
+# until:spring
 # observe:revolt
 正光五年（524）春，怀朔。
-雪化了，路还是泥的。沃野的火已经烧了半年，六镇都在等一个说法。
+雪化了，路还是泥的。三月里，沃野举了兵，六镇都在等一个说法。
 军府把城门关了一半：只许进，不许出。
 # await_chapter_question:ch1-ch1_city
 -> ch1_city
@@ -217,21 +252,26 @@ VAR guard_result = ""
 === ch1_grain ===
 # scene:军府点粮
 军府门口排着队。军需官头也不抬："一人一斗，多的一粒没有。"
+* [替军需官核对重名的粮簿（一日）]
+    # day:1
+    ~ office = 40
+    同名的两个人，一个左手按印，一个缺了左手。军需官添了一行，把腰牌借给了你。
+    -> departure
 * {shigu >= 4} [讲价 # act:haggle]
     # day:1
     你把话说到他爱听的地方。他多给了半斗。
     # item:food,1
-    -> ch1_break
+    -> departure
 * {danqi >= 5} [演武换粮 # act:drill]
     # day:1
     你在校场赢了两个兵。军需官看了看你，多给了两斗。
     # item:food,2
-    -> ch1_break
+    -> departure
 * [花钱买 # act:buy_food]
     你数出二十个钱，换了一袋粮。
     # money:-20
     # item:food,3
-    -> ch1_break
+    -> departure
 * [硬闯粮仓 # act:raid]
     ~ danqi = danqi + 1
     ~ caiji = caiji + 1
@@ -241,7 +281,7 @@ VAR guard_result = ""
     ~ shigu = shigu + 1
     你领了自己那一份，一句话没说。
     # item:food,1
-    -> ch1_break
+    -> departure
 
 === ch1_guard ===
 # scene:粮仓门口
@@ -259,9 +299,28 @@ VAR guard_result = ""
     你没能闯进去。军需官冷冷看着你，什么也没说。
 }
 # combat_end
--> ch1_break
+-> departure
+
+=== departure ===
+{heirloom:
+    斛律金认出了你带来的《敕勒歌》。老卒们跟着唱起来，城头总算稳住了。
+    ~ danqi = danqi + 1
+    ~ heirloom = false
+}
+# scene:第一章 · 南迁前夜
+# chapter_end
+城门上贴出迁户的告示。有人把门板卸了，预备做车。
+{echo_iron:你循着北门第二柱的旧字，在背面摸出一条通往第三烽的道。}
+* {echo_iron && danqi >= 5 && office >= 40} [持军府腰牌北行两日，访第三烽]
+    # day:2
+    # arrive:第三烽外
+    -> north
+* [留下备车，等到来春]
+    -> ch1_break
 
 === ch1_break ===
+# until:fall
+第二章 · 降户　孝昌元年（525）春。
 # scene:城破
 # observe:fall
 三更，城外响起号角。怀朔城破了。
@@ -294,20 +353,24 @@ VAR guard_result = ""
 * {has_fire == 1} [用火折生火 # act:fire]
     火亮起来，伤口暖了一点。
     # item:fire,-1
-    ~ hp = hp + 5
+    ~ hp = MIN(maxhp,hp + 5)
     -> ch1_ahliudun
 * {has_food == 1} [吃一块干粮 # act:food]
     你啃了一块干粮，胃里好受了一些。
     # item:food,-1
-    ~ st = st + 2
+    ~ st = MIN(maxst,st + 2)
     -> ch1_ahliudun
 * [硬撑 # act:endure]
-    ~ hp = hp - 5
+    ~ hp = MAX(1,hp - 5)
     你把头埋进衣领里，等天亮。
     -> ch1_ahliudun
 
 === ch1_ahliudun ===
 # scene:阿六敦
+{helped_ah:
+    阿六敦的母亲挨着火坐。她把两只湿鞋摆好，给你腾了个位置。
+    -> settled
+}
 阿六敦在破庙外等你。他说他要去找失散的家人。
 {helped_ah: 他看了你一眼，说："昨天那事，我记着。"}
 * [陪他去 # act:accompany]
@@ -323,6 +386,14 @@ VAR guard_result = ""
     你什么也没说。他站了一会儿，自己走了。
     -> ch1_road
 
+=== settled ===
+* [替他们在庙里铺好草席，独自走]
+    -> ch1_road
+* [扶老人上车，一道去驿站]
+    ~ oral = true
+    阿六敦说起祖父在第三烽见过的三道刻痕。
+    -> ch1_road
+
 === ch1_road ===
 # scene:南下
 # day:3
@@ -331,6 +402,7 @@ VAR guard_result = ""
 -> ch1_post
 
 === ch1_post ===
+~ post_due = day + 9
 # scene:驿站
 # observe:crowd
 # observe:missing
@@ -357,7 +429,7 @@ VAR guard_result = ""
 === inquiry ===
 # observe:receipt
 驿吏从袖里抽出一张回执。三车粟，昨日入仓。
-* {day < 9} [答应查簿 # act:accept]
+* {day < post_due} [答应查簿 # act:accept]
     # promise:request
     「第十日一早就封存。你得赶在那以前交给我。」
     -> investigate
@@ -411,7 +483,7 @@ VAR guard_result = ""
 === report ===
 「三车，一车也没少。」脚夫低头掰着手指，又算了一遍。
 * [等驿里回音]
-    {day >= 9 && delivered == false:
+    {day >= post_due && delivered == false:
         # observe:late
         驿里捎来封条：过期不收。
     - else:
@@ -422,25 +494,376 @@ VAR guard_result = ""
     -> ch1_choice
 
 === ch1_choice ===
-# scene:去向
-* [去晋阳]
-    ~ route = "晋阳"
-    -> ch1_end
-* [留在河北]
-    ~ route = "河北"
-    -> ch1_end
-* [去洛阳]
-    ~ route = "洛阳"
-    -> ch1_end
+~ road_open = true
+# scene:驿外岔路
+官道在柳树底下分岔。到晋阳三日，河北安置点四日，洛阳九日。
+* [去晋阳 # act:road_jinyang]
+    ~ destination = "jinyang"
+    -> road
+* [去河北安置点 # act:road_camp]
+    ~ destination = "camp"
+    -> road
+* [去洛阳 # act:road_luoyang]
+    ~ destination = "luoyang"
+    -> road
+* [留在驿站替人写家书]
+    -> autumn
 
-=== ch1_end ===
-# scene:第一章 · 完
-# chapter_end
-正光五年春，怀朔陷。
-{helped_ah: 你带出了阿六敦一家。}
-{robbed: 你也在乱里抢过官仓。}
-{guard_result == "win": 你打翻过一个军府亲兵。}
-你在路上走了 {day} 日，身上还剩 {qian} 钱。
-往{route}去。
-六镇的火，烧到了河北。你活下来了。这只是开始。
+=== road ===
+~ road_open = false
+* [趁渡口尚通，直接上路]
+    -> onward
+* [随慢车走，途中可能封路]
+    -> crossing
+
+=== crossing ===
+# travel:block
+# scene:渡口封路
+渡口浮桥断了。桥那头的车马，一字排开，看不见尾。
+* [等两日，沿原路续程]
+    # day:2
+    -> onward
+* [折回驿站（两日）]
+    # day:2
+    # arrive:post
+    -> autumn
+
+=== onward ===
+# travel:finish
+风把官道上的尘土刮进眼里。
+-> autumn
+
+=== autumn ===
+~ road_open = false
+# until:relief
+# scene:降户 · 秋赈
+秋来，二十余万降户分徙冀、定、瀛三州。你在{place}。今日开簿，第十日晨封账。
+{place == "晋阳": -> office_grain}
+{place == "洛阳": -> audit}
+{place == "降户营": -> convoy}
+-> absent
+
+=== convoy ===
+# ship:1
+# scene:河北 · 最后一里
+一辆粮车陷在泥里。车夫把肩膀顶在车轴下，半天没动。
+* [护送粮车进营（一日）]
+    ~ escorted = true
+    ~ voucher = true
+    # day:1
+    车夫把缰绳递给你。两人满身泥，车轮总算转了。
+    -> distribution
+* [截粮，把车赶往别处]
+    ~ cargo = "截走"
+    # item:food,2
+    你拆了封口。袋上那道红印，半夜还沾在你手上。
+    -> distribution
+* [让路，等分粮]
+    -> distribution
+
+=== distribution ===
+# until:seal
+封账的梆子响了。
+~ witnessed = true
+刘婆用木牌刮平斗口。{cargo == "到营":香会的粥里，今日看得到米。|赈粮没到，香会只剩一把糠。}
+{escorted:
+    她认得车上的泥印，塞给你半块布施木牌。
+    # item:liupo_token,1
+}
+* {yi >= 5 || huiyin >= 5} [替刘婆记名]
+    ~ assisted = true
+    {yi >= 5:
+        粮袋下还藏着一本。她准你誊了一份。
+        # item:xiang_roster,1
+    }
+    -> uprising
+* [替香会送粥]
+    ~ assisted = true
+    {not escorted:
+        # item:liupo_token,1
+    }
+    -> uprising
+* [放下碗离开]
+    -> uprising
+
+=== office_grain ===
+~ road_open = true
+晋阳仓门上了两道锁。军府肯出粮，还差个肯押字的人。签发一日，路上四日。
+* [沿旧道去邺（四日） # act:road_ye]
+    ~ road_open = false
+    ~ destination = "ye"
+    # travel:finish
+    邺城门外，向导在等人。营地还在一日路外。
+    -> ye_gate
+
+* [第四日办理调粮]
+    # day:3
+    -> dispatch
+* [第五日办理调粮]
+    # day:4
+    -> dispatch
+* [不押字]
+    -> absent
+
+=== ye_gate ===
+~ road_open = true
+* [随向导赴降户营（一日） # act:road_camp]
+    ~ road_open = false
+    ~ destination = "camp"
+    # travel:finish
+    日暮时分，河边的营火连成一片。
+    -> convoy
+* [留在邺城]
+    -> absent
+
+=== dispatch ===
+~ road_open = false
+# day:1
+# ship:4
+车出了城。你手里只有一道发车的凭据。
+* [留在军府等消息]
+    -> rumor
+* [离城回驿站（三日），让车队自行赶路]
+    # day:3
+    # arrive:post
+    -> absent
+
+=== audit ===
+~ cargo = "扣押"
+洛阳。商旅在茶棚里说，河北那车粮，连车带人都没了。
+# observe:lost_cart
+* [查赈簿两日，递更正文书两日]
+    # day:2
+    扣粮的朱笔压在旧印上。你抄下两处日期，封好递出去。
+    # day:2
+    # ship:4
+    渡口放了车，离营还要四日。
+    -> rumor
+* [合上簿子，离开茶棚]
+    -> absent
+
+=== rumor ===
+# until:rumor
+{place == "晋阳":
+    商旅说车丢了，军府还没收到回信。
+    # observe:lost_cart
+}
+* [等到第十三日，查阅回执]
+    # day:2
+    ~ receipt_read = true
+    {cargo == "到营":
+        回执上写着，第{eta - 599}日入仓，封账前已分粮。
+        # observe:timely
+    - else:
+        第{eta - 599}日才入仓。封账已毕，只够救济留在营中的人。
+        # observe:belated
+    }
+    -> uprising
+* [不等回音]
+    -> absent
+
+=== absent ===
+~ road_open = false
+你只记下眼前人的名字。远处的事，还没人来讲。
+-> uprising
+
+=== uprising ===
+# until:revolt
+# scene:上谷来信
+驿骑到了。马鞍下压着一封沾了汗的信。
+{leader == "":
+    诸营尚未议定首领。驿骑先走，约明日再报。
+    -> postponed
+}
+驿骑带来一幅旗样。上谷举兵，发令人是{leader}，旗上写着「{banner}」。
+* [收好旗样，等开春]
+    -> refugees
+
+=== postponed ===
+* [等各营再议一日]
+    # day:1
+    一日过去，听凭各营自决。
+    -> refugees
+
+=== north ===
+# scene:第三烽外
+雪落到半空便没了。你伸手去接，掌心先多了一层水。
+* [先问同行的阿六敦]
+    ~ oral = true
+    「我阿爷也没见过梁。他就见过那三道刻痕。」
+    -> threshold
+* [独自察看烽门]
+    -> threshold
+* [拒绝进入，原路回城（两日）]
+    -> return_home
+
+=== return_home ===
+# day:2
+# arrive:huaishuo
+-> ch1_break
+
+=== threshold ===
+门上有三排年号，相隔各一年。门里只排了三盏灯。
+* [确认越过门槛，每过一夜人间一年]
+    # arrive:第三烽内
+    ~ nights = 1
+    # day:365
+    # scene:第一夜 · 铁牌
+    「下有铁梁，上有烽火。夜半叩墙三声者，勿应。」牌背夹了甲本残纸，依稀是「饭未」。
+    -> second
+* [回城，不进门]
+    -> return_home
+
+=== second ===
+* [移开灶石，再守一夜（一年）]
+    ~ nights = 2
+    # day:365
+    # scene:第二夜 · 木牍
+    「遣卒二人往视，一人还。」灶灰下压着丙本。同一处，写的却是「饮未」。
+    -> third
+* [趁灯未灭出洞]
+    -> outside
+
+=== third ===
+* [循刻痕守到第三夜（一年）]
+    ~ nights = 3
+    # day:365
+    # scene:第三夜 · 石壁
+    三道竖痕，中间一个圆。最深的一道里还嵌着新鲜的石屑。冻死的戍卒攥着半枚玉环。
+    # item:t_jade,1
+    -> ring
+* [带木牍出洞]
+    -> outside
+
+=== ring ===
+* {qi >= 1 && hp > 3} [以气试环（耗内息一，反噬伤气血三）]
+    ~ qi = qi - 1
+    ~ hp = hp - 3
+    ~ ring_used = true
+    环上浮出指纹，缺了左手的小指。你低头看，自己的手还好端端的。
+    -> outside
+* [收好玉环，出洞]
+    -> outside
+
+=== outside ===
+{day >= 1700: -> epilogue_late}
+# arrive:阴山南麓
+# scene:阴山南麓
+烽门在身后合拢。山脚新立的界碑，落款是{524+nights}年。你在里头只过了{nights}夜。
+* [向南麓行商打听这些年的事]
+    # until:revolt
+    过了一阵，终于等到一支南下的商队。
+    行商说，怀朔早已陷落，降户去了河北。上谷那面「{banner}」旗，是{leader}先举起来的。
+    -> refugees
+
+=== refugees ===
+# until:leftCity
+# scene:第三章 · 流民
+来人口述，孝昌二年正月，鲜于修礼起于定州左城。
+{leader != "":上谷旧报写着「{cause}」。举「{banner}」旗的是{leader}。如今{commander}以「{standard}」为号发令。}
+{place == "降户营":
+    {cargo == "到营":去年领过粮的几户还在，能凑出一车人。|空锅边只剩半圈脚印。}
+    {cargo == "截走":车夫看见你的手，转身叫人收起了粮袋。}
+    {helped_ah:阿六敦的母亲从车上探出头。这一回，她给你留了个座。}
+    -> camp
+}
+{place == "晋阳": -> shelter}
+{place == "洛阳": -> petition}
+过路人说了几个村名，你一个也没去过。
+* [在{place}给过路人指路]
+    ~ response = "指路"
+    -> change
+
+=== camp ===
+* {voucher && not redeemed && cargo == "到营"} [凭营印兑粮券，再离营]
+    ~ redeemed = true
+    ~ voucher = false
+    # item:food,1
+    仓吏划去券角，只发一份。
+    -> camp
+* {escorted} [凭护送旧情，借车领人撤离]
+    ~ response = "借车"
+    车夫把缰绳递过来，和去年一样。这回车上坐的是人。
+    -> change
+* [在营中报上姓名，加入队伍]
+    ~ response = "入营"
+    -> change
+* [独闯合围（必死，铁人将终止本局）]
+    -> warning
+* [解下布条，独自撤离]
+    ~ response = "撤离"
+    -> change
+
+=== warning ===
+* [确认赴死，结束本局]
+    # death
+    -> END
+* [退回营中]
+    -> camp
+
+=== shelter ===
+* [借棚接应旧部（一日）]
+    # day:1
+    ~ response = "接应"
+    来投的只带着半张旧旗。{receipt_read && cargo == "迟到":他们说，迟来的那车粮救下了最后几家。}
+    -> change
+* [不作担保]
+    -> change
+
+=== petition ===
+* {receipt_read} [出示回执，追问经手人（一日）]
+    # day:1
+    ~ response = "驳报"
+    折上写着全数，附页却短了一行。书吏另取一张纸，把领粮的户名补上。
+    -> change
+* [封还奏报]
+    -> change
+
+=== change ===
+# until:succession
+八月的旧报说，鲜于修礼死后，葛荣接掌其众。上谷的旧约，不能拿到新营里讨。
+* [留在{place}，听往来消息]
+    -> aftermath
+
+=== aftermath ===
+# until:heyin
+# scene:河阴与河北
+528 年四月，河阴的消息到了。信上的名字，一行一行被墨涂去。
+# until:ye
+八月，葛荣围邺。过路的人把家书缝进衣襟。
+# until:defeat
+九月，滏口兵败，葛荣被擒。北来的人不再打旗，旧部各自散去。
+{commander != "":末一张散营令上，署着{commander}的名，印却还是「{standard}」。}
+{response == "入营":一同报过姓名的人，如今各走各的路。}
+* [随流民走]
+    ~ route = "流民"
+    -> epilogue
+* [替旧部守烽]
+    ~ route = "守烽"
+    -> epilogue
+* [收拾行李南下]
+    ~ route = "南下"
+    -> epilogue
+
+=== epilogue ===
+# scene:六镇卷 · 尾声
+你最后在{place}落笔，写下「{route}」二字。
+{opening == "守烽":当年你也在烽上过过一夜。}
+{helped_ah:破庙里那一家人，至少那一夜没有离散。}
+{response == "借车":车夫送出去的人，在河滩上又搭起了棚子。}
+{response == "接应":晋阳那间借来的棚子，后来成了旧部寄信的地方。}
+{response == "驳报":洛阳那张附页上，终于有了领粮人的姓名。}
+{escorted || receipt_read || witnessed:
+    {cargo == "到营":封账前吃上那顿饭的人，活下来了一些。}
+    {cargo == "迟到":晚到的粮，没能追回先走的几户。}
+    {cargo == "截走":营中欠下的那笔粮，账上至今是空的。}
+}
+{nights > 0:那年山里的雪还没落地，人间已过了{nights}年。}
+# volume_end
 -> END
+
+=== epilogue_late ===
+# arrive:阴山南麓
+~ route = "流民"
+行商说滏口一战早已散了。你赶上的，只有扶老携幼的队伍。
+-> epilogue

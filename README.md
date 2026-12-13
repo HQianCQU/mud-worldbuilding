@@ -171,6 +171,7 @@ npm run dev
 | `src/save.ts` | 存档读写 |
 | **数据** | |
 | `src/data/dispatches.ts` | 六镇见闻、查簿承诺与证物用途 |
+| `src/volume.ts` | 六镇卷年表、同批赈粮与举兵承接 |
 | `src/data/questions.ts` | 属性、出身与开局问题池 |
 | `src/data/skills.ts` | 技能表与出身技能 |
 | `src/data/items.ts` | 物品与兵刃护具定义、出身初始行囊、货郎货单 |
