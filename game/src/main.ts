@@ -530,7 +530,7 @@ function compile(): void {
   ui.choices.innerHTML = ''
   ui.choices.classList.remove('end')
   ui.choices.classList.remove('moves')
-  ui.choices.classList.remove('combat')
+  ui.choices.classList.remove('combat-actions')
   lastStats = currentStats()
 }
 
@@ -723,7 +723,7 @@ function renderCombatMoves(): void {
   if (!combat) return
   ui.choices.innerHTML = ''
   ui.choices.classList.remove('end')
-  ui.choices.classList.add('combat')
+  ui.choices.classList.add('combat-actions')
 
   const tabs = document.createElement('div')
   tabs.className = 'combat-tabs'
@@ -900,7 +900,7 @@ function renderStatus(): void {
 function renderChoices(): void {
   ui.choices.innerHTML = ''
   ui.choices.classList.remove('moves')
-  ui.choices.classList.remove('combat')
+  ui.choices.classList.remove('combat-actions')
   if (ended) {
     renderEnd()
     return
