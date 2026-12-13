@@ -10,6 +10,9 @@ export type Observation = {
   place: string;
   happened?: number;
   learned: number;
+  /** 最早可获知的日与地点；不满足时不能学。 */
+  availableDay?: number;
+  availablePlace?: string;
   major?: boolean;
   direction?: string;
   links?: { kind: "更正" | "冲突" | "佐证"; target: string }[];
@@ -58,12 +61,32 @@ export function newJournal(origin = ""): Journal {
 export function learn(j: Journal, key: string) {
   if (!j.knowledge.includes(key)) { j.knowledge.push(key); }
 }
-export function recordObservation(j: Journal, e: Omit<Observation, "learned">) {
+export function recordObservation(
+  j: Journal,
+  e: Omit<Observation, "learned">,
+  learnedDay = getDay(),
+) {
   if (j.events.some(x => x.occurrenceId === e.occurrenceId)) { return false; }
-  j.events.push({ ...e, learned: getDay() });
+  j.events.push({ ...e, learned: learnedDay });
   learn(j, e.occurrenceId);
   j.pending = true;
   return true;
+}
+
+/** 按地点与最早可获知日收消息；异地、未到日都不进年表。 */
+export function recordObservationAt(
+  j: Journal,
+  e: Omit<Observation, "learned">,
+  day: number,
+  place: string,
+): boolean {
+  if (e.availableDay !== undefined && day < e.availableDay) {
+    return false;
+  }
+  if (e.availablePlace !== undefined && e.availablePlace !== place) {
+    return false;
+  }
+  return recordObservation(j, e, day);
 }
 export function flushNotice(j: Journal) {
   const pending = j.pending;

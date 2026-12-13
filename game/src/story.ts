@@ -4,7 +4,7 @@ import type { CombatSnapshot } from "./combat";
 import { agreement, dispatches } from "./data/dispatches";
 import { InkContentError, validateInkSource } from "./ink-content";
 import { addItem, syncInventoryToInk } from "./inventory";
-import { acceptPromise, backgrounds, flushNotice, learn, recordObservation, settle } from "./journal";
+import { acceptPromise, backgrounds, flushNotice, learn, recordObservationAt, settle } from "./journal";
 import { recordChronicle } from "./meta";
 import { game, inkChanged, inkVar } from "./state.svelte";
 import { settleOnce } from "./survival";
@@ -192,10 +192,15 @@ function handleTags(tags: string[]): void {
         const e = dispatches.find(d => d.occurrenceId === val);
         if (
           !e
-          || !recordObservation(game.journal, {
-            ...e,
-            happened: e.source === "亲见" ? getDay() : val === "receipt" ? getDay() - 1 : undefined,
-          })
+          || !recordObservationAt(
+            game.journal,
+            {
+              ...e,
+              happened: e.source === "亲见" ? getDay() : val === "receipt" ? getDay() - 1 : undefined,
+            },
+            getDay(),
+            String(inkVar("place") ?? ""),
+          )
         ) { break; }
         if (val === "alarm") { view.paragraph(backgrounds[game.originId] ?? "西面又起了火。"); }
         if (val === "handed" || val === "release" || val === "late") {
