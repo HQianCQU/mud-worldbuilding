@@ -45,7 +45,7 @@
       {/if}
     </details>
     <p class="cv-note">提示：选项会改变你看到的东西；金色词可以点开解释。</p>
-    <p class="cv-ver">测试内容约 10 分钟 · 建议打开声音之外的注意力</p>
+    <p class="cv-ver">六镇卷 · 单周目约 1–2 小时 · 建议留出整段时间</p>
     <p class="cv-meta" id="coverMeta">{cover.remembered ? `已记住 ${cover.remembered} 个问题` : ""}</p>
   </div>
 </section>
