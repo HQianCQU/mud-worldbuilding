@@ -1,15 +1,15 @@
-import './style.css'
-import { mount } from 'svelte'
-import { bindView } from './story'
-import App from './ui/App.svelte'
-import { showChoices } from './ui/choices/state.svelte'
-import { combatHud, startCombat } from './ui/combat/state.svelte'
-import { pushParagraph } from './ui/log/state.svelte'
-import { openTrade } from './ui/modals/state.svelte'
-import { askChapterQuestion } from './ui/opening/setup'
-import { showCover } from './ui/opening/state.svelte'
-import { setPlace } from './ui/page.svelte'
-import { announceDelta, renderStatus } from './ui/status/state.svelte'
+import "./style.css";
+import { mount } from "svelte";
+import { bindView } from "./story";
+import App from "./ui/App.svelte";
+import { showChoices } from "./ui/choices/state.svelte";
+import { combatHud, startCombat } from "./ui/combat/state.svelte";
+import { pushParagraph } from "./ui/log/state.svelte";
+import { openTrade } from "./ui/modals/state.svelte";
+import { askChapterQuestion } from "./ui/opening/setup";
+import { showCover } from "./ui/opening/state.svelte";
+import { setPlace } from "./ui/page.svelte";
+import { announceDelta, renderStatus } from "./ui/status/state.svelte";
 
 // 入口：把剧情驱动接到界面上，挂上整个页面，停在封面
 
@@ -21,11 +21,11 @@ bindView({
   openTrade,
   chapterQuestion: askChapterQuestion,
   idle: () => {
-    showChoices()
-    renderStatus()
-    announceDelta()
-  }
-})
+    showChoices();
+    renderStatus();
+    announceDelta();
+  },
+});
 
-mount(App, { target: document.getElementById('app')! })
-showCover()
+mount(App, { target: document.getElementById("app")! });
+showCover();

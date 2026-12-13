@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { closeTerm, term } from './state.svelte'
+  import { closeTerm, term } from "./state.svelte";
 </script>
 
-<div class="modal" class:on={term.open} id="termModal" aria-hidden={term.open ? 'false' : 'true'}>
+<div class="modal" class:on={term.open} id="termModal" aria-hidden={term.open ? "false" : "true"}>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="modal-bg" id="termBg" onclick={closeTerm}></div>
   <div class="modal-card" role="dialog" aria-modal="true" aria-label="名词说明">

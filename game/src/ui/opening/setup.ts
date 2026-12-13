@@ -1,159 +1,166 @@
-import type { WeaponId } from '../../combat'
-import { START_KITS } from '../../data/items'
+import type { WeaponId } from "../../combat";
+import { START_KITS } from "../../data/items";
 import {
-  BASE_ATTRS, ORIGINS, feedbackLine, pickChapterQuestion, pickQuestions,
-  type AttrKey, type Deltas, type Origin, type Question
-} from '../../data/questions'
-import { ORIGIN_SKILL } from '../../data/skills'
-import { loadMeta } from '../../meta'
-import { game, resetRun, setInkVar } from '../../state.svelte'
-import { jumpTo, next } from '../../story'
-import { pushParagraph } from '../log/state.svelte'
-import { freshStory } from '../session'
-import { hideCover, setOptions, setup } from './state.svelte'
+  type AttrKey,
+  BASE_ATTRS,
+  type Deltas,
+  feedbackLine,
+  type Origin,
+  ORIGINS,
+  pickChapterQuestion,
+  pickQuestions,
+  type Question,
+} from "../../data/questions";
+import { ORIGIN_SKILL } from "../../data/skills";
+import { loadMeta } from "../../meta";
+import { game, resetRun, setInkVar } from "../../state.svelte";
+import { jumpTo, next } from "../../story";
+import { pushParagraph } from "../log/state.svelte";
+import { freshStory } from "../session";
+import { hideCover, setOptions, setup } from "./state.svelte";
 
 // 开局准备（章首背景、出身、随机三问）与章首一问的流程，共用 #setup 这一屏
 
-type SetupStep = { kind: 'intro' } | { kind: 'origin' } | { kind: 'q'; q: Question }
+type SetupStep = { kind: "intro" } | { kind: "origin" } | { kind: "q"; q: Question };
 
-let steps: SetupStep[] = []
-let index = 0
-let attrs: Record<AttrKey, number> = { ...BASE_ATTRS }
-let origin: Origin | null = null
+let steps: SetupStep[] = [];
+let index = 0;
+let attrs: Record<AttrKey, number> = { ...BASE_ATTRS };
+let origin: Origin | null = null;
 
 export function startSetup(): void {
-  hideCover()
+  hideCover();
   steps = [
-    { kind: 'intro' },
-    { kind: 'origin' },
-    ...pickQuestions(3, 'global', loadMeta().unlockedQuestions).map(q => ({ kind: 'q' as const, q }))
-  ]
-  index = 0
-  attrs = { ...BASE_ATTRS }
-  origin = null
-  resetRun()
-  setup.visible = true
-  renderStep()
+    { kind: "intro" },
+    { kind: "origin" },
+    ...pickQuestions(3, "global", loadMeta().unlockedQuestions).map(q => ({ kind: "q" as const, q })),
+  ];
+  index = 0;
+  attrs = { ...BASE_ATTRS };
+  origin = null;
+  resetRun();
+  setup.visible = true;
+  renderStep();
 }
 
 function renderStep(): void {
-  const step = steps[index]
-  setup.progress = `序章准备 · ${index + 1} / ${steps.length}`
-  setup.feedback = ''
-  setup.feedbackOn = false
-  setup.intro = step.kind === 'intro'
+  const step = steps[index];
+  setup.progress = `序章准备 · ${index + 1} / ${steps.length}`;
+  setup.feedback = "";
+  setup.feedbackOn = false;
+  setup.intro = step.kind === "intro";
 
-  if (step.kind === 'intro') {
-    setup.question = ''
-    setOptions([{ label: '继续', pick: advance }])
-    return
+  if (step.kind === "intro") {
+    setup.question = "";
+    setOptions([{ label: "继续", pick: advance }]);
+    return;
   }
 
-  if (step.kind === 'origin') {
-    setup.question = '你是从哪里来的？'
-    setOptions(ORIGINS.map(o => ({ label: o.name, hint: o.desc, pick: () => chooseOrigin(o) })))
-    return
+  if (step.kind === "origin") {
+    setup.question = "你是从哪里来的？";
+    setOptions(ORIGINS.map(o => ({ label: o.name, hint: o.desc, pick: () => chooseOrigin(o) })));
+    return;
   }
 
-  setup.question = step.q.text
-  setOptions(step.q.options.map(opt => ({ label: opt.text, pick: () => chooseOption(opt.deltas, opt.feedback) })))
+  setup.question = step.q.text;
+  setOptions(step.q.options.map(opt => ({ label: opt.text, pick: () => chooseOption(opt.deltas, opt.feedback) })));
 }
 
 function applyDeltas(target: Record<AttrKey, number>, deltas: Deltas): void {
   for (const key of Object.keys(deltas) as AttrKey[]) {
-    target[key] = Math.max(0, Math.min(10, target[key] + (deltas[key] ?? 0)))
+    target[key] = Math.max(0, Math.min(10, target[key] + (deltas[key] ?? 0)));
   }
 }
 
 function showFeedback(text: string): void {
-  setup.feedback = text
-  setup.feedbackOn = true
-  setOptions([{ label: '继续', pick: advance }])
+  setup.feedback = text;
+  setup.feedbackOn = true;
+  setOptions([{ label: "继续", pick: advance }]);
 }
 
 function chooseOrigin(o: Origin): void {
-  origin = o
-  applyDeltas(attrs, o.deltas)
-  showFeedback(`${feedbackLine(o.deltas)}　${o.desc}`)
+  origin = o;
+  applyDeltas(attrs, o.deltas);
+  showFeedback(`${feedbackLine(o.deltas)}　${o.desc}`);
 }
 
 function chooseOption(deltas: Deltas, feedback: string): void {
-  applyDeltas(attrs, deltas)
-  showFeedback(`${feedbackLine(deltas)}　${feedback}`)
+  applyDeltas(attrs, deltas);
+  showFeedback(`${feedbackLine(deltas)}　${feedback}`);
 }
 
 function advance(): void {
-  index++
+  index++;
   if (index >= steps.length) {
-    finishSetup()
-    return
+    finishSetup();
+    return;
   }
-  renderStep()
+  renderStep();
 }
 
 /** 三问答完：编译剧本，写入属性、出身、技能和初始行囊，开始序章。 */
 function finishSetup(): void {
-  setup.visible = false
+  setup.visible = false;
   try {
-    freshStory()
+    freshStory();
     for (const key of Object.keys(attrs) as AttrKey[]) {
-      setInkVar(key, attrs[key])
+      setInkVar(key, attrs[key]);
     }
     if (origin) {
-      setInkVar('yinji', origin.name)
-      setInkVar('weapon', origin.weapon)
-      setInkVar('armor', origin.armor)
-      setInkVar('pin', origin.pin)
-      const startSkill = ORIGIN_SKILL[origin.id]
-      game.skills = startSkill ? [startSkill] : []
-      if (attrs.yi >= 6) game.skills.push('shiting')
+      setInkVar("yinji", origin.name);
+      setInkVar("weapon", origin.weapon);
+      setInkVar("armor", origin.armor);
+      setInkVar("pin", origin.pin);
+      const startSkill = ORIGIN_SKILL[origin.id];
+      game.skills = startSkill ? [startSkill] : [];
+      if (attrs.yi >= 6) { game.skills.push("shiting"); }
 
-      game.equipped = { weapon: origin.weapon as WeaponId, armor: origin.armor }
-      const kit = START_KITS[origin.id]
+      game.equipped = { weapon: origin.weapon as WeaponId, armor: origin.armor };
+      const kit = START_KITS[origin.id];
       if (kit) {
-        game.inventory = kit.items.map(i => ({ ...i }))
-        game.money = { qian: kit.qian, bo: kit.bo, renqing: kit.renqing }
+        game.inventory = kit.items.map(i => ({ ...i }));
+        game.money = { qian: kit.qian, bo: kit.bo, renqing: kit.renqing };
       }
     }
-    next()
+    next();
   } catch (e) {
-    console.error(e)
-    pushParagraph('启动失败：' + String((e as Error).message ?? e))
+    console.error(e);
+    pushParagraph("启动失败：" + String((e as Error).message ?? e));
   }
 }
 
 /** 章首一问：剧本里 `# await_chapter_question:章-回到的节点` 触发，答完跳回 resume。 */
 export function askChapterQuestion(chapterId: string, resume: string): void {
-  const q = pickChapterQuestion(chapterId, loadMeta().unlockedQuestions)
+  const q = pickChapterQuestion(chapterId, loadMeta().unlockedQuestions);
   if (!q || !resume) {
-    if (resume) jumpTo(resume)
-    return
+    if (resume) { jumpTo(resume); }
+    return;
   }
-  setup.visible = true
-  setup.progress = '第一章 · 一问'
-  setup.feedback = ''
-  setup.feedbackOn = false
-  setup.intro = false
-  setup.question = q.text
+  setup.visible = true;
+  setup.progress = "第一章 · 一问";
+  setup.feedback = "";
+  setup.feedbackOn = false;
+  setup.intro = false;
+  setup.question = q.text;
   setOptions(q.options.map(opt => ({
     label: opt.text,
     pick: () => {
-      const keys: AttrKey[] = ['huiyin', 'caiji', 'danqi', 'shigu', 'xin', 'yi', 'zhinan']
+      const keys: AttrKey[] = ["huiyin", "caiji", "danqi", "shigu", "xin", "yi", "zhinan"];
       for (const key of keys) {
-        const delta = opt.deltas[key] ?? 0
-        if (!delta) continue
-        const cur = Number(game.story.variablesState[key]) || 0
-        setInkVar(key, Math.max(0, Math.min(10, cur + delta)))
+        const delta = opt.deltas[key] ?? 0;
+        if (!delta) { continue; }
+        const cur = Number(game.story.variablesState[key]) || 0;
+        setInkVar(key, Math.max(0, Math.min(10, cur + delta)));
       }
-      setup.feedback = `${feedbackLine(opt.deltas)}　${opt.feedback}`
-      setup.feedbackOn = true
+      setup.feedback = `${feedbackLine(opt.deltas)}　${opt.feedback}`;
+      setup.feedbackOn = true;
       setOptions([{
-        label: '继续',
+        label: "继续",
         pick: () => {
-          setup.visible = false
-          jumpTo(resume)
-        }
-      }])
-    }
-  })))
+          setup.visible = false;
+          jumpTo(resume);
+        },
+      }]);
+    },
+  })));
 }

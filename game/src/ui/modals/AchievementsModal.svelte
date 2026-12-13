@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { ACHIEVEMENTS, ENDINGS } from '../../data/achievements'
-  import { achievements, closeAchievements } from './state.svelte'
+  import { ACHIEVEMENTS, ENDINGS } from "../../data/achievements";
+  import { achievements, closeAchievements } from "./state.svelte";
 
-  const meta = $derived(achievements.meta)
+  const meta = $derived(achievements.meta);
 </script>
 
-<div class="modal" class:on={achievements.open} id="sheetModal" aria-hidden={achievements.open ? 'false' : 'true'}>
+<div class="modal" class:on={achievements.open} id="sheetModal" aria-hidden={achievements.open ? "false" : "true"}>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="modal-bg" id="sheetBg" onclick={closeAchievements}></div>
   <div class="modal-card sheet-card" role="dialog" aria-modal="true" aria-label="结局与成就">
@@ -18,9 +18,11 @@
           {#each ENDINGS as e (e.id)}
             {@const got = meta.endings.includes(e.id)}
             <div class="ach-row" class:got>
-              <div class="ach-head"><span>{got ? e.name : '？？？'}</span><em>{got ? '已达成' : e.implemented ? '未达成' : '未实装'}</em></div>
+              <div class="ach-head">
+                <span>{got ? e.name : "？？？"}</span><em>{got ? "已达成" : e.implemented ? "未达成" : "未实装"}</em>
+              </div>
               <p>{e.desc}</p>
-              <p class="ach-reward">奖励：{e.rewards.join('；')}</p>
+              <p class="ach-reward">奖励：{e.rewards.join("；")}</p>
             </div>
           {/each}
         </div>
@@ -29,7 +31,7 @@
           {#each ACHIEVEMENTS as a (a.id)}
             {@const got = meta.achievements.includes(a.id)}
             <div class="ach-row" class:got>
-              <div class="ach-head"><span>{got ? a.name : '？？？'}</span><em>{got ? '已达成' : '未达成'}</em></div>
+              <div class="ach-head"><span>{got ? a.name : "？？？"}</span><em>{got ? "已达成" : "未达成"}</em></div>
               <p>{a.desc}</p>
             </div>
           {/each}

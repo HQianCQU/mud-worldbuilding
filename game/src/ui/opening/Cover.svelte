@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { openAchievements } from '../modals/state.svelte'
-  import { loadGame } from '../session'
-  import { startSetup } from './setup'
-  import { cover, hideCover } from './state.svelte'
+  import { openAchievements } from "../modals/state.svelte";
+  import { loadGame } from "../session";
+  import { startSetup } from "./setup";
+  import { cover, hideCover } from "./state.svelte";
 
   function continueGame(): void {
-    hideCover()
-    loadGame()
+    hideCover();
+    loadGame();
   }
 </script>
 
@@ -18,11 +18,13 @@
     <p class="cv-lede">绝地天通之后，人间再无仙路；六镇的刀，正把天下重新劈开。</p>
     <div class="cv-actions">
       <button class="btn primary" id="btnStart" onclick={startSetup}>开始新局</button>
-      <button class="btn" id="btnContinue" style:display={cover.hasSave ? undefined : 'none'} onclick={continueGame}>继续上次</button>
+      <button class="btn" id="btnContinue" style:display={cover.hasSave ? undefined : "none"} onclick={continueGame}>
+        继续上次
+      </button>
       <button class="btn" id="btnCollection" onclick={openAchievements}>结局与成就</button>
     </div>
     <p class="cv-note">提示：选项会改变你看到的东西；金色词可以点开解释。</p>
     <p class="cv-ver">测试内容约 10 分钟 · 建议打开声音之外的注意力</p>
-    <p class="cv-meta" id="coverMeta">{cover.remembered ? `已记住 ${cover.remembered} 个问题` : ''}</p>
+    <p class="cv-meta" id="coverMeta">{cover.remembered ? `已记住 ${cover.remembered} 个问题` : ""}</p>
   </div>
 </section>

@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { CODEX_NOTES, CODEX_PERSONS, CODEX_TEXT, CODEX_TITLE, CODEX_TRANS } from '../../data/codex'
-  import { game } from '../../state.svelte'
-  import { openScrapCard } from '../modals/state.svelte'
-  import { book } from './state.svelte'
+  import { CODEX_NOTES, CODEX_PERSONS, CODEX_TEXT, CODEX_TITLE, CODEX_TRANS } from "../../data/codex";
+  import { game } from "../../state.svelte";
+  import { openScrapCard } from "../modals/state.svelte";
+  import { book } from "./state.svelte";
 
-  const hasRubbing = $derived(game.inventory.some(i => i.id === 'rubbing'))
+  const hasRubbing = $derived(game.inventory.some(i => i.id === "rubbing"));
 
   function showPerson(name: string): void {
-    const p = CODEX_PERSONS[name]
-    if (p) openScrapCard(name, p.meta, p.body, p.tag)
+    const p = CODEX_PERSONS[name];
+    if (p) { openScrapCard(name, p.meta, p.body, p.tag); }
   }
 </script>
 
@@ -17,7 +17,9 @@
 {:else}
   <div class="codex-head">
     <div class="codex-title">{CODEX_TITLE}</div>
-    <button class="mini" id="codexTransBtn" onclick={() => (book.showTrans = !book.showTrans)}>{book.showTrans ? '收起今译' : '今译'}</button>
+    <button class="mini" id="codexTransBtn" onclick={() => (book.showTrans = !book.showTrans)}>
+      {book.showTrans ? "收起今译" : "今译"}
+    </button>
   </div>
   <div class="codex-wrap">
     <div class="codex-doc">

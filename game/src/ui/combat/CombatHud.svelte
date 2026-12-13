@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { hud } from './state.svelte'
+  import { hud } from "./state.svelte";
 </script>
 
 <div class="combat" class:on={hud.on} id="combat">

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { setup } from './state.svelte'
+  import { setup } from "./state.svelte";
 </script>
 
 <section class="setup" class:off={!setup.visible} id="setup">
@@ -18,7 +18,9 @@
     <div class="setup-choices" id="setupChoices">
       {#key setup.optionsKey}
         {#each setup.options as o, i (i)}
-          <button class="choice" onclick={o.pick}><span>{o.label}</span>{#if o.hint}<small>{o.hint}</small>{/if}</button>
+          <button class="choice" onclick={o.pick}>
+            <span>{o.label}</span>{#if o.hint}<small>{o.hint}</small>{/if}
+          </button>
         {/each}
       {/key}
     </div>

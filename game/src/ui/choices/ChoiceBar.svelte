@@ -1,18 +1,20 @@
 <script lang="ts">
-  import CombatPanel from '../combat/CombatPanel.svelte'
-  import EndCard from './EndCard.svelte'
-  import { bar, pickChoice } from './state.svelte'
+  import CombatPanel from "../combat/CombatPanel.svelte";
+  import EndCard from "./EndCard.svelte";
+  import { bar, pickChoice } from "./state.svelte";
 </script>
 
-<footer class="choices" class:end={bar.mode === 'end'} class:combat-actions={bar.mode === 'combat'} id="choices">
-  {#if bar.mode === 'end' && bar.end}
+<footer class="choices" class:end={bar.mode === "end"} class:combat-actions={bar.mode === "combat"} id="choices">
+  {#if bar.mode === "end" && bar.end}
     <EndCard card={bar.end} />
-  {:else if bar.mode === 'combat'}
+  {:else if bar.mode === "combat"}
     <CombatPanel />
   {:else}
     {#key bar.key}
       {#each bar.choices as c, i (i)}
-        <button class="choice" disabled={bar.locked} onclick={() => pickChoice(i, c.text)}><span>{c.text}</span>{#if c.ways}<small>{c.ways}</small>{/if}</button>
+        <button class="choice" disabled={bar.locked} onclick={() => pickChoice(i, c.text)}>
+          <span>{c.text}</span>{#if c.ways}<small>{c.ways}</small>{/if}
+        </button>
       {/each}
     {/key}
   {/if}

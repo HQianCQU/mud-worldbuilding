@@ -6,8 +6,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'game/**'
-      - '.github/workflows/deploy-pages.yml'
+      - "game/**"
+      - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
 permissions:

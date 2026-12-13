@@ -1,35 +1,35 @@
 <script lang="ts">
-  import { MAP_NODES, MAP_ROUTES, nodeById, routeBetween, type MapNode } from '../../data/map'
-  import { inkVar, num, setInkVar } from '../../state.svelte'
-  import { pushParagraph } from '../log/state.svelte'
-  import { setPlace, toast } from '../page.svelte'
-  import { dayLabel, renderStatus } from '../status/state.svelte'
+  import { MAP_NODES, MAP_ROUTES, type MapNode, nodeById, routeBetween } from "../../data/map";
+  import { inkVar, num, setInkVar } from "../../state.svelte";
+  import { pushParagraph } from "../log/state.svelte";
+  import { setPlace, toast } from "../page.svelte";
+  import { dayLabel, renderStatus } from "../status/state.svelte";
 
-  const edges = MAP_ROUTES.map(r => ({ a: nodeById(r.a) as MapNode, b: nodeById(r.b) as MapNode }))
+  const edges = MAP_ROUTES.map(r => ({ a: nodeById(r.a) as MapNode, b: nodeById(r.b) as MapNode }));
 
   /** 点中的城；null 时信息栏显示提示语。 */
-  let selected = $state<string | null>(null)
+  let selected = $state<string | null>(null);
 
   // 当前城池存在剧本的 place 变量里，随新局重置、随存档保存
-  const place = $derived(String(inkVar('place') || '怀朔'))
-  const placeId = $derived(MAP_NODES.find(n => n.name === place)?.id ?? 'huaishuo')
-  const node = $derived(selected ? nodeById(selected) : undefined)
-  const route = $derived(selected ? routeBetween(placeId, selected) : undefined)
-  const canGo = $derived(!!selected && selected !== placeId && !!route)
+  const place = $derived(String(inkVar("place") || "怀朔"));
+  const placeId = $derived(MAP_NODES.find(n => n.name === place)?.id ?? "huaishuo");
+  const node = $derived(selected ? nodeById(selected) : undefined);
+  const route = $derived(selected ? routeBetween(placeId, selected) : undefined);
+  const canGo = $derived(!!selected && selected !== placeId && !!route);
 
   function go(): void {
     // 先记下出发时的值：改了 place 之后，place / route 这些派生值会立刻按新位置重算
-    const to = node
-    const r = route
-    const before = place
-    if (!to || !r) return
-    setInkVar('day', num('day') + r.days)
-    setInkVar('place', to.name)
-    setPlace(to.name)
-    pushParagraph(`你从${before}上路。走了 ${r.days} 日，到了${to.name}。`)
-    toast(`到了${to.name}`)
-    selected = null
-    renderStatus()
+    const to = node;
+    const r = route;
+    const before = place;
+    if (!to || !r) { return; }
+    setInkVar("day", num("day") + r.days);
+    setInkVar("place", to.name);
+    setPlace(to.name);
+    pushParagraph(`你从${before}上路。走了 ${r.days} 日，到了${to.name}。`);
+    toast(`到了${to.name}`);
+    selected = null;
+    renderStatus();
   }
 </script>
 
@@ -40,7 +40,7 @@
     {/each}
     {#each MAP_NODES as n (n.id)}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <g class={n.id === placeId ? 'map-node current' : 'map-node'} data-node={n.id} onclick={() => (selected = n.id)}>
+      <g class={n.id === placeId ? "map-node current" : "map-node"} data-node={n.id} onclick={() => (selected = n.id)}>
         <circle cx={n.x} cy={n.y} r="2.6" />
         <text x={n.x} y={n.y - 4}>{n.name}</text>
       </g>

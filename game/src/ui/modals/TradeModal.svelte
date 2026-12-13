@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { ITEMS, TRADE_GOODS } from '../../data/items'
-  import { game } from '../../state.svelte'
-  import { buy, closeTrade, trade } from './state.svelte'
+  import { ITEMS, TRADE_GOODS } from "../../data/items";
+  import { game } from "../../state.svelte";
+  import { buy, closeTrade, trade } from "./state.svelte";
 
-  const goods = TRADE_GOODS.filter(g => ITEMS[g.id])
+  const goods = TRADE_GOODS.filter(g => ITEMS[g.id]);
 </script>
 
-<div class="modal" class:on={trade.open} id="tradeModal" aria-hidden={trade.open ? 'false' : 'true'}>
+<div class="modal" class:on={trade.open} id="tradeModal" aria-hidden={trade.open ? "false" : "true"}>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="modal-bg" id="tradeBg" onclick={closeTrade}></div>
   <div class="modal-card trade-card" role="dialog" aria-modal="true" aria-label="货郎">
