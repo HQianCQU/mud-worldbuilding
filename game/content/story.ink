@@ -50,6 +50,11 @@ VAR destination = ""
 VAR delivered = false
 VAR day = 0
 VAR era = "523 · 正光四年 · 冬"
+VAR ch2_title_shown = false
+VAR ch3_title_shown = false
+VAR town_wall = false
+VAR town_rumor = false
+VAR town_ah = false
 VAR place = "怀朔"  // 舆图上的当前城池；册·舆图「前往」会改它
 VAR route = ""
 VAR yinji = ""
@@ -219,6 +224,7 @@ VAR guard_result = ""
 # observe:revolt
 正光五年（524）春，怀朔。
 雪化了，路还是泥的。三月里，沃野举了兵，六镇都在等一个说法。
+城门口的雪被踩成黑泥。军府方向飘着一缕炊烟，很淡，像随时会断。
 军府把城门关了一半：只许进，不许出。
 # await_chapter_question:ch1-ch1_city
 -> ch1_city
@@ -250,6 +256,43 @@ VAR guard_result = ""
     # day:3
     城门关了。你在墙根蹲了一夜，听见城里有哭声。
     -> ch1_grain
+
+=== ch1_walk ===
+# scene:怀朔城内
+街口的告示被雪水打湿了，字迹糊成一片。往西是军府，往北是城墙，往南是城门。
+* [往军府方向走]
+    -> ch1_city
+* [往北门墙根走]
+    {town_wall:
+        墙根还是那三根铁柱。你不想再看第二遍。
+    - else:
+        ~ town_wall = true
+        ~ echo_iron = true
+        你绕到北门墙根。三根铁柱半埋在雪里，石板上的字被风磨得只剩几笔：
+        「北门第二柱。天地相绝，勿启。」
+        有人在你身后停了一下，又走了。
+    }
+    -> ch1_walk
+* [在街边听人说话]
+    {town_rumor:
+        还是那几句：粮车、南下、香会。
+    - else:
+        ~ town_rumor = true
+        卖炭的说，军府的粮只够半个月。挑担的说，南边的驿站已经挤满了人，
+        再晚去，连车都雇不上。
+    }
+    -> ch1_walk
+* [找阿六敦问问]
+    {town_ah:
+        阿六敦蹲在墙根磨刀。他抬头看你一眼，又低下头。
+    - else:
+        ~ town_ah = true
+        阿六敦蹲在墙根磨刀。他说：「军府点粮那天，别走正门。」
+        你问他为什么，他没答。
+    }
+    -> ch1_walk
+* [回城门口]
+    -> ch1_city
 
 === ch1_grain ===
 # scene:军府点粮
@@ -326,11 +369,15 @@ VAR guard_result = ""
 
 === ch1_break ===
 # until:fall
-第二章 · 降户　孝昌元年（525）春。
+{ch2_title_shown == false:
+    ~ ch2_title_shown = true
+    第二章 · 降户　孝昌元年（525）春。
+}
 # scene:城破
 # observe:fall
 三更，城外响起号角。怀朔城破了。
-火光从西边烧过来，街上的人像水一样往南流。
+火光从西边烧过来，把半边天照成暗红。雪水混着灰，顺着街往下流。
+有人拖着门板，有人抱着孩子，谁也不看谁。
 * {huiyin >= 4} [去救阿六敦一家 # act:rescue]
     ~ helped_ah = true
     ~ huiyin = huiyin + 1
@@ -777,8 +824,13 @@ VAR guard_result = ""
 
 === refugees ===
 # until:leftCity
+{ch3_title_shown == false:
+    ~ ch3_title_shown = true
+    第三章 · 流民　孝昌二年（526）春。
+}
 # scene:第三章 · 流民
 ~ era = "526 · 孝昌二年 · 春"
+开春的泥还没干。营与营之间隔着烧过的空地，风一吹，灰就起来了。
 来人口述，孝昌二年正月，鲜于修礼起于定州左城。
 {leader != "":上谷旧报写着「{cause}」。举「{banner}」旗的是{leader}。如今{commander}以「{standard}」为号发令。}
 {place == "降户营":
