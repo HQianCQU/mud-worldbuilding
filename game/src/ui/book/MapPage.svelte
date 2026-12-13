@@ -8,7 +8,7 @@
   import { pushParagraph } from "../log/state.svelte";
   import { setPlace, toast } from "../page.svelte";
   import { autoSave } from "../session";
-  import { dayLabel, renderStatus } from "../status/state.svelte";
+  import { renderStatus, status } from "../status/state.svelte";
 
   const edges = MAP_ROUTES.map(r => ({ a: nodeById(r.a) as MapNode, b: nodeById(r.b) as MapNode }));
 
@@ -55,7 +55,7 @@
     {/each}
   </svg>
 </div>
-<p class="map-hint">当前：{place} · {dayLabel()}</p>
+<p class="map-hint">当前：{place} · {status.day}</p>
 <div class="map-info" id="mapInfo">
   {#if node}
     <h4>{node.name}</h4>
