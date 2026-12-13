@@ -1,6 +1,6 @@
 import { Compiler } from 'inkjs/full'
 import inkSource from '../content/story.ink?raw'
-import { game, inkVar } from './state'
+import { game, inkChanged, inkVar } from './state.svelte'
 import { addItem, syncInventoryToInk } from './inventory'
 import { recordChronicle } from './meta'
 
@@ -98,6 +98,7 @@ export function next(): void {
     if (t) view.paragraph(t)
     if (awaitingCombat || awaitingChapterQ || game.ended) break
   }
+  inkChanged()
   if (awaitingCombat) {
     awaitingCombat = false
     view.startCombat(pendingEnemy, combatResume)

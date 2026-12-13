@@ -1,4 +1,4 @@
-import { game } from './state'
+import { game, inkChanged } from './state.svelte'
 
 const SAVE_KEY = 'duantianlu.save.v1'
 
@@ -19,6 +19,7 @@ export function readSave(): string | null {
 /** 把解析好的存档装进刚编译好的剧本和本局状态。 */
 export function applySave(data: any): void {
   game.story.state.LoadJson(data.ink)
+  inkChanged()
   game.ended = !!data.ended
   game.skills = Array.isArray(data.skills) ? data.skills : []
   game.inventory = Array.isArray(data.inventory) ? data.inventory : []

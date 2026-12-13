@@ -1,6 +1,6 @@
 import { ITEMS, TRADE_GOODS } from '../data/items'
 import { addItem } from '../inventory'
-import { game } from '../state'
+import { game } from '../state.svelte'
 import { jumpTo } from '../story'
 import { closeModal, openModal, toast, ui } from './dom'
 

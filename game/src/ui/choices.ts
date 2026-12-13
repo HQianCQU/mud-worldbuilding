@@ -1,6 +1,6 @@
 import { ACHIEVEMENTS, ENDINGS } from '../data/achievements'
 import { recordEnding } from '../meta'
-import { game, inkVar, num } from '../state'
+import { game, inkVar, num } from '../state.svelte'
 import { choose } from '../story'
 import { byId, scrollToElement, toast, ui } from './dom'
 import { pushChosen } from './log'

@@ -1,6 +1,6 @@
 import { loadMeta } from '../meta'
 import { applySave, hasSave, readSave, writeSave } from '../save'
-import { game } from '../state'
+import { game } from '../state.svelte'
 import { compileStory, next } from '../story'
 import { resetCombat } from './combat'
 import { toast, ui } from './dom'

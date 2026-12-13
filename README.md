@@ -7,7 +7,7 @@
 
 ```
 docs/        设计文档 00–23（编号即写作顺序，文件间互相引用）
-game/        M1 可玩工程（Vite + TypeScript + inkjs）
+game/        M1 可玩工程（Vite + TypeScript + Svelte + inkjs）
 prototype/   早期静态原型，可直接用浏览器打开
 ```
 
@@ -69,7 +69,7 @@ prototype/   早期静态原型，可直接用浏览器打开
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
-| [game/](game/) | M1 可玩工程：序章 + 第一章（Vite + TypeScript + inkjs） | 可运行 |
+| [game/](game/) | M1 可玩工程：序章 + 第一章（Vite + TypeScript + Svelte + inkjs） | 可运行 |
 | [prototype/narrative-map.html](prototype/narrative-map.html) | 可点击的抉择网图（序章—第一章，含隐藏门槛与回声） | 原型 |
 | [prototype/index.html](prototype/index.html) | 可直接打开的 UI 原型：行记 / 舆图 / 抄本 / 人物 / 年表 | 原型 |
 
@@ -92,14 +92,15 @@ prototype/   早期静态原型，可直接用浏览器打开
 
 ## M1 · 序章与第一章（可运行）
 
-工程在 [game/](game/)：Vite + TypeScript + inkjs。
+工程在 [game/](game/)：Vite + TypeScript + Svelte + inkjs。
 
 ### 工程怎么运转
 
 - **ink**（`content/story.ink`）：专门写分支剧情的脚本语言。正文、选项、条件、变量（属性、血量、钱等）都写在这里，写剧情基本只动这个文件。
 - **inkjs**：在浏览器里运行 ink 的库。游戏启动时把 `story.ink` 编译好，一段段往下读。
 - **TypeScript**（`src/`）：ink 管不了的部分，比如界面、战斗、物品、存档。ink 里写一个标签（如 `# combat:wolf`、`# await_trade`），TS 读到后接管，打完、买完再把结果写回 ink 变量，剧情接着走。
-- **Vite**：开发和打包工具。`npm run dev` 起本地服务，改文件浏览器自动刷新；`npm run build` 把以上全部打成 `dist/` 里的静态网页。
+- **Svelte**（`src/**/*.svelte`）：界面框架。组件直接读游戏状态，状态一变界面自动更新，不用手动重画。正在从手写 DOM 逐块迁移，目前「册」已换成组件。
+- **Vite**：开发和打包工具。`npm run dev` 起本地服务，改文件浏览器自动刷新；`npm run build` 先用 svelte-check 做类型检查，再把以上全部打成 `dist/` 里的静态网页。
 
 ### 本地运行
 
@@ -116,13 +117,15 @@ npm run dev
 
 `game/src/` 分三层：`data/` 是纯数据，根目录是游戏逻辑（不碰页面），`ui/` 是界面。剧情驱动 `story.ts` 不直接调用界面，需要界面出场时通过 `StoryView` 回调交出去，由 `main.ts` 接上。
 
+状态放在 `state.svelte.ts` 里，是 Svelte 的响应式状态；ink 变量通过 `inkVar()` / `num()` 读取，剧本推进、读档或 `setInkVar()` 之后会通知用到它们的组件。
+
 | 文件 | 内容 |
 |---|---|
 | `content/story.ink` | 剧本（序章 + 第一章） |
 | `src/main.ts` | 入口：把剧情驱动接到界面，绑定全局按钮与快捷键 |
 | **逻辑** | |
 | `src/story.ts` | ink 驱动：编译、推进、处理标签（`# combat`、`# await_trade`、`# item` 等） |
-| `src/state.ts` | 本局状态（技能、行囊、钱、装备）与读写 ink 变量 |
+| `src/state.svelte.ts` | 本局状态（技能、行囊、钱、装备，响应式）与读写 ink 变量 |
 | `src/inventory.ts` | 物品增减、装备、用药，同步到 ink |
 | `src/combat.ts` | 战斗引擎与招式组 |
 | `src/meta.ts` | 跨周目记录：结局、成就、问题解锁、纪年 |
@@ -144,8 +147,8 @@ npm run dev
 | `src/ui/choices.ts` | 选项按钮与章末结算卡 |
 | `src/ui/combat.ts` | 战斗界面：敌人血条、招式/技/物 |
 | `src/ui/trade.ts` | 货郎 |
-| `src/ui/sheet.ts` | 人物志、结局与成就 |
-| `src/ui/book.ts` | 册：舆图、抄本、人物、年表 |
+| `src/ui/sheet.ts` | 结局与成就弹层、性情说法 |
+| `src/ui/book/` | 册（Svelte 组件）：`Book.svelte` 外框与页签，`MapPage` / `CodexPage` / `PeoplePage` / `ChronPage` 四页，`state.svelte.ts` 开关与页签 |
 | `src/ui/term.ts` | 名词解释弹层 |
 
 ### 部署（GitHub Pages）

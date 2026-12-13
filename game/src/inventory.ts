@@ -1,5 +1,5 @@
 import { ITEMS, type ItemDef } from './data/items'
-import { game, num, setInkVar } from './state'
+import { game, num, setInkVar } from './state.svelte'
 
 export function addItem(id: string, count = 1): void {
   const inv = game.inventory.find(i => i.id === id)

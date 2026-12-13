@@ -1,6 +1,8 @@
 import './style.css'
+import { mount } from 'svelte'
 import { bindView } from './story'
-import { closeBook, openBook, switchBookTab, type BookTab } from './ui/book'
+import Book from './ui/book/Book.svelte'
+import { closeBook, openBook } from './ui/book/state.svelte'
 import { renderChoices } from './ui/choices'
 import { combatHud, startCombat } from './ui/combat'
 import { byId, ui } from './ui/dom'
@@ -29,6 +31,8 @@ bindView({
 })
 
 function boot(): void {
+  mount(Book, { target: byId('app') })
+
   ui.btnSave.addEventListener('click', saveGame)
   ui.btnLoad.addEventListener('click', loadGame)
   ui.btnStart.addEventListener('click', startSetup)
@@ -37,10 +41,6 @@ function boot(): void {
     loadGame()
   })
   ui.btnBook.addEventListener('click', () => openBook('map'))
-  ui.bookModal.querySelectorAll<HTMLElement>('[data-book]').forEach(btn => {
-    btn.addEventListener('click', () => switchBookTab((btn.dataset.book as BookTab) ?? 'map'))
-  })
-  byId<HTMLElement>('bookClose').addEventListener('click', closeBook)
   ui.btnCollection.addEventListener('click', openAchievements)
   byId<HTMLElement>('sheetBg').addEventListener('click', closeSheet)
   byId<HTMLElement>('sheetClose').addEventListener('click', closeSheet)

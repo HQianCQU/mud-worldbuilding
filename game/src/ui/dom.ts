@@ -17,8 +17,6 @@ export const ui = {
   btnBook: byId<HTMLButtonElement>('btnBook'),
   btnCollection: byId<HTMLButtonElement>('btnCollection'),
   sheetTitle: byId<HTMLElement>('sheetTitle'),
-  bookModal: byId<HTMLElement>('bookModal'),
-  bookBody: byId<HTMLElement>('bookBody'),
   cover: byId<HTMLElement>('cover'),
   coverMeta: byId<HTMLElement>('coverMeta'),
   setup: byId<HTMLElement>('setup'),

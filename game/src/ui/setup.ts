@@ -6,7 +6,7 @@ import {
 } from '../data/questions'
 import { ORIGIN_SKILL } from '../data/skills'
 import { loadMeta } from '../meta'
-import { game, resetRun, setInkVar } from '../state'
+import { game, resetRun, setInkVar } from '../state.svelte'
 import { jumpTo, next } from '../story'
 import { ui } from './dom'
 import { pushParagraph } from './log'

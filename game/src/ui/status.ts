@@ -1,4 +1,4 @@
-import { num } from '../state'
+import { num } from '../state.svelte'
 import { pct, pulse, ui } from './dom'
 import { pushDelta } from './log'
 
