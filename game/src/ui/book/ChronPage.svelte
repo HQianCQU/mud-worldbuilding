@@ -35,6 +35,9 @@
   <details>
     <summary>势力与史注</summary>
     {#each j.knowledge.filter(k => backgrounds[k]) as k (k)}<p>{backgrounds[k]}</p>{/each}
+    {#if j.knowledge.includes("receipt") && j.knowledge.includes("taixuesheng")}<p>
+        回执上有仓曹的印，车夫的说法多了一重凭据。
+      </p>{/if}
     <input aria-label="检索已遇史注" placeholder="检索已遇史注" bind:value={search} />
     {#each terms as name (name)}<button class="mini" onclick={() => openTerm(name)}>{name}</button>{/each}
   </details>

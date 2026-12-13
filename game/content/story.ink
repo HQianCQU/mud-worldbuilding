@@ -16,6 +16,7 @@ VAR maxqi = 10
 VAR st = 6
 VAR maxst = 10
 
+VAR delivered = false
 VAR day = 0
 VAR place = "怀朔"  // 舆图上的当前城池；册·舆图「前往」会改它
 VAR route = ""
@@ -86,7 +87,7 @@ VAR guard_result = ""
     -> dawn
 * {danqi >= 4} [从城门缝里侧身出去]
     -> wall
-* [回城，叫醒所有人]
+* [回城，叫醒所有人 # act:wake]
     ~ st = st - 1
     号角响起来。这一夜，怀朔没有人再睡着。
     -> dawn
@@ -99,12 +100,12 @@ VAR guard_result = ""
 雪没过脚踝。墙根外三丈，一块黑地，干干的。
 地上有三根铁柱，半截埋着，露出的一截全是霜。
 队主在城头喊："那字，能带出去吗？记不住就拓。拓下来的，比记在脑子里可靠。"
-* [读石板上的字]
+* [读石板上的字 # act:stone]
     ~ zhinan = zhinan + 1
     ~ echo_iron = true
     你蹲下。石板露出半个面，刻的是更老的隶书：北门第二柱。天地相绝，勿启。
     -> wolf
-* [把字拓下来]
+* [把字拓下来 # act:rub]
     ~ yi = yi + 1
     ~ echo_iron = true
     { yi >= 4:
@@ -116,7 +117,7 @@ VAR guard_result = ""
         # item:rubbing,1
     }
     -> wolf
-* {danqi >= 5} [伸手去摸铁柱]
+* {danqi >= 5} [伸手去摸铁柱 # act:touch]
     ~ danqi = danqi + 1
     铁柱冷得不像铁，像一块被冬天忘记的东西。你摸完，手指麻了很久。
     -> wolf
@@ -153,13 +154,13 @@ VAR guard_result = ""
 * {traded == false} [叫住路过的货郎]
     ~ traded = true
     -> trade
-* [留下，守烽燧]
+* [留下，守烽燧 # act:stay]
     ~ route = "守烽"
     -> ch1_intro
-* [追那三个人，问沃野的情形]
+* [追那三个人，问沃野的情形 # act:chase]
     ~ route = "流民"
     -> ch1_intro
-* [带阿六敦南下，去洛阳]
+* [带阿六敦南下，去洛阳 # act:south]
     ~ route = "南下"
     -> ch1_intro
 
@@ -211,12 +212,12 @@ VAR guard_result = ""
 === ch1_grain ===
 # scene:军府点粮
 军府门口排着队。军需官头也不抬："一人一斗，多的一粒没有。"
-* {shigu >= 4} [讲价]
+* {shigu >= 4} [讲价 # act:haggle]
     # day:1
     你把话说到他爱听的地方。他多给了半斗。
     # item:food,1
     -> ch1_break
-* {danqi >= 5} [演武换粮]
+* {danqi >= 5} [演武换粮 # act:drill]
     # day:1
     你在校场赢了两个兵。军需官看了看你，多给了两斗。
     # item:food,2
@@ -226,7 +227,7 @@ VAR guard_result = ""
     # money:-20
     # item:food,3
     -> ch1_break
-* [硬闯粮仓]
+* [硬闯粮仓 # act:raid]
     ~ danqi = danqi + 1
     ~ caiji = caiji + 1
     你把排队的人推开，往里闯。
@@ -260,7 +261,7 @@ VAR guard_result = ""
 # observe:fall
 三更，城外响起号角。怀朔城破了。
 火光从西边烧过来，街上的人像水一样往南流。
-* {huiyin >= 4} [去救阿六敦一家]
+* {huiyin >= 4} [去救阿六敦一家 # act:rescue]
     ~ helped_ah = true
     ~ huiyin = huiyin + 1
     # day:1
@@ -276,7 +277,7 @@ VAR guard_result = ""
     ~ shigu = shigu + 1
     你跟着一队骑兵出了西门。他们没有问你叫什么。
     -> ch1_cold
-* [独自出城]
+* [独自出城 # act:escape]
     # day:1
     你从城墙的缺口爬出去，没有回头。
     -> ch1_cold
@@ -284,17 +285,17 @@ VAR guard_result = ""
 === ch1_cold ===
 # scene:火与雪
 你在城外的破庙里歇脚。伤口冻得发木。
-* {has_fire == 1} [用火折生火]
+* {has_fire == 1} [用火折生火 # act:fire]
     火亮起来，伤口暖了一点。
     # item:fire,-1
     ~ hp = hp + 5
     -> ch1_ahliudun
-* {has_food == 1} [吃一块干粮]
+* {has_food == 1} [吃一块干粮 # act:food]
     你啃了一块干粮，胃里好受了一些。
     # item:food,-1
     ~ st = st + 2
     -> ch1_ahliudun
-* [硬撑]
+* [硬撑 # act:endure]
     ~ hp = hp - 5
     你把头埋进衣领里，等天亮。
     -> ch1_ahliudun
@@ -303,16 +304,16 @@ VAR guard_result = ""
 # scene:阿六敦
 阿六敦在破庙外等你。他说他要去找失散的家人。
 {helped_ah: 他看了你一眼，说："昨天那事，我记着。"}
-* [陪他去]
+* [陪他去 # act:accompany]
     ~ huiyin = huiyin + 2
     # day:2
     你们走了两天，找到了他母亲的鞋，没找到人。
     -> ch1_road
-* [劝他先走]
+* [劝他先走 # act:advise]
     ~ shigu = shigu + 1
     "先活下来，再找。"你没有看他的眼睛。
     -> ch1_road
-* [不表态]
+* [不表态 # act:silent]
     你什么也没说。他站了一会儿，自己走了。
     -> ch1_road
 
@@ -331,6 +332,8 @@ VAR guard_result = ""
 脚夫说粮车在渡口丢了，车夫却说亲眼见它进仓。驿吏正求人查簿，第十日晨封存。
 驿站里挤满了人。有人在哭，有人在算账，有人在说洛阳。
 {robbed: 有个粮商盯了你很久，最后什么也没说。}
+* [指认脚夫误传粮讯 # act:accuse]
+    -> rebuttal
 * [问粮价]
     一斗粟涨到了三十钱，还没人肯卖。
     -> ch1_choice
@@ -347,18 +350,24 @@ VAR guard_result = ""
 === inquiry ===
 # observe:receipt
 驿吏从袖里抽出一张回执。三车粟，昨日入仓。
-* {day < 9} [答应查簿]
+* {day < 9} [答应查簿 # act:accept]
     # promise:request
     「第十日一早就封存。你得赶在那以前交给我。」
     -> investigate
+* [指认脚夫误传粮讯 # require:knows_receipt # act:accuse]
+    -> rebuttal
 * [只看回执，告辞]
     -> ch1_choice
 
+=== rebuttal ===
+你把押印的日期指给脚夫看。他想了想，道：「那天雾大，我见车辙断在岸边，只当是翻下了河。」
+-> ch1_choice
+
 === investigate ===
-* [沿官道查三日]
+* [沿官道查三日 # act:fast]
     # day:3
     -> found
-* [逐户访查四日]
+* [逐户访查四日 # act:slow]
     # day:4
     -> found
 * [向驿吏辞去差事]
@@ -379,6 +388,7 @@ VAR guard_result = ""
 
 === present ===
 * [交出账簿原件 # act:give]
+    ~ delivered = true
     # observe:handed
     驿吏收下账簿，郑重落印。
     -> after_delivery
@@ -394,7 +404,7 @@ VAR guard_result = ""
 === report ===
 「三车，一车也没少。」脚夫低头掰着手指，又算了一遍。
 * [等驿里回音]
-    {day >= 9:
+    {day >= 9 && delivered == false:
         # observe:late
         驿里捎来封条：过期不收。
     - else:

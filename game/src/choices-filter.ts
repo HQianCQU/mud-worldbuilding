@@ -52,47 +52,56 @@ export function buildChoiceViews(raw: RawChoice[], facts: Facts): ChoiceView[] {
   return views;
 }
 
-import { uses } from "./data/dispatches";
+import { agreement, uses } from "./data/dispatches";
 import { type Journal, risk } from "./journal";
 import { getDay } from "./time";
 
-const daysByText: Record<string, number> = {
-  "留下，守烽燧": 1,
-  "追那三个人，问沃野的情形": 1,
-  "带阿六敦南下，去洛阳": 1,
-  "讲价": 1,
-  "演武换粮": 1,
-  "去救阿六敦一家": 1,
-  "独自出城": 1,
-  "陪他去": 5,
-  "劝他先走": 3,
-  "不表态": 3,
-  "沿官道查三日": 3,
-  "逐户访查四日": 4,
+const daysByAction: Record<string, number> = {
+  "stay": 1,
+  "chase": 1,
+  "south": 1,
+  "haggle": 1,
+  "drill": 1,
+  "rescue": 1,
+  "escape": 1,
+  "accompany": 5,
+  "advise": 3,
+  "silent": 3,
+  "fast": 3,
+  "slow": 4,
 };
 export function preview(c: ChoiceView, j: Journal, money: number, has: (id: string) => boolean) {
-  const days = c.id === "city_wait" ? 3 : c.id.startsWith("city_") ? 1 : daysByText[c.text] ?? 0;
+  const days = c.id === "city_wait" ? 3 : c.id.startsWith("city_") ? 1 : daysByAction[c.id] ?? 0;
   const price = c.id === "city_bribe" ? 10 : c.id === "buy_food" ? 20 : 0;
   const rule = uses.find(u => u.id === c.id);
-  const item = rule?.item ?? (c.text === "用火折生火" ? "fire" : c.text === "吃一块干粮" ? "food" : undefined);
-  const battle = ["读石板上的字", "把字拓下来", "伸手去摸铁柱", "硬闯粮仓"].includes(c.text);
-  const reason = money < price ? "囊中钱不够" : rule?.due !== undefined && getDay() >= rule.due
+  const item = rule?.item ?? (c.id === "fire" ? "fire" : c.id === "food" ? "food" : undefined);
+  const battle = ["stone", "rub", "touch", "raid"].includes(c.id);
+  const reason = c.id === "accuse" && !j.events.some(e => e.occurrenceId === "receipt")
+    ? "手里只有两造口供，尚无凭据"
+    : money < price
+    ? "囊中钱不够"
+    : rule?.due !== undefined && getDay() >= rule.due
     ? "已过封存时辰"
     : item && !has(item)
     ? "行囊里没有这件东西"
     : rule && !j.knowledge.includes(rule.clue)
     ? "你未见过原簿"
-    : c.text === "答应查簿" && getDay() >= 9
+    : c.id === "accept" && getDay() >= agreement.due!
     ? "已过约期"
     : "";
   const hints = [
     c.ways,
-    days ? days + " 日" : "",
+    c.id === "cave" ? cavePreview(j, days) : days ? days + " 日" : "",
     price ? price + " 钱" : "",
     item === "ledger" ? "交出原件" : item ? "消耗一件" : "",
     battle ? "可能交手" : "",
-    c.text === "硬撑" ? "伤势加重" : "",
-    risk(j, days),
+    c.id === "endure" ? "伤势加重" : "",
+    c.id === "wake" ? "耗费体力" : "",
+    c.id === "accept" ? "第十日晨封存" : "",
+    ...j.matters.filter(m => !m.outcome && m.due !== undefined).map(m =>
+      "第 " + (m.due! + 1) + " 日晨前" + m.criterion
+    ),
+    c.id === "cave" ? "" : risk(j, days),
     reason,
   ];
   return { ...c, reason, ways: hints.filter(Boolean).join(" · ") };
