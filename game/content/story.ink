@@ -56,6 +56,8 @@ VAR town_wall = false
 VAR town_rumor = false
 VAR town_ah = false
 VAR grain_done = false
+VAR entry = ""
+VAR town_visited = false
 VAR place = "怀朔"  // 舆图上的当前城池；册·舆图「前往」会改它
 VAR route = ""
 VAR yinji = ""
@@ -90,19 +92,23 @@ VAR guard_result = ""
 * [侧耳听]
     ~ yi = yi + 1
     墙里有人数数。一、二、三……数到七，停了。过一会儿，又从头数。
+    你听了很久，直到更鼓敲过三更。
     ~ heard_wall = true
     -> knock
 * [陪老卒坐一会儿，问他数到了几]
     ~ echo_old = true
     「往年数到七就停。今年没停。」他把耳朵从砖上挪开，鬓边一片白霜。
+    老卒咳了两声，没再说话。火盆里的炭又暗下去一分。
     -> knock
 * [走到垛口往下看]
     ~ zhinan = zhinan + 1
     城下有一块雪不落，干干的，像那里有个屋顶。
+    你回到火盆边，心里还记着那块干地。
     -> knock
 * [问阿六敦]
     ~ huiyin = huiyin + 1
     "别听。听了就退不回去了。"阿六敦往火盆那边挪了挪。
+    他把脸转向火盆，不再看你。
     -> knock
 
 === knock ===
@@ -149,6 +155,7 @@ VAR guard_result = ""
     ~ zhinan = zhinan + 1
     ~ echo_iron = true
     你蹲下。石板露出半个面，刻的是更老的隶书：北门第二柱。天地相绝，勿启。
+    你正要起身，雪地里有了动静。
     -> wolf
 * [把字拓下来 # act:rub]
     ~ yi = yi + 1
@@ -161,10 +168,12 @@ VAR guard_result = ""
         你只有半块炭。你照着描了一遍，墨迹糊了，但"北门第二柱"几个字还认得出。
         # item:rubbing,1
     }
+    你把纸收进怀里。雪地里有了动静。
     -> wolf
 * {danqi >= 5} [伸手去摸铁柱 # act:touch]
     ~ danqi = danqi + 1
     铁柱冷得不像铁，像一块被冬天忘记的东西。你摸完，手指麻了很久。
+    你回头看时，雪地里已经有了动静。
     -> wolf
 * [回城]
     -> dawn
@@ -258,34 +267,61 @@ VAR guard_result = ""
 {echo_iron: 你想起墙根那三根铁柱。城门的样子，有点像。}
 * [报上出身，求个差事 # act:city_report]
     ~ shigu = shigu + 1
+    ~ entry = "report"
     # day:1
     你进了城。有人给你记了个名字。
     -> ch1_town
 * [绕到城墙背面，找铁柱的入口 # require:yi>=6 # act:city_secret]
     ~ yi = yi + 1
+    ~ entry = "secret"
     # day:1
     你绕到城墙背面。石缝里有个能过人的缺口，像是早年挖的。
     -> ch1_town
 * [翻墙进城 # act:city_climb]
     ~ danqi = danqi + 1
+    ~ entry = "climb"
     # day:1
     你从一段塌了的墙翻进去。落地时崴了脚，但不严重。
     -> ch1_town
 * [塞钱给守门兵 # act:city_bribe]
+    ~ entry = "bribe"
     钱递过去，门开了一条缝。 # money:-10
     # day:1
     -> ch1_town
 * [在城外等到天黑 # act:city_wait]
+    ~ entry = "wait"
     # day:3
     城门关了。你在墙根蹲了一夜，听见城里有哭声。
     -> ch1_town
 
 === ch1_town ===
 # scene:怀朔城内
-进城门是一条长街。雪水从屋檐往下滴，落在青石上，砸出一个个小坑。
-街口的告示被雨雪泡烂了，只剩「迁」「粮」两个字还认得出。
-往西，军府的方向有炊烟，隐隐有排队的人声。往北，城墙根下堆着拆下来的门板。
-南边街角有个茶棚，几张破桌，坐着几个等消息的人。
+{entry == "report":
+    守门的兵放你进来，朝街里抬了抬下巴，算是认了你的名字。
+- else:
+    {entry == "secret":
+        你从城墙背面的缺口钻进来，拍掉身上的土，混进街上的人流。
+    - else:
+        {entry == "climb":
+            你从塌墙落地，崴了的脚还疼。街上没人多看你一眼。
+        - else:
+            {entry == "bribe":
+                门缝只开了一下。你侧身挤进去，守门兵已经在看下一个人。
+            - else:
+                你在城外蹲到半夜，趁守门兵换班才摸进城。
+            }
+        }
+    }
+}
+{town_visited:
+    长街还是那条长街。雪水照旧从屋檐往下滴，告示又烂了一角。
+- else:
+    ~ town_visited = true
+    进城门是一条长街。雪水从屋檐往下滴，落在青石上，砸出一个个小坑。
+    街口的告示被雨雪泡烂了，只剩「迁」「粮」两个字还认得出。
+    往西，军府的方向有炊烟，隐隐有排队的人声。往北，城墙根下堆着拆下来的门板。
+    南边街角有个茶棚，几张破桌，坐着几个等消息的人。
+}
 附近能去：军府（西）、北门墙根（北）、茶棚（南）、城门（南）。
 * [去军府排队领粮]
     -> ch1_grain_intro
@@ -423,7 +459,14 @@ VAR guard_result = ""
     ~ heirloom = false
 }
 # scene:第一章 · 南迁前夜
+{guard_result == "win":
+    你闯粮仓的事传开了。军府门口有人指你，也有人悄悄问你那袋粮从哪儿来。
+}
+{guard_result != "" && guard_result != "win":
+    你被亲兵赶出来，粮没抢到，还在门口挨了两下。军需官记住了你的脸。
+}
 # chapter_end
+你回到住处。门板上已经贴了迁户告示，隔壁的人正在拆门板，预备做车。
 城门上贴出迁户的告示。有人把门板卸了，预备做车。
 {echo_iron:你循着北门第二柱的旧字，在背面摸出一条通往第三烽的道。}
 * {echo_iron && danqi >= 5 && office >= 40} [持军府腰牌北行，访第三烽] # cost:2
@@ -453,20 +496,24 @@ VAR guard_result = ""
     ~ huiyin = huiyin + 1
     # day:1
     你把他们从塌了一半的屋子里拖出来。阿六敦没有说谢。
+    你们跟着人流往西门挤，天亮前躲进城外一座破庙。
     -> ch1_cold
 * [抢官仓]
     ~ robbed = true
     ~ caiji = caiji + 1
     你抢了半袋盐和两匹布，转身就走。
+    城门已经烧起来了。你贴着墙根绕出去，在城外的破庙里喘了口气。
     # item:cloth,2
     -> ch1_cold
 * [跟骑兵走]
     ~ shigu = shigu + 1
     你跟着一队骑兵出了西门。他们没有问你叫什么。
+    出城后队伍就散了。你落单在道边，摸进一座破庙避风。
     -> ch1_cold
 * [独自出城 # act:escape]
     # day:1
     你从城墙的缺口爬出去，没有回头。
+    走到天亮，你在城外一座破庙里停下。
     -> ch1_cold
 
 === ch1_cold ===
@@ -494,7 +541,7 @@ VAR guard_result = ""
     阿六敦的母亲挨着火坐。她把两只湿鞋摆好，给你腾了个位置。
     -> settled
 }
-阿六敦在破庙外等你。他说他要去找失散的家人。
+阿六敦不知从哪儿找来了。他在破庙外等你，说他要去找失散的家人。
 {helped_ah: 他看了你一眼，说："昨天那事，我记着。"}
 * [陪他去 # act:accompany]
     ~ huiyin = huiyin + 2
@@ -511,10 +558,12 @@ VAR guard_result = ""
 
 === settled ===
 * [替他们在庙里铺好草席，独自走]
+    你把草席铺平，把火压小，天亮前一个人上了官道。
     -> ch1_road
 * [扶老人上车，一道去驿站]
     ~ oral = true
-    阿六敦说起祖父在第三烽见过的三道刻痕。
+    你把老人扶上车，阿六敦在旁边跟着。他说起祖父在第三烽见过的三道刻痕。
+    太阳出来时，你们一起上了官道。
     -> ch1_road
 
 === ch1_road ===
@@ -634,6 +683,15 @@ VAR guard_result = ""
 
 === road ===
 ~ road_open = false
+{destination == "jinyang":
+    往西的路沿着汾水走。同行的人说，晋阳的城门天黑前就关。
+- else:
+    {destination == "camp":
+        往河北要先过浮桥。挑担的人说，桥上查得紧，粮车不好过。
+    - else:
+        往南是洛阳。官道上流民最多，走快了容易冲散，走慢了容易掉队。
+    }
+}
 * [趁渡口尚通，直接上路]
     -> onward
 * [随慢车走，途中可能封路]
@@ -645,10 +703,12 @@ VAR guard_result = ""
 渡口浮桥断了。桥那头的车马，一字排开，看不见尾。
 * [沿原路续程] # cost:2
     # day:2
+    你们绕到上游一处浅滩，涉水过去。车轴上缠了草绳，走得比原路慢。
     -> onward
 * [折回驿站] # cost:2
     # day:2
     # arrive:post
+    你沿原路回驿站。桥一直没有修好，你在驿站等过了整个夏天。
     -> autumn
 
 === onward ===
@@ -699,14 +759,17 @@ VAR guard_result = ""
         粮袋下还藏着一本。她准你誊了一份。
         # item:xiang_roster,1
     }
+    你在名册末尾添上自己的名字。刘婆看了一眼，没说什么。
     -> uprising
 * [替香会送粥]
     ~ assisted = true
     {not escorted:
         # item:liupo_token,1
     }
+    粥分完了，锅底刮得见铁。你把碗放回车上。
     -> uprising
 * [放下碗离开]
+    你没有接那碗粥，转身走进营与营之间的空地。
     -> uprising
 
 === office_grain ===
@@ -734,7 +797,7 @@ VAR guard_result = ""
     ~ road_open = false
     ~ destination = "camp"
     # travel:finish
-    日暮时分，河边的营火连成一片。
+    向导带你沿河走。路被车辙和泥水切成一条一条，走到日暮，才看见营火。
     -> convoy
 * [留在邺城]
     -> absent
@@ -886,6 +949,7 @@ VAR guard_result = ""
     # until:revolt
     过了一阵，终于等到一支南下的商队。
     行商说，怀朔早已陷落，降户去了河北。上谷那面「{banner}」旗，是{leader}先举起来的。
+    你跟着商队往南走。山外的路比记忆里窄，村口多了不少新坟。
     -> ch3_gate
 
 === ch3_gate ===
@@ -950,6 +1014,7 @@ VAR guard_result = ""
     来投的只带着半张旧旗。{receipt_read && cargo == "迟到":他们说，迟来的那车粮救下了最后几家。}
     -> change
 * [不作担保]
+    ~ response = "不担保"
     -> change
 
 === petition ===
@@ -959,10 +1024,32 @@ VAR guard_result = ""
     折上写着全数，附页却短了一行。书吏另取一张纸，把领粮的户名补上。
     -> change
 * [封还奏报]
+    ~ response = "封还"
     -> change
 
 === change ===
 # until:succession
+{response == "借车":
+    车夫把你们送到河滩。车上的人下来了，没有谁回头去看营地。
+- else:
+    {response == "入营":
+        你报了姓名。管事的把你的名字写在一面旧旗的背面。
+    - else:
+        {response == "接应":
+            旧部进了棚子，烤了半夜火。有人把半张旧旗叠好，塞进怀里。
+        - else:
+            {response == "驳报":
+                附页递上去，领粮人的名字补全了。书吏没有再看你。
+            - else:
+                {response == "撤离":
+                    你解下布条，一个人沿着河滩走出去。营火在身后越来越小。
+                - else:
+                    你没有担保，也没有留下名字。营门在身后关上。
+                }
+            }
+        }
+    }
+}
 八月的旧报说，鲜于修礼死后，葛荣接掌其众。上谷的旧约，不能拿到新营里讨。
 * [留在{place}，听往来消息]
     -> aftermath
