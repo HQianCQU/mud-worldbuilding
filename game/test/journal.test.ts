@@ -98,3 +98,27 @@ it("未知洞天和不足的盘缠不泄密", () => {
   expect(cavePreview(j, 7)).toContain("7 日");
   expect(preview({ id: "city_bribe", index: 1, text: "塞钱", ways: "" }, j, 2, () => false).reason).toBeTruthy();
 });
+
+import { type Qualifications, quote, redeem } from "../src/guidance";
+it("未显现不可补缺，报价失效须重算，解锁不补发证据", () => {
+  const items = [{ id: "a", hint: "甲", cost: 2, met: false }, { id: "b", hint: "乙", cost: 5, met: false }];
+  const q: Qualifications = {
+    version: 0,
+    balance: 12,
+    unlocked: [],
+    identities: [{ id: "x", name: "身份", visible: false, requirements: items }],
+  };
+  expect(quote(q, "x")).toBeNull();
+  q.identities[0].visible = true;
+  const old = quote(q, "x");
+  expect(old?.cost).toBe(7);
+  items[1].met = true;
+  expect(redeem(q, old)).toBeNull();
+  const offer = quote(q, "x");
+  const paid = redeem(q, offer)!;
+  expect(paid.balance).toBe(10);
+  expect(redeem(paid, offer)).toBeNull();
+  expect(items[0].met).toBe(false);
+  items[0].met = true;
+  expect(redeem(q, quote(q, "x"))?.balance).toBe(12);
+});

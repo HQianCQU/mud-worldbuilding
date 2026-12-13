@@ -1,4 +1,4 @@
-import { profileKey, readProfile } from "../../guidance";
+import { profileKey, type quote, readProfile, redeem } from "../../guidance";
 import { game } from "../../state.svelte";
 import { page, toast } from "../page.svelte";
 
@@ -55,4 +55,21 @@ export function hint(id: string, message: string, visible: () => boolean) {
       }
     });
   });
+}
+
+export function confirmIdentity(offer: ReturnType<typeof quote>) {
+  const current = readProfile(localStorage);
+  const next = redeem(current.qualifications, offer);
+  if (!next) {
+    profile.qualifications = current.qualifications;
+    toast("资格、报价或余额已变化，请重新查看。");
+    return;
+  }
+  try {
+    localStorage.setItem(profileKey, JSON.stringify({ ...current, qualifications: next }));
+    profile.qualifications = next;
+    toast("已解锁身份。");
+  } catch {
+    toast("保存失败，未扣点。");
+  }
 }

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { quote } from "../../guidance";
+  import { confirmIdentity, profile } from "../book/state.svelte";
+  const q = $derived(profile.qualifications);
   import { ACHIEVEMENTS, ENDINGS } from "../../data/achievements";
   import { achievements, closeAchievements } from "./state.svelte";
 
@@ -13,6 +16,21 @@
     <h3 class="pm-name" id="sheetTitle">结局与成就</h3>
     <div class="sheet-body" id="sheetBody">
       {#if meta}
+        <div class="sheet-sec">
+          <div class="sheet-h">特殊身份 · 余 {q.balance} 点</div>
+          {#each q.identities as identity (identity.id)}
+            {#if identity.visible}
+              {@const offer = quote(q, identity.id)}
+              <p>{identity.name}</p>
+              {#if offer}
+                {#each offer.missing as part (part.id)}<p>{part.hint} · {part.cost} 点</p>{/each}
+                <button class="mini" disabled={offer.cost > q.balance} onclick={() => confirmIdentity(offer)}>
+                  {offer.cost ? "确认补齐 · " + offer.cost + " 点" : "免费解锁"}
+                </button>
+              {:else}<p>已解锁</p>{/if}
+            {:else}<p>？？？</p>{/if}
+          {:else}<p>？？？</p>{/each}
+        </div>
         <div class="sheet-sec">
           <div class="sheet-h">结局</div>
           {#each ENDINGS as e (e.id)}

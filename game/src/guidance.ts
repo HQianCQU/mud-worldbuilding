@@ -5,7 +5,13 @@ export function defaults(simple = false) {
   return { underline: !simple, tutorial: !simple, notify: !simple, deadline: true };
 }
 export type Archive = { run: string; route: string; lines: string[] };
-export type Profile = { prefs: ReturnType<typeof defaults>; seenHints: string[]; read: string[]; archives: Archive[] };
+export type Profile = {
+  qualifications: Qualifications;
+  prefs: ReturnType<typeof defaults>;
+  seenHints: string[];
+  read: string[];
+  archives: Archive[];
+};
 export const profileKey = "duantianlu.guide.v1";
 export function readProfile(storage: Pick<Storage, "getItem">): Profile {
   let p: Partial<Profile> = {};
@@ -15,6 +21,11 @@ export function readProfile(storage: Pick<Storage, "getItem">): Profile {
     p = {};
   }
   return {
+    qualifications:
+      p.qualifications && Array.isArray(p.qualifications.identities) && Array.isArray(p.qualifications.unlocked)
+        && Number.isSafeInteger(p.qualifications.balance) && Number.isSafeInteger(p.qualifications.version)
+        ? p.qualifications
+        : { version: 0, balance: 0, unlocked: [], identities: [] },
     prefs: { ...defaults(), ...p.prefs },
     seenHints: Array.isArray(p.seenHints) ? p.seenHints : [],
     read: Array.isArray(p.read) ? p.read : [],
@@ -50,4 +61,26 @@ export function archive(p: Profile, j: Journal, run: string, route: string) {
       ...comparison(j),
     ],
   });
+}
+
+// 仅接收档案中已经核实的条件，批注、史注和本局背包都不能充当资格。
+export type Identity = {
+  id: string;
+  name: string;
+  visible: boolean;
+  requirements: { id: string; hint: string; cost: number; met: boolean }[];
+};
+export type Qualifications = { version: number; balance: number; unlocked: string[]; identities: Identity[] };
+export function quote(q: Qualifications, id: string) {
+  const identity = q.identities.find(i => i.id === id);
+  if (!identity?.visible || q.unlocked.includes(id)) { return null; }
+  const missing = [...new Map(identity.requirements.filter(r => !r.met).map(r => [r.id, r])).values()];
+  if (missing.some(r => !Number.isSafeInteger(r.cost) || r.cost < 0)) { return null; }
+  return { id, version: q.version, missing, cost: missing.reduce((sum, r) => sum + r.cost, 0) };
+}
+export function redeem(q: Qualifications, offer: ReturnType<typeof quote>) {
+  if (!offer) { return null; }
+  const current = quote(q, offer.id);
+  if (!current || current.cost > q.balance || JSON.stringify(current) !== JSON.stringify(offer)) { return null; }
+  return { ...q, version: q.version + 1, balance: q.balance - current.cost, unlocked: [...q.unlocked, offer.id] };
 }
