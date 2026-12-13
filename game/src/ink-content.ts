@@ -1,7 +1,12 @@
+import { agreement, dispatches, uses } from "./data/dispatches";
+import { GLOSSARY, segments } from "./data/glossary";
 import { ITEMS } from "./data/items";
 
 /** 剧本里允许出现的标签。新增标签必须同时加到这里和 story.ts 的 handleTags。 */
 const KNOWN_TAGS = new Set([
+  "observe",
+  "learn",
+  "promise",
   "scene",
   "chapter_end",
   "combat",
@@ -158,7 +163,7 @@ export function validateInkSource(source: string): string[] {
     let tm: RegExpExecArray | null;
     while ((tm = tagRe.exec(line)) !== null) {
       const key = tm[1];
-      const val = (tm[2] ?? "").trim();
+      const val = (tm[2] ?? "").trim().replace(/\]$/, "").trim();
       const at = `story.ink:${lineNo}（段 ${segment}）`;
 
       if (!KNOWN_TAGS.has(key)) {
@@ -230,5 +235,71 @@ export function validateInkSource(source: string): string[] {
   }
 
   issues.push(...checkGraph(lines, knots));
+  if (knotNames.has("ch1_post")) { issues.push(...validateJournal(source)); }
   return issues;
+}
+
+/** 同时检查数据表和剧本中真正能触发的落点。 */
+export function validateJournal(
+  source: string,
+  notes = segments,
+  events = dispatches,
+  rules = uses,
+  promise = agreement,
+) {
+  const errors: string[] = [];
+  const report = (id: string, msg: string, file = "data/dispatches.ts") => errors.push(file + " [" + id + "] " + msg);
+  function unique(ids: string[], file: string) {
+    const seen = new Set<string>();
+    for (const id of ids) {
+      if (!id || seen.has(id)) { report(id, "重复或缺失定义", file); }
+      seen.add(id);
+    }
+    return seen;
+  }
+  unique(notes.map(s => s.id), "data/glossary.ts");
+  unique(rules.map(s => s.id), "data/dispatches.ts");
+  const ids = unique(events.map(s => s.occurrenceId), "data/dispatches.ts");
+  const tags = (key: string) =>
+    new Set(
+      [...source.matchAll(/#\s*(observe|act|promise|learn):([\w\u4e00-\u9fff]+)/g)].filter(m => m[1] === key).map(m =>
+        m[2]
+      ),
+    );
+  const observed = tags("observe"), actions = tags("act");
+  for (const s of notes) {
+    if (
+      !s.gate || !s.source || !GLOSSARY[s.term] || s.event && !ids.has(s.event)
+      || !["遇见", "whiteFeather"].includes(s.gate) && !ids.has(s.gate) && !tags("learn").has(s.gate)
+    ) {
+      report(s.id, "缺揭示条件、来源或引用无效", "data/glossary.ts");
+    }
+  }
+  for (const id of observed) {
+    if (!ids.has(id) || GLOSSARY[id]) { report(id, "未定义见闻或纯术语生成见闻", "story.ink"); }
+  }
+  for (const e of events) {
+    for (const ref of e.links ?? []) {
+      if (!ids.has(ref.target) || ref.target === e.occurrenceId) {
+        report(e.occurrenceId, "旁证悬空 " + ref.target);
+      }
+    }
+    if (e.usable && !rules.some(r => r.clue === e.occurrenceId)) { report(e.occurrenceId, "可用线索缺少用途"); }
+  }
+  for (const r of rules) {
+    if (
+      !ids.has(r.clue) || !observed.has(r.clue) || !r.recipient || !actions.has(r.id) || r.item && !ITEMS[r.item]
+      || r.consume && !r.item
+    ) { report(r.id, "用途引用错误或无落点 " + r.clue); }
+  }
+  for (const id of tags("promise")) { if (id !== promise.evidence) { report(id, "未定义承诺", "story.ink"); } }
+  if (
+    !events.some(e => e.topic === promise.topic && e.occurrenceId === promise.evidence)
+    || !observed.has(promise.evidence) || !tags("promise").has(promise.evidence)
+  ) { report(promise.evidence, "承诺依据悬空"); }
+  if (
+    !observed.has("release")
+    || !events.some(e => e.occurrenceId === "release" && e.topic === promise.topic && e.claim.trim())
+  ) { report(promise.topic, "解除承诺无剧情依据"); }
+  return errors;
 }

@@ -21,6 +21,7 @@ export type ItemDef = {
 };
 
 export const ITEMS: Record<string, ItemDef> = {
+  ledger: { id: "ledger", name: "粮车账簿", type: "文书", desc: "三车粟的入仓凭据。", price: 0, sell: 0 },
   food: {
     id: "food",
     name: "干粮",

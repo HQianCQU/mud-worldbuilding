@@ -1,4 +1,5 @@
 import { now } from "./clock";
+import { newJournal } from "./journal";
 import { createSaveStore, type SaveData, type SlotId, type SlotInfo } from "./save-store";
 import { game, inkChanged } from "./state.svelte";
 import { CONTENT_VERSION, getPending, restorePending, syncTimeToInk } from "./story";
@@ -49,6 +50,7 @@ export function buildSave(): SaveData | null {
     originId: game.originId,
     questionIds: [...game.questionIds],
     chapterQuestionIds: [...game.chapterQuestionIds],
+    journal: JSON.parse(JSON.stringify(game.journal)),
     pending: getPending(),
   };
 }
@@ -73,6 +75,7 @@ export function applySave(data: SaveData): void {
   game.dead = !!data.dead;
   game.mode = data.mode === "ironman" ? "ironman" : "normal";
   game.runId = data.runId;
+  game.journal = { ...newJournal(), ...data.journal };
   game.scene = data.scene;
   game.seq = data.seq;
   game.skills = Array.isArray(data.skills) ? data.skills : [];

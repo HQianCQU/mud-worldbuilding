@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { profile } from "../book/state.svelte";
   import { openTerm } from "../modals/state.svelte";
   import { log, track } from "./state.svelte";
 
@@ -15,6 +16,7 @@
     <p class={e.cls} {@attach track(e.id)}>
       {#each e.parts as part}{#if part.term}<span
             class="term"
+            style:border-bottom={profile.prefs.underline ? undefined : "none"}
             role="button"
             tabindex="0"
             onclick={() => openTerm(part.text)}

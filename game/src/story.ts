@@ -1,8 +1,10 @@
 import { Compiler } from "inkjs/full";
 import inkSource from "../content/story.ink?raw";
 import type { CombatSnapshot } from "./combat";
+import { agreement, dispatches } from "./data/dispatches";
 import { InkContentError, validateInkSource } from "./ink-content";
 import { addItem, syncInventoryToInk } from "./inventory";
+import { acceptPromise, backgrounds, flushNotice, learn, recordObservation, settle } from "./journal";
 import { recordChronicle } from "./meta";
 import { game, inkChanged, inkVar } from "./state.svelte";
 import { advanceDays, getDay, resetTime } from "./time";
@@ -13,6 +15,7 @@ import { advanceDays, getDay, resetTime } from "./time";
  */
 export interface StoryView {
   paragraph(text: string): void;
+  notice?(): void;
   scene(name: string): void;
   /** 显示（给名字）或收起（null）敌人血条。 */
   combatHud(enemyName: string | null): void;
@@ -178,7 +181,33 @@ function handleTags(tags: string[]): void {
   for (const raw of tags) {
     const [key, val] = tagValue(raw);
     switch (key) {
+      case "learn":
+        learn(game.journal, val);
+        break;
+      case "promise":
+        if (val === agreement.evidence) { acceptPromise(game.journal, agreement); }
+        break;
+      case "observe": {
+        const e = dispatches.find(d => d.occurrenceId === val);
+        if (
+          !e
+          || !recordObservation(game.journal, {
+            ...e,
+            happened: e.source === "亲见" ? getDay() : val === "receipt" ? getDay() - 1 : undefined,
+          })
+        ) { break; }
+        if (val === "alarm") { view.paragraph(backgrounds[game.originId] ?? "西面又起了火。"); }
+        if (val === "handed" || val === "release" || val === "late") {
+          settle(game.journal, agreement.topic, val === "handed" ? "办妥" : val === "release" ? "放弃" : "失约", val);
+        }
+        break;
+      }
+      case "act":
+      case "require":
+      case "way":
+        break;
       case "scene":
+        game.scene = val;
         view.scene(val);
         break;
       case "chapter_end":
@@ -247,6 +276,7 @@ export function next(): void {
     }
   }
   inkChanged();
+  if (flushNotice(game.journal)) { view.notice?.(); }
   if (pending) {
     dispatchPending(pending);
     return;

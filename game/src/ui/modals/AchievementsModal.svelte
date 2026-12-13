@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { quote } from "../../guidance";
+  import { confirmIdentity, profile } from "../book/state.svelte";
+  const q = $derived(profile.qualifications);
   import { ACHIEVEMENTS, ENDINGS } from "../../data/achievements";
   import { achievements, closeAchievements } from "./state.svelte";
 
@@ -14,6 +17,21 @@
     <div class="sheet-body" id="sheetBody">
       {#if meta}
         <div class="sheet-sec">
+          <div class="sheet-h">特殊身份 · 余 {q.balance} 点</div>
+          {#each q.identities as identity (identity.id)}
+            {#if identity.visible}
+              {@const offer = quote(q, identity.id)}
+              <p>{identity.name}</p>
+              {#if offer}
+                {#each offer.missing as part (part.id)}<p>{part.hint} · {part.cost} 点</p>{/each}
+                <button class="mini" disabled={offer.cost > q.balance} onclick={() => confirmIdentity(offer)}>
+                  {offer.cost ? "确认补齐 · " + offer.cost + " 点" : "免费解锁"}
+                </button>
+              {:else}<p>已解锁</p>{/if}
+            {:else}<p>？？？</p>{/if}
+          {:else}<p>？？？</p>{/each}
+        </div>
+        <div class="sheet-sec">
           <div class="sheet-h">结局</div>
           {#each ENDINGS as e (e.id)}
             {@const got = meta.endings.includes(e.id)}
@@ -21,8 +39,8 @@
               <div class="ach-head">
                 <span>{got ? e.name : "？？？"}</span><em>{got ? "已达成" : e.implemented ? "未达成" : "未实装"}</em>
               </div>
-              <p>{e.desc}</p>
-              <p class="ach-reward">奖励：{e.rewards.join("；")}</p>
+              {#if got}<p>{e.desc}</p>
+                <p class="ach-reward">奖励：{e.rewards.join("；")}</p>{/if}
             </div>
           {/each}
         </div>
@@ -32,7 +50,7 @@
             {@const got = meta.achievements.includes(a.id)}
             <div class="ach-row" class:got>
               <div class="ach-head"><span>{got ? a.name : "？？？"}</span><em>{got ? "已达成" : "未达成"}</em></div>
-              <p>{a.desc}</p>
+              {#if got}<p>{a.desc}</p>{/if}
             </div>
           {/each}
         </div>

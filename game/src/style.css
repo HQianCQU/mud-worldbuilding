@@ -63,6 +63,8 @@ html {
   display: none;
 }
 .cover-inner {
+  max-height: 100%;
+  overflow: auto;
   max-width: 30em;
   text-align: center;
 }
@@ -532,7 +534,7 @@ html {
 /* 名词 */
 .term {
   color: var(--jin);
-  border-bottom: 1px dotted rgba(198, 161, 91, 0.55);
+  border-bottom: 1px dashed rgba(198, 161, 91, 0.55);
   padding-bottom: 1px;
   cursor: pointer;
   transition: 0.16s;
@@ -659,6 +661,8 @@ html {
 
 /* ---------- 抉择 ---------- */
 .choices {
+  max-height: 65vh;
+  overflow-y: auto;
   position: fixed;
   left: 0;
   right: 0;
@@ -855,7 +859,7 @@ html {
   opacity: 0;
   pointer-events: none;
   transition: 0.24s;
-  z-index: 20;
+  z-index: 90;
 }
 .toast.show {
   opacity: 1;

@@ -51,3 +51,64 @@ export function buildChoiceViews(raw: RawChoice[], facts: Facts): ChoiceView[] {
 
   return views;
 }
+
+import { agreement, uses } from "./data/dispatches";
+import { type Journal, risk } from "./journal";
+import { getDay } from "./time";
+
+const daysByAction: Record<string, number> = {
+  "stay": 1,
+  "chase": 1,
+  "south": 1,
+  "haggle": 1,
+  "drill": 1,
+  "rescue": 1,
+  "escape": 1,
+  "accompany": 5,
+  "advise": 3,
+  "silent": 3,
+  "fast": 3,
+  "slow": 4,
+};
+export function preview(c: ChoiceView, j: Journal, money: number, has: (id: string) => boolean) {
+  const days = c.id === "city_wait" ? 3 : c.id.startsWith("city_") ? 1 : daysByAction[c.id] ?? 0;
+  const price = c.id === "city_bribe" ? 10 : c.id === "buy_food" ? 20 : 0;
+  const rule = uses.find(u => u.id === c.id);
+  const item = rule?.item ?? (c.id === "fire" ? "fire" : c.id === "food" ? "food" : undefined);
+  const battle = ["stone", "rub", "touch", "raid"].includes(c.id);
+  const reason = c.id === "accuse" && !j.events.some(e => e.occurrenceId === "receipt")
+    ? "手里只有两造口供，尚无凭据"
+    : money < price
+    ? "囊中钱不够"
+    : rule?.due !== undefined && getDay() >= rule.due
+    ? "已过封存时辰"
+    : item && !has(item)
+    ? "行囊里没有这件东西"
+    : rule && !j.knowledge.includes(rule.clue)
+    ? "你未见过原簿"
+    : c.id === "accept" && getDay() >= agreement.due!
+    ? "已过约期"
+    : "";
+  const hints = [
+    c.ways,
+    c.id === "cave" ? cavePreview(j, days) : days ? days + " 日" : "",
+    price ? price + " 钱" : "",
+    item === "ledger" ? "交出原件" : item ? "消耗一件" : "",
+    battle ? "可能交手" : "",
+    c.id === "endure" ? "伤势加重" : "",
+    c.id === "wake" ? "耗费体力" : "",
+    c.id === "accept" ? "第十日晨封存" : "",
+    ...j.matters.filter(m => !m.outcome && m.due !== undefined).map(m =>
+      "第 " + (m.due! + 1) + " 日晨前" + m.criterion
+    ),
+    c.id === "cave" ? "" : risk(j, days),
+    reason,
+  ];
+  return { ...c, reason, ways: hints.filter(Boolean).join(" · ") };
+}
+
+export function cavePreview(j: Journal, days: number) {
+  return j.knowledge.includes("caveTime")
+    ? [days + " 日", risk(j, days)].filter(Boolean).join(" · ")
+    : "洞中难辨昼夜，恐耽搁行程";
+}
