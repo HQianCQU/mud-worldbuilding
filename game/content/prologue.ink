@@ -1,5 +1,5 @@
 // 断天录 · 序章（M1）
-// 变量用拼音，避免 ink 对中文标识符的兼容问题
+// 开局（出身 + 问题池）由引擎处理，这里从守夜开始
 
 VAR huiyin = 3
 VAR caiji = 1
@@ -28,82 +28,7 @@ VAR pin = 2
 
 VAR combat_result = ""
 
--> origin
-
-=== origin ===
-# scene:封面 · 三问
-雪下到第三天，还没有停的意思。
-你十六岁。你没去过洛阳，也没见过海。
-* [怀朔军户孤儿]
-    ~ danqi = danqi + 2
-    ~ shigu = shigu - 1
-    ~ yinji = "军户"
-    ~ weapon = "dao"
-    ~ armor = "轻甲"
-    ~ pin = 3
-    -> q1
-* [武川边民少年]
-    ~ danqi = danqi + 1
-    ~ huiyin = huiyin + 1
-    ~ shigu = shigu - 2
-    ~ yinji = "边民"
-    ~ weapon = "gong"
-    ~ armor = "布衣"
-    ~ pin = 2
-    -> q1
-* [洛阳太学生]
-    ~ yi = yi + 2
-    ~ shigu = shigu + 1
-    ~ danqi = danqi - 1
-    ~ yinji = "太学生"
-    ~ weapon = "jian"
-    ~ armor = "布衣"
-    ~ pin = 2
-    -> q1
-
-=== q1 ===
-# scene:三问 · 一
-城下有人叩门。你最先想到什么？
-* [火]
-    ~ danqi = danqi + 1
-    -> q2
-* [人]
-    ~ huiyin = huiyin + 2
-    -> q2
-* [门]
-    ~ zhinan = zhinan + 2
-    -> q2
-
-=== q2 ===
-# scene:三问 · 二
-老人说："咱守的不是边，是底下的梁。"你信吗？
-* [信]
-    ~ xin = xin + 2
-    -> q3
-* [疑]
-    ~ yi = yi + 2
-    -> q3
-* [笑]
-    ~ shigu = shigu + 1
-    -> q3
-
-=== q3 ===
-# scene:三问 · 三
-只能带一样走，你带什么？
-* [刀]
-    ~ danqi = danqi + 1
-    -> night
-* [粮]
-    ~ huiyin = huiyin + 1
-    -> night
-* [一块石头]
-    ~ zhinan = zhinan + 1
-    ~ xin = xin + 1
-    -> night
-* [一本书]
-    ~ yi = yi + 1
-    ~ shigu = shigu + 1
-    -> night
+-> night
 
 === night ===
 # scene:雪夜守夜

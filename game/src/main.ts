@@ -3,6 +3,7 @@ import { Compiler } from 'inkjs/full'
 import inkSource from '../content/prologue.ink?raw'
 import { GLOSSARY } from './glossary'
 import { Combat, WEAPONS } from './combat'
+import { BASE_ATTRS, ORIGINS, pickQuestions, feedbackLine, type AttrKey, type Deltas, type Origin, type Question } from './questions'
 
 const SAVE_KEY = 'duantianlu.save.v1'
 
@@ -23,6 +24,11 @@ const ui = {
   btnContinue: byId<HTMLButtonElement>('btnContinue'),
   btnSheet: byId<HTMLButtonElement>('btnSheet'),
   cover: byId<HTMLElement>('cover'),
+  setup: byId<HTMLElement>('setup'),
+  setupProgress: byId<HTMLElement>('setupProgress'),
+  setupText: byId<HTMLElement>('setupText'),
+  setupFeedback: byId<HTMLElement>('setupFeedback'),
+  setupChoices: byId<HTMLElement>('setupChoices'),
   sheetModal: byId<HTMLElement>('sheetModal'),
   sheetBody: byId<HTMLElement>('sheetBody'),
   combat: byId<HTMLElement>('combat'),
@@ -117,6 +123,7 @@ function closeSheet(): void {
 }
 
 function showCover(): void {
+  ui.setup.classList.add('off')
   ui.cover.classList.remove('off')
   ui.btnContinue.style.display = localStorage.getItem(SAVE_KEY) ? '' : 'none'
 }
@@ -125,10 +132,117 @@ function hideCover(): void {
   ui.cover.classList.add('off')
 }
 
-function startNew(): void {
+type SetupStep = { kind: 'intro' } | { kind: 'origin' } | { kind: 'q'; q: Question }
+
+let setupSteps: SetupStep[] = []
+let setupIndex = 0
+let setupAttrs: Record<AttrKey, number> = { ...BASE_ATTRS }
+let setupOrigin: Origin | null = null
+
+function setupButton(label: string, onClick: () => void, hint?: string): void {
+  const b = document.createElement('button')
+  b.className = 'choice'
+  const span = document.createElement('span')
+  span.textContent = label
+  b.appendChild(span)
+  if (hint) {
+    const small = document.createElement('small')
+    small.textContent = hint
+    b.appendChild(small)
+  }
+  b.addEventListener('click', onClick)
+  ui.setupChoices.appendChild(b)
+}
+
+function startSetup(): void {
   hideCover()
+  setupSteps = [
+    { kind: 'intro' },
+    { kind: 'origin' },
+    ...pickQuestions(3).map(q => ({ kind: 'q' as const, q }))
+  ]
+  setupIndex = 0
+  setupAttrs = { ...BASE_ATTRS }
+  setupOrigin = null
+  ui.setup.classList.remove('off')
+  renderSetupStep()
+}
+
+function renderSetupStep(): void {
+  const step = setupSteps[setupIndex]
+  ui.setupProgress.textContent = `序章准备 · ${setupIndex + 1} / ${setupSteps.length}`
+  ui.setupFeedback.textContent = ''
+  ui.setupFeedback.classList.remove('on')
+  ui.setupChoices.innerHTML = ''
+  ui.setupText.innerHTML = ''
+
+  if (step.kind === 'intro') {
+    ui.setupText.innerHTML = `
+      <p>北魏正光四年（523），北方六镇连年饥荒。朝廷迁都洛阳已三十年，镇民仍是军户，世代当兵，不能改行。</p>
+      <p>这一年冬天，沃野镇有人杀了镇将。雪下到第三天。</p>
+      <p>你十六岁，在怀朔镇第三烽燧上守夜。</p>`
+    setupButton('继续', () => advanceSetup())
+    return
+  }
+
+  if (step.kind === 'origin') {
+    ui.setupText.innerHTML = '<p class="setup-q">你是从哪里来的？</p>'
+    for (const o of ORIGINS) setupButton(o.name, () => chooseOrigin(o), o.desc)
+    return
+  }
+
+  ui.setupText.innerHTML = `<p class="setup-q">${step.q.text}</p>`
+  for (const opt of step.q.options) {
+    setupButton(opt.text, () => chooseOption(opt.deltas, opt.feedback))
+  }
+}
+
+function applyDeltas(target: Record<AttrKey, number>, deltas: Deltas): void {
+  for (const key of Object.keys(deltas) as AttrKey[]) {
+    target[key] = Math.max(0, Math.min(10, target[key] + (deltas[key] ?? 0)))
+  }
+}
+
+function showSetupFeedback(text: string): void {
+  ui.setupFeedback.textContent = text
+  ui.setupFeedback.classList.add('on')
+  ui.setupChoices.innerHTML = ''
+  setupButton('继续', () => advanceSetup())
+}
+
+function chooseOrigin(o: Origin): void {
+  setupOrigin = o
+  applyDeltas(setupAttrs, o.deltas)
+  showSetupFeedback(`${feedbackLine(o.deltas)}　${o.desc}`)
+}
+
+function chooseOption(deltas: Deltas, feedback: string): void {
+  applyDeltas(setupAttrs, deltas)
+  showSetupFeedback(`${feedbackLine(deltas)}　${feedback}`)
+}
+
+function advanceSetup(): void {
+  setupIndex++
+  if (setupIndex >= setupSteps.length) {
+    finishSetup()
+    return
+  }
+  renderSetupStep()
+}
+
+function finishSetup(): void {
+  ui.setup.classList.add('off')
   try {
     compile()
+    for (const key of Object.keys(setupAttrs) as AttrKey[]) {
+      story.variablesState[key] = setupAttrs[key]
+    }
+    if (setupOrigin) {
+      story.variablesState['yinji'] = setupOrigin.name
+      story.variablesState['weapon'] = setupOrigin.weapon
+      story.variablesState['armor'] = setupOrigin.armor
+      story.variablesState['pin'] = setupOrigin.pin
+    }
     next()
   } catch (e) {
     console.error(e)
@@ -448,7 +562,7 @@ function renderEnd(): void {
   `
   ui.choices.appendChild(card)
   ui.choices.classList.add('end')
-  byId<HTMLButtonElement>('btnRestart').addEventListener('click', startNew)
+  byId<HTMLButtonElement>('btnRestart').addEventListener('click', startSetup)
   byId<HTMLButtonElement>('btnToCover').addEventListener('click', () => {
     story = null
     ui.story.innerHTML = ''
@@ -511,7 +625,7 @@ function load(): void {
 function boot(): void {
   ui.btnSave.addEventListener('click', save)
   ui.btnLoad.addEventListener('click', load)
-  ui.btnStart.addEventListener('click', startNew)
+  ui.btnStart.addEventListener('click', startSetup)
   ui.btnContinue.addEventListener('click', () => {
     hideCover()
     load()
