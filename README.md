@@ -147,6 +147,8 @@ npm run dev
 | `src/random.ts` | 可注入种子的随机源（战斗、抽题共用） |
 | `src/clock.ts` | 可注入的时钟（存档时间等） |
 | `src/time.ts` | 世界时钟：耗日唯一入口、截止清晨结算、逐日与整段等待一致 |
+| `src/save-store.ts` | 槽位存档层：版本校验、损坏保护、v1 迁移、最近可续档 |
+| `src/death.ts` | 死亡事件：战斗触发，界面层接处理 |
 | `src/state.svelte.ts` | 本局状态（技能、行囊、钱、装备，响应式）与读写 ink 变量 |
 | `src/inventory.ts` | 物品增减、装备、用药，同步到 ink |
 | `src/combat.ts` | 战斗引擎与招式组 |
@@ -162,6 +164,7 @@ npm run dev
 | `src/data/map.ts` | 册·舆图：城池与道路 |
 | **界面** | |
 | `test/` | vitest 规则测试与内容校验失败样例（`npm test`） |
+| `src/ui/save/` | 存读档：`state.svelte.ts` 槽位面板状态，`SlotsModal.svelte` 三个手动槽与系统槽 |
 | `src/ui/App.svelte` | 整个页面：顶栏、各块界面与弹层的排列，Esc 快捷键 |
 | `src/ui/opening/` | 封面与开局准备：`Cover.svelte` 封面，`Setup.svelte` 准备屏，`setup.ts` 开局三问与章首一问的流程，`state.svelte.ts` 两屏的显示状态 |
 | `src/ui/log/` | 行记：`StoryLog.svelte` 正文段落与金色名词，`state.svelte.ts` 往下加段落、选择回声、数值变化，滚到某一段 |

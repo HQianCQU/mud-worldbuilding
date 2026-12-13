@@ -1,5 +1,6 @@
 import { Combat, type CombatSnapshot, WEAPONS } from "../../combat";
 import { ITEMS } from "../../data/items";
+import { die } from "../../death";
 import { removeItem } from "../../inventory";
 import { unlockAchievement } from "../../meta";
 import { game, num, setInkVar } from "../../state.svelte";
@@ -237,6 +238,10 @@ function finishCombat(): void {
   pendingId = "";
   resume = "";
   if (!p) { return; }
+  if (c.result === "down") {
+    die();
+    return;
+  }
   if (c.result === "win") {
     achieve("ach_wolf_win");
     if (!game.skills.includes("langbu")) {

@@ -1187,3 +1187,46 @@ html {
   font-size: 11px;
   color: var(--faint);
 }
+
+/* ---------- 存读档槽位 ---------- */
+.save-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.save-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  width: 100%;
+  padding: 12px 14px;
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(231, 223, 206, 0.03);
+  color: var(--paper);
+  font-family: var(--f-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.save-row:hover:not(:disabled) {
+  border-color: var(--jin);
+}
+.save-row:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.save-name {
+  font-size: 14px;
+}
+.save-desc {
+  font-size: 12px;
+  color: var(--faint);
+  text-align: right;
+}
+.btn.danger {
+  color: var(--zhu);
+  border-color: rgba(198, 91, 74, 0.45);
+}

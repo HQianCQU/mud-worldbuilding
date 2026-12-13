@@ -22,7 +22,7 @@
   <p class="ec-hint">M1 垂直切片到此为止。第一章等待接入。</p>
   <p class="ec-hint">已记录结局 {card.endings} · 成就 {card.achievements}</p>
   <div class="ec-actions">
-    <button class="btn primary" id="btnRestart" onclick={startSetup}>重新开始</button>
+    <button class="btn primary" id="btnRestart" onclick={() => startSetup()}>重新开始</button>
     <button class="btn" id="btnToCover" onclick={backToCover}>回到封面</button>
   </div>
 </div>

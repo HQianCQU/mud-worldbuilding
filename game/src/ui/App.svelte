@@ -11,7 +11,8 @@
   import Cover from "./opening/Cover.svelte";
   import Setup from "./opening/Setup.svelte";
   import { page } from "./page.svelte";
-  import { loadGame, saveGame } from "./session";
+  import SlotsModal from "./save/SlotsModal.svelte";
+  import { closeSlots, openSlots } from "./save/state.svelte";
   import StatusStrip from "./status/StatusStrip.svelte";
 
   // 整个页面。顺序就是叠放顺序：封面、开局准备、正文这一屏，最后是盖在上面的弹层与册
@@ -26,6 +27,7 @@
     closeTerm();
     closeAchievements();
     closeBook();
+    closeSlots();
   }
 </script>
 
@@ -39,8 +41,8 @@
   <div class="loc" id="place">{page.place}</div>
   <div class="sp"></div>
   <button class="ibtn" id="btnBook" onclick={() => openBook("map")}>册</button>
-  <button class="ibtn" id="btnSave" onclick={saveGame}>存</button>
-  <button class="ibtn" id="btnLoad" onclick={loadGame}>读</button>
+  <button class="ibtn" id="btnSave" onclick={() => openSlots("save")}>存</button>
+  <button class="ibtn" id="btnLoad" onclick={() => openSlots("load")}>读</button>
 </header>
 
 <StoryLog />
@@ -53,3 +55,4 @@
 <AchievementsModal />
 <TradeModal />
 <Book />
+<SlotsModal />

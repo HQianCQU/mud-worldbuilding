@@ -12,9 +12,16 @@ export type Equipped = { weapon: WeaponId; armor: string };
  * game 是 Svelte 的响应式状态：组件读到的字段一改，组件就会自动重画。
  * story 是 inkjs 的对象，不会被深度代理；它内部变量的变动靠 inkChanged() 通知。
  */
+export type RunMode = "normal" | "ironman";
+
 export const game = $state({
   story: null as any,
   ended: false,
+  dead: false,
+  mode: "normal" as RunMode,
+  runId: "",
+  scene: "",
+  seq: 0,
   skills: [] as string[],
   inventory: [] as InvItem[],
   money: { qian: 0, bo: 0, renqing: 0 } as Money,
@@ -23,6 +30,9 @@ export const game = $state({
 
 /** 新开一局时清空技能、行囊、钱和装备。 */
 export function resetRun(): void {
+  game.dead = false;
+  game.scene = "";
+  game.seq = 0;
   game.skills = [];
   game.inventory = [];
   game.money = { qian: 0, bo: 0, renqing: 0 };

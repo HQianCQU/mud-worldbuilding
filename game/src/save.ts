@@ -1,51 +1,83 @@
 import { now } from "./clock";
+import { createSaveStore, type SaveData, type SlotId, type SlotInfo } from "./save-store";
 import { game, inkChanged } from "./state.svelte";
-import { getPending, restorePending, syncTimeToInk } from "./story";
+import { CONTENT_VERSION, getPending, restorePending, syncTimeToInk } from "./story";
 import { getDay, setDay } from "./time";
 
-const SAVE_KEY = "duantianlu.save.v1";
+const store = createSaveStore(localStorage);
+
+export function listSlots(): SlotInfo[] {
+  return store.list();
+}
+
+export function readSlot(id: SlotId) {
+  return store.readSlot(id);
+}
+
+export function latestResumable(): { id: SlotId; data: SaveData } | null {
+  return store.latestResumable();
+}
 
 export function hasSave(): boolean {
-  return !!localStorage.getItem(SAVE_KEY);
+  return store.latestResumable() !== null;
 }
 
-export function writeSave(): void {
-  const { story, ended, skills, inventory, money, equipped } = game;
-  const pending = getPending();
-  const worldDay = getDay();
-  localStorage.setItem(
-    SAVE_KEY,
-    JSON.stringify({
-      v: 1,
-      ink: story.state.ToJson(),
-      ended,
-      skills,
-      inventory,
-      money,
-      equipped,
-      pending,
-      worldDay,
-      at: now(),
-    }),
-  );
+/** 把当前这一局打包成快照；没有剧本时返回 null。 */
+export function buildSave(): SaveData | null {
+  const story = game.story;
+  if (!story) {
+    return null;
+  }
+  game.seq += 1;
+  return {
+    schemaVersion: 2,
+    contentVersion: CONTENT_VERSION,
+    runId: game.runId || `run-${Date.now().toString(36)}`,
+    mode: game.mode,
+    seq: game.seq,
+    savedAt: now(),
+    day: getDay(),
+    place: String(story.variablesState["place"] ?? ""),
+    scene: game.scene,
+    ink: story.state.ToJson(),
+    ended: game.ended,
+    dead: game.dead,
+    skills: [...game.skills],
+    inventory: game.inventory.map(i => ({ ...i })),
+    money: { ...game.money },
+    equipped: { ...game.equipped },
+    pending: getPending(),
+  };
 }
 
-/** 存档原文；没有存档时为 null。 */
-export function readSave(): string | null {
-  return localStorage.getItem(SAVE_KEY);
+export function writeSlot(id: SlotId): { ok: boolean; error?: string } {
+  const data = buildSave();
+  if (!data) {
+    return { ok: false, error: "没有进行中的剧本" };
+  }
+  return store.writeSlot(id, data);
 }
 
-/** 把解析好的存档装进刚编译好的剧本和本局状态。 */
-export function applySave(data: any): void {
+export function migrateLegacy(): ReturnType<typeof store.migrateV1> {
+  return store.migrateV1(CONTENT_VERSION);
+}
+
+/** 把快照装回刚编译好的剧本和本局状态。 */
+export function applySave(data: SaveData): void {
   game.story.state.LoadJson(data.ink);
   inkChanged();
   game.ended = !!data.ended;
+  game.dead = !!data.dead;
+  game.mode = data.mode === "ironman" ? "ironman" : "normal";
+  game.runId = data.runId;
+  game.scene = data.scene;
+  game.seq = data.seq;
   game.skills = Array.isArray(data.skills) ? data.skills : [];
   game.inventory = Array.isArray(data.inventory) ? data.inventory : [];
   game.money = data.money ?? { qian: 0, bo: 0, renqing: 0 };
-  game.equipped = data.equipped ?? { weapon: "dao", armor: "布衣" };
-  restorePending(data.pending ?? null);
+  game.equipped = (data.equipped as typeof game.equipped) ?? { weapon: "dao", armor: "布衣" };
+  restorePending(data.pending as Parameters<typeof restorePending>[0]);
   const fallbackDay = Number(game.story.variablesState["day"]) || 0;
-  setDay(Number(data.worldDay ?? fallbackDay) || 0);
+  setDay(Number(data.day ?? fallbackDay) || 0);
   syncTimeToInk();
 }

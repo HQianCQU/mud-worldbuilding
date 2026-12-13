@@ -19,9 +19,22 @@ export interface StoryView {
   startCombat(pendingId: string, enemy: string, resume: string, snapshot?: CombatSnapshot): void;
   openTrade(pendingId: string, resume: string): void;
   chapterQuestion(pendingId: string, chapterId: string, resume: string): void;
+  /** 章首检查点：写入独立的检查点槽位。 */
+  checkpoint(label: string): void;
   /** 剧本停在选项上，刷新选项与状态。 */
   idle(): void;
 }
+
+/** 剧本内容版本：简单哈希，用来判断旧档是否还兼容。 */
+function hashText(text: string): string {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) {
+    h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
+  }
+  return h.toString(36);
+}
+
+export const CONTENT_VERSION = `ink-${hashText(inkSource)}`;
 
 let view: StoryView;
 
@@ -180,6 +193,9 @@ function handleTags(tags: string[]): void {
         break;
       case "trade":
         // 标记交易类型，目前不参与显示；待处理对象由 await_trade 建立。
+        break;
+      case "checkpoint":
+        view.checkpoint(val || "章首");
         break;
       case "await_combat":
         pending = createPending({ kind: "combat", resume: val || "wolf_after", enemy: "wolf" });

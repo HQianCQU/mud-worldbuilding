@@ -13,7 +13,7 @@ import {
 } from "../../data/questions";
 import { ORIGIN_SKILL } from "../../data/skills";
 import { loadMeta } from "../../meta";
-import { game, resetRun, setInkVar } from "../../state.svelte";
+import { game, resetRun, type RunMode, setInkVar } from "../../state.svelte";
 import { jumpTo, next, resolvePending } from "../../story";
 import { pushParagraph } from "../log/state.svelte";
 import { freshStory } from "../session";
@@ -28,8 +28,11 @@ let index = 0;
 let attrs: Record<AttrKey, number> = { ...BASE_ATTRS };
 let origin: Origin | null = null;
 
-export function startSetup(): void {
+export function startSetup(mode: RunMode = "normal"): void {
   hideCover();
+  game.mode = mode;
+  game.dead = false;
+  game.runId = crypto.randomUUID?.() ?? `run-${Date.now().toString(36)}`;
   steps = [
     { kind: "intro" },
     { kind: "origin" },

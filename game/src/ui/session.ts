@@ -1,6 +1,7 @@
-import { applySave, readSave, writeSave } from "../save";
+import { applySave, listSlots, migrateLegacy, readSlot, writeSlot } from "../save";
+import type { SlotId } from "../save-store";
 import { game } from "../state.svelte";
-import { compileStory, next, recoverLegacyWolfFight, resumePending } from "../story";
+import { compileStory, CONTENT_VERSION, next, recoverLegacyWolfFight, resumePending } from "../story";
 import { clearChoices } from "./choices/state.svelte";
 import { combatHud, resetCombat } from "./combat/state.svelte";
 import { clearLog, pushParagraph } from "./log/state.svelte";
@@ -8,7 +9,16 @@ import { hideCover, showCover } from "./opening/state.svelte";
 import { toast } from "./page.svelte";
 import { renderStatus, resetStatsBaseline } from "./status/state.svelte";
 
-// 一局的开始与结束：重新编译剧本、存档读档、回封面
+// 一局的开始与结束：重新编译剧本、槽位存读档、铁人模式与死亡
+
+export function initSaves(): void {
+  const result = migrateLegacy();
+  if (result.status === "migrated") {
+    console.info("[save] 已把旧档迁移到自动档");
+  } else if (result.status === "failed") {
+    console.warn("[save] 旧档迁移失败，保留原档：", result.reason);
+  }
+}
 
 /** 编译新剧本，清掉战斗、行记和选项。开新局和读档前都要走一遍。 */
 export function freshStory(): void {
@@ -19,38 +29,90 @@ export function freshStory(): void {
   resetStatsBaseline();
 }
 
-export function saveGame(): void {
-  if (!game.story) { return; }
-  writeSave();
-  toast("已存档");
+export function saveToSlot(slot: SlotId): boolean {
+  if (!game.story) {
+    toast("还没有开始这一局");
+    return false;
+  }
+  if (game.mode === "ironman" && slot !== "auto") {
+    toast("铁人模式只有自动档");
+    return false;
+  }
+  const result = writeSlot(slot);
+  toast(result.ok ? "已存档" : "保存失败，上次存档保留");
+  return result.ok;
 }
 
-export function loadGame(): void {
-  const raw = readSave();
-  if (!raw) {
-    toast("没有存档");
+/** 自动档：停在稳定点时静默写入。 */
+export function autoSave(): void {
+  if (!game.story) {
     return;
   }
+  writeSlot("auto");
+}
+
+/** 章首检查点；铁人模式不写检查点，避免回滚。 */
+export function checkpoint(label: string): void {
+  game.scene = label;
+  if (!game.story || game.mode === "ironman") {
+    return;
+  }
+  writeSlot("checkpoint");
+}
+
+export function loadSlot(slot: SlotId): boolean {
+  const read = readSlot(slot);
+  if (read.status === "empty") {
+    toast("这个槽位是空的");
+    return false;
+  }
+  if (read.status === "corrupt") {
+    toast("存档损坏，原档未覆盖");
+    return false;
+  }
+  if (read.data.dead) {
+    toast("铁人已终，本局不可续");
+    return false;
+  }
   try {
-    const data = JSON.parse(raw);
+    if (read.data.contentVersion && read.data.contentVersion !== CONTENT_VERSION) {
+      console.warn("[save] 存档来自其他剧本版本，按兼容模式读取");
+    }
     hideCover();
     freshStory();
-    applySave(data);
+    applySave(read.data);
     resetStatsBaseline();
     clearLog();
     pushParagraph("（读取存档）");
-    // 先恢复暂停中的战斗/交易/章首提问；旧档没有待处理对象时尝试补回狼战。
     if (recoverLegacyWolfFight() || resumePending()) {
       renderStatus();
       toast("已读档");
-      return;
+      return true;
     }
     next();
     toast("已读档");
+    return true;
   } catch (e) {
-    toast("读档失败");
+    toast("读档失败，原档保留");
     console.error(e);
+    return false;
   }
+}
+
+/** 继续最近一个可续存档。 */
+export function loadLatest(): void {
+  const latest = listSlots()
+    .filter(s => s.read.status === "ok" && !s.read.data.dead)
+    .sort((a, b) => {
+      const at = a.read.status === "ok" ? a.read.data.savedAt : 0;
+      const bt = b.read.status === "ok" ? b.read.data.savedAt : 0;
+      return bt - at;
+    })[0];
+  if (!latest) {
+    toast("没有可续的存档");
+    return;
+  }
+  loadSlot(latest.id);
 }
 
 export function backToCover(): void {
@@ -59,4 +121,16 @@ export function backToCover(): void {
   clearChoices();
   combatHud(null);
   showCover();
+}
+
+/** 战斗倒下：铁人写终止标记并关档；普通模式可读档回到倒下前。 */
+export function handleDeath(): void {
+  game.dead = true;
+  if (game.mode === "ironman") {
+    const result = writeSlot("auto");
+    toast(result.ok ? "铁人已死，本局不可续" : "死亡记录写入失败");
+  } else {
+    toast("你倒下了，可读档回到倒下前");
+  }
+  backToCover();
 }
