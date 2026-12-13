@@ -97,7 +97,7 @@ prototype/   早期静态原型，可直接用浏览器打开
 
 - **ink**（`content/story.ink`）：专门写分支剧情的脚本语言。正文、选项、条件、变量（属性、血量、钱等）都写在这里，写剧情基本只动这个文件。
 - **inkjs**：在浏览器里运行 ink 的库。游戏启动时把 `story.ink` 编译好，一段段往下读。
-- **TypeScript**（`src/*.ts`）：ink 管不了的部分，比如界面、战斗、物品、存档。ink 里写一个标签（如 `# combat:wolf`、`# trade:huolang`），TS 读到后接管，打完、买完再把结果写回 ink 变量，剧情接着走。
+- **TypeScript**（`src/`）：ink 管不了的部分，比如界面、战斗、物品、存档。ink 里写一个标签（如 `# combat:wolf`、`# await_trade`），TS 读到后接管，打完、买完再把结果写回 ink 变量，剧情接着走。
 - **Vite**：开发和打包工具。`npm run dev` 起本地服务，改文件浏览器自动刷新；`npm run build` 把以上全部打成 `dist/` 里的静态网页。
 
 ### 本地运行
@@ -111,19 +111,41 @@ npm run dev
 
 已实现：封面与继续、章首背景、出身选择、问题池随机三问（每题有反馈）、序章（守夜、叩墙、铁梁、狼战、货郎）、第一章（章首一问、城门、军府点粮多路径、城破、生存、阿六敦、南下、驿站、去向、回声与纪年）、技能与招式、物品与货币、装备切换与战斗用物、册（舆图/抄本/人物/年表）、结局成就册、存档/读档。
 
-代码位置：
+### 代码结构
+
+`game/src/` 分三层：`data/` 是纯数据，根目录是游戏逻辑（不碰页面），`ui/` 是界面。剧情驱动 `story.ts` 不直接调用界面，需要界面出场时通过 `StoryView` 回调交出去，由 `main.ts` 接上。
 
 | 文件 | 内容 |
 |---|---|
-| `game/content/story.ink` | 剧本（序章 + 第一章） |
-| `game/src/main.ts` | 主流程：界面、ink 驱动、存档、人物志、货郎交易、册面板（舆图数据也在这里） |
-| `game/src/questions.ts` | 属性、出身与开局问题池 |
-| `game/src/combat.ts` | 战斗引擎与招式组 |
-| `game/src/skills.ts` | 技能表与出身技能 |
-| `game/src/items.ts` | 物品与兵刃护具定义、出身初始行囊 |
-| `game/src/achievements.ts` | 成就与结局册 |
-| `game/src/glossary.ts` | 名词解释 |
-| `game/src/codex.ts` | 册·抄本：原文、今译、批注与相关人物 |
+| `content/story.ink` | 剧本（序章 + 第一章） |
+| `src/main.ts` | 入口：把剧情驱动接到界面，绑定全局按钮与快捷键 |
+| **逻辑** | |
+| `src/story.ts` | ink 驱动：编译、推进、处理标签（`# combat`、`# await_trade`、`# item` 等） |
+| `src/state.ts` | 本局状态（技能、行囊、钱、装备）与读写 ink 变量 |
+| `src/inventory.ts` | 物品增减、装备、用药，同步到 ink |
+| `src/combat.ts` | 战斗引擎与招式组 |
+| `src/meta.ts` | 跨周目记录：结局、成就、问题解锁、纪年 |
+| `src/save.ts` | 存档读写 |
+| **数据** | |
+| `src/data/questions.ts` | 属性、出身与开局问题池 |
+| `src/data/skills.ts` | 技能表与出身技能 |
+| `src/data/items.ts` | 物品与兵刃护具定义、出身初始行囊、货郎货单 |
+| `src/data/achievements.ts` | 结局与成就 |
+| `src/data/glossary.ts` | 名词解释 |
+| `src/data/codex.ts` | 册·抄本：原文、今译、批注与相关人物 |
+| `src/data/map.ts` | 册·舆图：城池与道路 |
+| **界面** | |
+| `src/ui/dom.ts` | 页面元素表、弹层开关、toast 等小工具 |
+| `src/ui/log.ts` | 行记：段落、金色名词、选择回声、数值变化 |
+| `src/ui/status.ts` | 状态条 |
+| `src/ui/session.ts` | 封面、开新局、存档读档、回封面 |
+| `src/ui/setup.ts` | 开局三问与章首一问 |
+| `src/ui/choices.ts` | 选项按钮与章末结算卡 |
+| `src/ui/combat.ts` | 战斗界面：敌人血条、招式/技/物 |
+| `src/ui/trade.ts` | 货郎 |
+| `src/ui/sheet.ts` | 人物志、结局与成就 |
+| `src/ui/book.ts` | 册：舆图、抄本、人物、年表 |
+| `src/ui/term.ts` | 名词解释弹层 |
 
 ### 部署（GitHub Pages）
 

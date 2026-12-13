@@ -1,4 +1,4 @@
-import { SKILLS, type Skill } from './skills'
+import { SKILLS, type Skill } from './data/skills'
 
 export type WeaponId = 'dao' | 'gong' | 'jian' | 'shuo' | 'gun' | 'quan'
 
