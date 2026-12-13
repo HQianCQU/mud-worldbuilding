@@ -46,6 +46,11 @@ export const ITEMS: Record<string, ItemDef> = {
     desc: '一匹粗布。乱世里，布比钱好使。',
     price: 60, sell: 30
   },
+  rubbing: {
+    id: 'rubbing', name: '铁柱拓片', type: '文书',
+    desc: '从墙根石板上拓下来的字。北门第二柱，天地相绝，勿启。',
+    price: 0, sell: 0
+  },
   book: {
     id: 'book', name: '旧书', type: '文书',
     desc: '来路不明的一卷书。有些字不认识。',

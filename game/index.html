@@ -38,7 +38,7 @@
       <div class="era"><b id="year">523</b><span id="season">正光四年 · 冬</span></div>
       <div class="loc" id="place">怀朔镇 · 第三烽燧</div>
       <div class="sp"></div>
-      <button class="ibtn" id="btnSheet">人</button>
+      <button class="ibtn" id="btnBook">册</button>
       <button class="ibtn" id="btnSave">存</button>
       <button class="ibtn" id="btnLoad">读</button>
     </header>
@@ -89,6 +89,21 @@
         <p class="trade-money" id="tradeMoney"></p>
         <div class="trade-list" id="tradeList"></div>
         <p class="sheet-note">只收钱。讲价是以后的事。</p>
+      </div>
+    </div>
+
+    <div class="book" id="bookModal" aria-hidden="true">
+      <div class="book-panel">
+        <div class="book-head">
+          <div class="book-tabs">
+            <button data-book="map" class="on">舆图</button>
+            <button data-book="codex">抄本</button>
+            <button data-book="people">人物</button>
+            <button data-book="chron">年表</button>
+          </div>
+          <button class="book-close" id="bookClose" aria-label="关闭">×</button>
+        </div>
+        <div class="book-body" id="bookBody"></div>
       </div>
     </div>
   </div>

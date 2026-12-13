@@ -98,6 +98,7 @@ VAR guard_result = ""
     ~ yi = yi + 1
     ~ echo_iron = true
     你把纸按在石面上，用炭条一下一下地拓。字很深，拓出来是黑的。
+    # item:rubbing,1
     -> wolf
 * {danqi >= 5} [伸手去摸铁柱]
     ~ danqi = danqi + 1
