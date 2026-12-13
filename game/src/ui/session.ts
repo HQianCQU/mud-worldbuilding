@@ -6,7 +6,7 @@ import { clearChoices } from "./choices/state.svelte";
 import { combatHud, resetCombat } from "./combat/state.svelte";
 import { clearLog, pushParagraph } from "./log/state.svelte";
 import { hideCover, showCover } from "./opening/state.svelte";
-import { toast } from "./page.svelte";
+import { setPlace, toast } from "./page.svelte";
 import { renderStatus, resetStatsBaseline } from "./status/state.svelte";
 
 // 一局的开始与结束：重新编译剧本、槽位存读档、铁人模式与死亡
@@ -81,6 +81,7 @@ export function loadSlot(slot: SlotId): boolean {
     hideCover();
     freshStory();
     applySave(read.data);
+    setPlace(read.data.scene || read.data.place);
     resetStatsBaseline();
     clearLog();
     pushParagraph("（读取存档 · 可在册中展开年表，回顾前情。）");

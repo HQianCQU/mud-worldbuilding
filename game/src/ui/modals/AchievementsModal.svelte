@@ -21,8 +21,8 @@
               <div class="ach-head">
                 <span>{got ? e.name : "？？？"}</span><em>{got ? "已达成" : e.implemented ? "未达成" : "未实装"}</em>
               </div>
-              <p>{e.desc}</p>
-              <p class="ach-reward">奖励：{e.rewards.join("；")}</p>
+              {#if got}<p>{e.desc}</p>
+                <p class="ach-reward">奖励：{e.rewards.join("；")}</p>{/if}
             </div>
           {/each}
         </div>
@@ -32,7 +32,7 @@
             {@const got = meta.achievements.includes(a.id)}
             <div class="ach-row" class:got>
               <div class="ach-head"><span>{got ? a.name : "？？？"}</span><em>{got ? "已达成" : "未达成"}</em></div>
-              <p>{a.desc}</p>
+              {#if got}<p>{a.desc}</p>{/if}
             </div>
           {/each}
         </div>

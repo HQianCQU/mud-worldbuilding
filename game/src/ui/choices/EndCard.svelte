@@ -11,13 +11,13 @@
 
 <div class="endcard">
   <div class="ec-eyebrow">第一章 · 完</div>
-  <p class="ec-line">纪年：正光五年春，怀朔。你选择了「{card.route}」。</p>
+  <p class="ec-line">此行去向 · 你选择了「{card.route}」。</p>
   <div class="ec-attrs">
     {#each card.attrs as [name, v]}
       <div class="sheet-row"><span>{name}</span><b>{qual(v)}</b></div>
     {/each}
   </div>
-  <p class="ec-hint">{card.echoIron ? "未解之事：墙根下那三根铁柱。" : "未解之事：你还没有碰到什么非追不可的东西。"}</p>
+  {#if card.echoIron}<p class="ec-hint">墙根的铁柱，究竟守着什么？</p>{/if}
   {#if card.unlockedNow}
     <p class="ec-hint ec-unlock">周目记忆：你多记住了一个问题。下次开局，它可能被问到。</p>
   {/if}

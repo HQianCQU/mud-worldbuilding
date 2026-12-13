@@ -661,6 +661,8 @@ html {
 
 /* ---------- 抉择 ---------- */
 .choices {
+  max-height: 65vh;
+  overflow-y: auto;
   position: fixed;
   left: 0;
   right: 0;

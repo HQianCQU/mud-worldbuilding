@@ -7,10 +7,12 @@ export function setPlace(name: string): void {
   page.place = name;
 }
 
+let timer: number | undefined;
 export function toast(msg: string): void {
+  window.clearTimeout(timer);
   page.toast = msg;
   page.toastOn = true;
-  window.setTimeout(() => {
+  timer = window.setTimeout(() => {
     page.toastOn = false;
   }, 1600);
 }
