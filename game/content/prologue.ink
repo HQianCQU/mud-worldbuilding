@@ -11,7 +11,7 @@ VAR zhinan = 1
 
 VAR hp = 42
 VAR maxhp = 42
-VAR qi = 3
+VAR qi = 6
 VAR maxqi = 10
 VAR st = 6
 VAR maxst = 10
