@@ -318,7 +318,11 @@ VAR guard_result = ""
     # arrive:第三烽外
     -> north
 * [留下备车，等到来春]
-    -> ch1_break
+    -> ch2_gate
+
+=== ch2_gate ===
+# await_chapter_question:ch2-ch1_break
+-> ch1_break
 
 === ch1_break ===
 # until:fall
@@ -679,13 +683,13 @@ VAR guard_result = ""
 }
 驿骑带来一幅旗样。上谷举兵，发令人是{leader}，旗上写着「{banner}」。
 * [收好旗样，等开春]
-    -> refugees
+    -> ch3_gate
 
 === postponed ===
 * [等各营再议一日]
     # day:1
     一日过去，听凭各营自决。
-    -> refugees
+    -> ch3_gate
 
 === north ===
 # scene:第三烽外
@@ -702,7 +706,7 @@ VAR guard_result = ""
 === return_home ===
 # day:2
 # arrive:huaishuo
--> ch1_break
+-> ch2_gate
 
 === threshold ===
 门上有三排年号，相隔各一年。门里只排了三盏灯。
@@ -765,7 +769,11 @@ VAR guard_result = ""
     # until:revolt
     过了一阵，终于等到一支南下的商队。
     行商说，怀朔早已陷落，降户去了河北。上谷那面「{banner}」旗，是{leader}先举起来的。
-    -> refugees
+    -> ch3_gate
+
+=== ch3_gate ===
+# await_chapter_question:ch3-refugees
+-> refugees
 
 === refugees ===
 # until:leftCity

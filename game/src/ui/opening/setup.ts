@@ -160,7 +160,7 @@ export function askChapterQuestion(pendingId: string, chapterId: string, resume:
     return;
   }
   setup.visible = true;
-  setup.progress = "第一章 · 一问";
+  setup.progress = "章首 · 一问";
   setup.feedback = "";
   setup.feedbackOn = false;
   setup.intro = false;

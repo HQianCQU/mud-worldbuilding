@@ -18,7 +18,10 @@ beforeEach(() => {
     combatHud: vi.fn(),
     startCombat: vi.fn(),
     openTrade: vi.fn(),
-    chapterQuestion: vi.fn(),
+    chapterQuestion: (id: string, _chapter: string, resume: string) => {
+      resolvePending(id);
+      jumpTo(resume);
+    },
     checkpoint: vi.fn(),
     idle: vi.fn(),
   });

@@ -247,6 +247,73 @@ const CHAPTER_QUESTIONS: Question[] = [
       { text: "拒绝", deltas: { danqi: 2, caiji: -1 }, feedback: "他耸耸肩走了。你知道自己会后悔，但暂时不。" },
     ],
   },
+
+  {
+    id: "q_ch2_convoy",
+    chapter: "ch2",
+    theme: "粮车",
+    text: "粮车在渡口被扣了。你手里只有一天。",
+    options: [
+      { text: "等放行", deltas: { xin: 2, danqi: -1 }, feedback: "你等了一天。车没动，但你知道了扣车的是谁。" },
+      { text: "改道", deltas: { shigu: 2, yi: 1 }, feedback: "你带着车绕了远路。多走两天，少了一次盘问。" },
+      { text: "弃车保人", deltas: { huiyin: 2, shigu: -1 }, feedback: "车留下了。人走了。车夫回头看了你一眼。" },
+    ],
+  },
+  {
+    id: "q_ch2_roster",
+    chapter: "ch2",
+    theme: "名册",
+    text: "香会要你把名册交出去。",
+    options: [
+      { text: "交", deltas: { xin: 2, caiji: -1 }, feedback: "名册交出去了。刘婆没有再提这件事。" },
+      { text: "藏起来", deltas: { yi: 2, caiji: 1 }, feedback: "你把名册藏进粮袋。夜里总听见有人在翻东西。" },
+      { text: "抄一份", deltas: { shigu: 2, zhinan: 1 }, feedback: "你抄到天亮。两份名册，迟早有一份会要你的命。" },
+    ],
+  },
+  {
+    id: "q_ch2_receipt",
+    chapter: "ch2",
+    theme: "回执",
+    text: "回执到了，但你已经不在晋阳。",
+    options: [
+      { text: "托人取", deltas: { shigu: 2, xin: -1 }, feedback: "托的人收了钱，也收了你的把柄。" },
+      { text: "自己回去", deltas: { zhinan: 2, danqi: 1 }, feedback: "你往回走。路比来时更长。" },
+      { text: "不要了", deltas: { shigu: 1, huiyin: -1 }, feedback: "你继续往前走。有些账，不结也算结。" },
+    ],
+  },
+  {
+    id: "q_ch3_banner",
+    chapter: "ch3",
+    theme: "起事",
+    text: "有人把一面旗递到你手里，说就等你点头。",
+    options: [
+      { text: "举旗", deltas: { danqi: 2, yi: -1 }, feedback: "旗举起来了。你听见人群的声音，像潮水。" },
+      { text: "再等等", deltas: { yi: 2, shigu: 1 }, feedback: "你说再等等。旗还在，人却慢慢散了。" },
+      { text: "报官", deltas: { xin: 2, caiji: 2, danqi: -1 }, feedback: "你连夜出城。回头时，火已经起来了。" },
+    ],
+  },
+  {
+    id: "q_ch3_old",
+    chapter: "ch3",
+    theme: "旧部",
+    text: "旧部来投，只带了一半的人。",
+    options: [
+      { text: "全收", deltas: { huiyin: 2, shigu: -1 }, feedback: "你把他们都收下了。粮不够，但人够了。" },
+      { text: "只收能打的", deltas: { shigu: 2, caiji: 1 }, feedback: "能打的留下了。剩下的走了，再没回来。" },
+      { text: "先问来路", deltas: { yi: 2, xin: 1 }, feedback: "问到最后，有几个人自己走了。" },
+    ],
+  },
+  {
+    id: "q_ch3_leave",
+    chapter: "ch3",
+    theme: "去留",
+    text: "河北待不下去了。往哪走？",
+    options: [
+      { text: "南下", deltas: { shigu: 2, yi: 1 }, feedback: "你往南走。身后的事，你决定不再回头。" },
+      { text: "北上", deltas: { danqi: 2, zhinan: 1 }, feedback: "你往北走。风更冷，人也更少。" },
+      { text: "留下", deltas: { xin: 2, huiyin: 1 }, feedback: "你留下了。留下来的人总得有人看着。" },
+    ],
+  },
 ];
 
 const UNLOCK_QUESTIONS: Question[] = [
