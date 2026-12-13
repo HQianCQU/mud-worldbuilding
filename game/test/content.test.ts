@@ -65,3 +65,29 @@ describe("年表跨表校验", () => {
       "承诺依据",
     ));
 });
+
+import { Compiler } from "inkjs/full";
+import { buildChoiceViews, preview } from "../src/choices-filter";
+import { newJournal, recordObservation } from "../src/journal";
+it("编译后的真实选项在点选前可读条件与代价，指认必须有本局回执", () => {
+  const story = new Compiler(read("../content/story.ink")).Compile();
+  const j = newJournal();
+  function at(path: string) {
+    story.ChoosePathString(path);
+    while (story.canContinue) { story.Continue(); }
+    return buildChoiceViews(story.currentChoices, {
+      yi: 1,
+      ...Object.fromEntries(j.knowledge.map(k => ["knows_" + k, true])),
+    })
+      .map(c => preview(c, j, 0, () => false));
+  }
+  const city = at("ch1_city");
+  expect(city.some(c => c.text.includes("铁柱"))).toBe(false);
+  expect(city.find(c => c.id === "city_bribe")?.ways).toContain("10 钱");
+  j.notes["粮车去向"] = "receipt";
+  expect(at("ch1_post").find(c => c.id === "accuse")?.reason).toBeTruthy();
+  expect(at("inquiry").some(c => c.id === "accuse")).toBe(false);
+  recordObservation(j, dispatches.find(e => e.occurrenceId === "receipt")!);
+  expect(at("inquiry").find(c => c.id === "accuse")?.reason).toBe("");
+  expect(at("present").find(c => c.id === "give")?.reason).toBeTruthy();
+});
