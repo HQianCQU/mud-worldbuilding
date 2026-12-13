@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inkVar } from "../state.svelte";
   import Book from "./book/Book.svelte";
   import { closeBook, openBook } from "./book/state.svelte";
   import ChoiceBar from "./choices/ChoiceBar.svelte";
@@ -16,6 +17,11 @@
   import StatusStrip from "./status/StatusStrip.svelte";
 
   // 整个页面。顺序就是叠放顺序：封面、开局准备、正文这一屏，最后是盖在上面的弹层与册
+
+  // 顶栏年代由剧本的 era 变量驱动，章节推进时自动换年号。
+  const era = $derived(String(inkVar("era") ?? "523 · 正光四年 · 冬"));
+  const eraYear = $derived(era.split("·")[0]?.trim() || "523");
+  const eraSeason = $derived(era.split("·").slice(1).map(x => x.trim()).join(" · "));
 
   /** Esc：货郎开着就只关货郎（关了会回到剧情）；否则把其余弹层和册都收起。 */
   function onKeydown(e: KeyboardEvent): void {
@@ -37,7 +43,7 @@
 <Setup />
 
 <header class="top">
-  <div class="era"><b id="year">523</b><span id="season">正光四年 · 冬</span></div>
+  <div class="era"><b id="year">{eraYear}</b><span id="season">{eraSeason}</span></div>
   <div class="loc" id="place">{page.place}</div>
   <div class="sp"></div>
   <button class="ibtn" id="btnBook" onclick={() => openBook("map")}>册</button>

@@ -49,6 +49,7 @@ VAR response = ""
 VAR destination = ""
 VAR delivered = false
 VAR day = 0
+VAR era = "523 · 正光四年 · 冬"
 VAR place = "怀朔"  // 舆图上的当前城池；册·舆图「前往」会改它
 VAR route = ""
 VAR yinji = ""
@@ -213,6 +214,7 @@ VAR guard_result = ""
 === ch1_intro ===
 # scene:第一章 · 怀朔将破
 # checkpoint:第一章
+~ era = "524 · 正光五年 · 春"
 # until:spring
 # observe:revolt
 正光五年（524）春，怀朔。
@@ -749,6 +751,15 @@ VAR guard_result = ""
 {day >= 1700: -> epilogue_late}
 # arrive:阴山南麓
 # scene:阴山南麓
+{nights == 1:
+    ~ era = "525 · 孝昌元年 · 冬"
+- else:
+    {nights == 2:
+        ~ era = "526 · 孝昌二年 · 冬"
+    - else:
+        ~ era = "527 · 孝昌三年 · 冬"
+    }
+}
 烽门在身后合拢。山脚新立的界碑，落款是{524+nights}年。你在里头只过了{nights}夜。
 * [向南麓行商打听这些年的事]
     # until:revolt
@@ -759,6 +770,7 @@ VAR guard_result = ""
 === refugees ===
 # until:leftCity
 # scene:第三章 · 流民
+~ era = "526 · 孝昌二年 · 春"
 来人口述，孝昌二年正月，鲜于修礼起于定州左城。
 {leader != "":上谷旧报写着「{cause}」。举「{banner}」旗的是{leader}。如今{commander}以「{standard}」为号发令。}
 {place == "降户营":
@@ -828,6 +840,7 @@ VAR guard_result = ""
 === aftermath ===
 # until:heyin
 # scene:河阴与河北
+~ era = "528 · 武泰元年 · 四月"
 528 年四月，河阴的消息到了。信上的名字，一行一行被墨涂去。
 # until:ye
 八月，葛荣围邺。过路的人把家书缝进衣襟。
@@ -847,6 +860,7 @@ VAR guard_result = ""
 
 === epilogue ===
 # scene:六镇卷 · 尾声
+~ era = "528 · 永安元年 · 秋"
 你最后在{place}落笔，写下「{route}」二字。
 {opening == "守烽":当年你也在烽上过过一夜。}
 {helped_ah:破庙里那一家人，至少那一夜没有离散。}
