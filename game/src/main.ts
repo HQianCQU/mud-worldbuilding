@@ -34,6 +34,7 @@ bindView({
   openTrade: (pendingId, resume) => openTrade(pendingId, resume),
   chapterQuestion: (pendingId, chapterId, resume) => askChapterQuestion(pendingId, chapterId, resume),
   checkpoint: (label) => checkpoint(label),
+  guide: (id, message) => hint(id, message, () => true),
   idle: () => {
     showChoices();
     renderStatus();

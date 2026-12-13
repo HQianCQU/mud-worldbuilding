@@ -15,9 +15,9 @@
 
 <section class="cover" class:off={!cover.visible} id="cover">
   <div class="cover-inner">
-    <div class="cv-eyebrow">文字 MUD · 测试版 v0.1</div>
+    <div class="cv-eyebrow">文字 MUD · 六镇卷</div>
     <h1 class="cv-title">断天录</h1>
-    <div class="cv-sub">序章 · 怀朔雪夜</div>
+    <div class="cv-sub">523–528 · 怀朔到河北</div>
     <p class="cv-lede">绝地天通之后，人间再无仙路；六镇的刀，正把天下重新劈开。</p>
     <div class="cv-actions">
       <button class="btn primary" id="btnStart" onclick={() => startSetup()}>开始新局</button>

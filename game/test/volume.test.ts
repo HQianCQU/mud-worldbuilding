@@ -62,7 +62,7 @@ it("封路后只续走余程，截粮不再入营", () => {
   post();
   act("去河北", "随慢车");
   expect(getJourney()).toMatchObject({ phase: "blocked", progressDays: 2, totalDays: 4 });
-  act("等两日", "截粮", "离开", "收好旗样");
+  act("沿原路续程", "截粮", "离开", "收好旗样");
   expect(inkVar("cargo")).toBe("截走");
   expect(inkVar("escorted")).toBe(false);
   expect(game.story.currentChoices.some((c: { text: string }) => c.text.includes("借车"))).toBe(false);

@@ -1,6 +1,6 @@
 import { Compiler } from "inkjs/full";
 import inkSource from "../content/story.ink?raw";
-import type { CombatSnapshot } from "./combat";
+import { type CombatSnapshot, ENEMIES } from "./combat";
 import { agreement, dispatches } from "./data/dispatches";
 import { siteName } from "./data/map";
 import { die } from "./death";
@@ -30,6 +30,8 @@ export interface StoryView {
   chapterQuestion(pendingId: string, chapterId: string, resume: string): void;
   /** 章首检查点：写入独立的检查点槽位。 */
   checkpoint(label: string): void;
+  /** 一次性引导提示（不阻断剧情）。 */
+  guide?(id: string, message: string): void;
   /** 剧本停在选项上，刷新选项与状态。 */
   idle(): void;
 }
@@ -74,6 +76,8 @@ export type PendingPayload = { combat?: CombatSnapshot };
 
 let pending: Pending | null = null;
 let pendingSeq = 0;
+/** 当前遭遇的敌人 id，由 # combat 标签写入，await_combat 建立待处理时使用。 */
+let combatEnemy = "wolf";
 
 function createPending(data: Omit<Pending, "id" | "version">): Pending {
   pendingSeq += 1;
@@ -172,6 +176,7 @@ export function compileStory(): void {
   pending = null;
 
   resetTime(0);
+  combatEnemy = "wolf";
   game.story = new Compiler(inkSource).Compile();
   game.ended = false;
   syncTimeToInk();
@@ -320,7 +325,8 @@ function handleTags(tags: string[]): void {
         recordChronicle(String(inkVar("route") ?? ""), getDay());
         break;
       case "combat":
-        view.combatHud(val || "敌");
+        combatEnemy = val || "wolf";
+        view.combatHud(ENEMIES[combatEnemy]?.name ?? combatEnemy);
         break;
       case "combat_end":
         view.combatHud(null);
@@ -342,7 +348,11 @@ function handleTags(tags: string[]): void {
         break;
       }
       case "await_combat":
-        pending = createPending({ kind: "combat", resume: val || "wolf_after", enemy: "wolf" });
+        pending = createPending({
+          kind: "combat",
+          resume: val || "wolf_after",
+          enemy: combatEnemy,
+        });
         break;
       case "await_trade":
         pending = createPending({ kind: "trade", resume: val || "dawn_choices" });

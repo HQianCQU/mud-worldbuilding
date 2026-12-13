@@ -63,7 +63,9 @@
     {#key bar.key}
       {#each bar.choices as c (c.id)}
         <button class="choice" disabled={bar.locked || !!c.reason} onclick={() => pickChoice(c.id, c.text)}>
-          <span>{c.text}</span>{#if c.ways}<small>{c.ways}</small>{/if}
+          <span>{c.text}</span>{#if c.ways || c.costDays}<small>{c.ways}{c.ways && c.costDays ? " · " : ""}{
+              c.costDays ? `${c.costDays} 日` : ""
+            }</small>{/if}
         </button>
       {/each}
     {/key}

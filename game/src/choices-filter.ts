@@ -10,6 +10,8 @@ export type ChoiceView = {
   index: number;
   text: string;
   ways: string;
+  /** 选项标注的耗日；来自 # cost 标签，不参与结算。 */
+  costDays?: number;
 };
 
 function hashText(text: string): string {
@@ -39,6 +41,8 @@ export function buildChoiceViews(raw: RawChoice[], facts: Facts): ChoiceView[] {
       .filter(t => t.startsWith("way:"))
       .map(t => t.slice("way:".length))
       .join(" · ");
+    const cost = tags.find(t => t.startsWith("cost:"));
+    const costDays = cost ? Number(cost.slice("cost:".length)) : undefined;
     const actionId = tags.find(t => t.startsWith("act:"));
     let id = actionId?.slice("act:".length) ?? "";
     if (!id) {
@@ -46,7 +50,7 @@ export function buildChoiceViews(raw: RawChoice[], facts: Facts): ChoiceView[] {
       occurrences.set(choice.text, n);
       id = `text-${hashText(choice.text)}-${n}`;
     }
-    views.push({ id, index, text: choice.text, ways });
+    views.push({ id, index, text: choice.text, ways, costDays: Number.isFinite(costDays) ? costDays : undefined });
   });
 
   return views;
