@@ -63,4 +63,5 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: "ach_wolf_win", name: "独杀饿狼", desc: "在雪地里独自放倒一只饿狼。" },
   { id: "ach_learn_skill", name: "学得一式", desc: "在战斗中或战后学会一个技能。" },
   { id: "ach_unlock_q", name: "周目记忆", desc: "第一次让一个结局变成下一局的问题。" },
+  { id: "ach_identity_xiangzhong", name: "下生", desc: "第一次显现「弥勒香众」这个身份。" },
 ];

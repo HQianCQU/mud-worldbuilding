@@ -170,6 +170,7 @@ npm run dev
 | `src/data/skills.ts` | 技能表与出身技能 |
 | `src/data/items.ts` | 物品与兵刃护具定义、出身初始行囊、货郎货单 |
 | `src/data/achievements.ts` | 结局与成就 |
+| `src/data/identity.ts` | 六镇卷可发现身份、补缺点价、点数来源与首件传家物 |
 | `src/data/glossary.ts` | 名词解释 |
 | `src/data/codex.ts` | 册·抄本：原文、今译、批注与相关人物 |
 | `src/data/map.ts` | 册·舆图：城池与道路 |

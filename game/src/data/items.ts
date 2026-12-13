@@ -111,6 +111,22 @@ export const ITEMS: Record<string, ItemDef> = {
     slot: "weapon",
     weapon: "jian",
   },
+  xiang_roster: {
+    id: "xiang_roster",
+    name: "香会名册",
+    type: "文书",
+    desc: "一卷手抄名册，记着谁领过粮、谁欠着香会一个人情。",
+    price: 0,
+    sell: 0,
+  },
+  liupo_token: {
+    id: "liupo_token",
+    name: "刘婆的布施木牌",
+    type: "信物",
+    desc: "半块旧木牌，边上磨得发亮。香会的人认牌不认人。",
+    price: 0,
+    sell: 0,
+  },
   t_jade: {
     id: "t_jade",
     name: "半枚玉环",
