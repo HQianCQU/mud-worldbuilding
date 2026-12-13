@@ -73,3 +73,12 @@ export const ORIGIN_SKILL: Record<string, string> = {
   bianmin: "lianzhu",
   taixuesheng: "poshan",
 };
+
+/** 师承成长：前置技能与冷却；来源（师承/读书/修习）只影响叙事。 */
+export const SKILL_REQUIREMENTS: Record<string, { requires?: string[]; cooldownDays?: number }> = {
+  hengzhan: {},
+  lianzhu: {},
+  poshan: {},
+  langbu: { requires: ["hengzhan"], cooldownDays: 3 },
+  shiting: { requires: ["langbu"], cooldownDays: 3 },
+};

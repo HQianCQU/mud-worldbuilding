@@ -85,6 +85,14 @@ function refreshPanel(): void {
   const c = combat;
   if (!c) { return; }
   showCombatPanel();
+  if (c.nearDeath) {
+    panel.tabs = [];
+    panel.actions = [
+      { label: "撑住", hint: "再掷一次，成了回到 1 点气血", disabled: false, run: () => doNearDeath("hold") },
+      { label: "放弃", hint: "按失败出口收场，可能被俘或昏迷", disabled: false, run: () => doNearDeath("giveup") },
+    ];
+    return;
+  }
   const tab = (key: CombatMenu, label: string, count = 0): CombatTab => ({
     key,
     label: count > 0 ? `${label} ${count}` : label,
@@ -199,6 +207,17 @@ function doItem(id: string): void {
   afterAction(c);
 }
 
+/** 濒死选择：结算后要么回到 1 点继续，要么进入失败出口。 */
+function doNearDeath(choice: "hold" | "giveup"): void {
+  const c = combat;
+  if (!c || !c.nearDeath) { return; }
+  const now = performance.now();
+  if (now - lastActionAt < ACTION_GAP_MS) { return; }
+  lastActionAt = now;
+  c.attemptNearDeath(choice);
+  afterAction(c);
+}
+
 /** 出手或用物之后：把新日志写进行记，同步数值，分出胜负就结束。 */
 function afterAction(c: Combat): void {
   let firstNew: number | null = null;
@@ -230,7 +249,9 @@ function finishCombat(): void {
   const c = combat;
   if (!c) { return; }
   syncCombatToInk(c);
-  setInkVar("combat_result", c.result === "win" ? "win" : "escape");
+  const result = c.result ?? "escape";
+  const deadly = c.deadly;
+  setInkVar("combat_result", result);
   combat = null;
   hud.on = false;
   // 先取走待处理交互：双击、旧回调或重复结算时这里拿到 null，直接退出。
@@ -238,11 +259,12 @@ function finishCombat(): void {
   pendingId = "";
   resume = "";
   if (!p) { return; }
-  if (c.result === "down") {
+  // 只有预先警告过的致命遭遇才进死亡结算；普通失败走预写后续。
+  if (deadly && result === "coma") {
     die();
     return;
   }
-  if (c.result === "win") {
+  if (result === "win") {
     achieve("ach_wolf_win");
     if (!game.skills.includes("langbu")) {
       game.skills.push("langbu");

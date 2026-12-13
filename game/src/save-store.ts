@@ -51,6 +51,7 @@ export type SaveData = {
   questionIds: string[];
   chapterQuestionIds: string[];
   settledEvents: string[];
+  rngState: number;
   journal?: Journal;
   pending: unknown;
   legacy?: boolean;
@@ -118,6 +119,7 @@ export function validateSave(raw: string): SlotRead {
     questionIds: Array.isArray(parsed.questionIds) ? (parsed.questionIds as string[]) : [],
     chapterQuestionIds: Array.isArray(parsed.chapterQuestionIds) ? (parsed.chapterQuestionIds as string[]) : [],
     settledEvents: Array.isArray(parsed.settledEvents) ? (parsed.settledEvents as string[]) : [],
+    rngState: Number(parsed.rngState) || 0,
     journal: parsed.journal as Journal | undefined,
     pending: parsed.pending ?? null,
     legacy: !!parsed.legacy,
@@ -217,6 +219,7 @@ export function createSaveStore(kv: KV) {
       questionIds: [],
       chapterQuestionIds: [],
       settledEvents: [],
+      rngState: 0,
       pending: old.pending ?? null,
       legacy: true,
     };

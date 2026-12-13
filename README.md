@@ -160,6 +160,7 @@ npm run dev
 | `src/economy.ts` | 地区/战乱/饥荒系数报价与回售价，报价版本复核 |
 | `src/equipment.ts` | 四槽装备引用与换装不回血 |
 | `src/survival.ts` | 寒夜/饥荒等生存实例去重 |
+| `src/progression.ts` | 师承成长：前置技能、突破冷却与重复学习 |
 | `src/combat.ts` | 战斗引擎与招式组 |
 | `src/meta.ts` | 跨周目记录：结局、成就、问题解锁、纪年 |
 | `src/save.ts` | 存档读写 |

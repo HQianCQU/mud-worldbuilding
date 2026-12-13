@@ -110,6 +110,10 @@ export type EnemyDef = {
   dmg: number;
   dmgRange: number;
   desc: string;
+  /** 只有预先警告过的致命遭遇才允许死亡。 */
+  deadly?: boolean;
+  /** 归零后的失败出口：被俘或昏迷。 */
+  failResult?: "captured" | "coma";
 };
 
 export const ENEMIES: Record<string, EnemyDef> = {
@@ -145,7 +149,7 @@ export type CombatOptions = {
   skills?: string[];
 };
 
-export type CombatResult = "win" | "escape" | "down";
+export type CombatResult = "win" | "escape" | "down" | "captured" | "coma" | "surrender";
 
 /** 可序列化的战斗中状态；存档与读档靠它恢复。 */
 export type CombatSnapshot = {
@@ -157,6 +161,8 @@ export type CombatSnapshot = {
   round: number;
   guard: boolean;
   log: string[];
+  nearDeath: boolean;
+  usedNearDeath: boolean;
 };
 
 export type Fighter = {
@@ -171,7 +177,11 @@ export type Fighter = {
 
 export class Combat {
   player: Fighter & { weapon: Weapon; skills: Skill[] };
-  enemy: Fighter & { dmg: number; dmgRange: number };
+  /** 是否已触发过濒死选择。 */
+  nearDeath = false;
+  usedNearDeath = false;
+  readonly deadly: boolean;
+  enemy: Fighter & { dmg: number; dmgRange: number; deadly?: boolean; failResult?: "captured" | "coma" };
   distance = 1;
   round = 1;
   guard = false;
@@ -192,6 +202,7 @@ export class Combat {
       skills: (opts.skills ?? []).map(id => SKILLS[id]).filter((s): s is Skill => Boolean(s)),
     };
     const def = ENEMIES[opts.enemy] ?? ENEMIES.wolf;
+    this.deadly = !!def.deadly;
     this.enemy = {
       name: def.name,
       hp: def.hp,
@@ -202,6 +213,8 @@ export class Combat {
       qi: 0,
       dmg: def.dmg,
       dmgRange: def.dmgRange,
+      deadly: def.deadly,
+      failResult: def.failResult,
     };
     this.log.push(`${def.name}拦在你面前。${def.desc}`);
   }
@@ -276,9 +289,8 @@ export class Combat {
       this.log.push("你刚一转身，它就从侧面扑上来。");
       this.enemyTurn();
       if (this.player.hp <= 0) {
-        this.player.hp = 1;
-        this.result = "down";
-        this.log.push("你眼前一黑，跪在雪里。");
+        this.handleZero();
+        return;
       }
       this.round++;
       return;
@@ -318,13 +330,49 @@ export class Combat {
     this.enemyTurn();
 
     if (this.player.hp <= 0) {
-      this.player.hp = 1;
-      this.result = "down";
-      this.log.push("你眼前一黑，跪在雪里。");
+      this.handleZero();
       return;
     }
 
     this.round++;
+  }
+
+  /** 第一次归零给一次濒死选择；第二次直接按遭遇配置收场，不循环。 */
+  private handleZero(): void {
+    if (this.usedNearDeath) {
+      this.result = this.enemy.deadly ? "coma" : this.enemy.failResult ?? "captured";
+      this.player.hp = 0;
+      this.log.push(this.result === "coma" ? "这次没有再醒来。" : "你被按在雪地里，动不了。");
+      return;
+    }
+    this.usedNearDeath = true;
+    this.nearDeath = true;
+    this.player.hp = 0;
+    this.log.push("眼前一黑。你还有一口气——撑住，还是放弃？");
+  }
+
+  /** 濒死选择：撑住掷一次，回到 1 点；放弃进入失败出口。 */
+  attemptNearDeath(choice: "hold" | "giveup"): void {
+    if (!this.nearDeath || this.result) {
+      return;
+    }
+    this.nearDeath = false;
+    if (choice === "giveup") {
+      this.result = this.enemy.failResult ?? "captured";
+      this.player.hp = 1;
+      this.log.push("你放弃了抵抗，被拖进雪里。");
+      return;
+    }
+    const ok = this.roll(20) + this.player.pin >= 12 + this.enemy.pin;
+    if (ok) {
+      this.player.hp = 1;
+      this.log.push("你撑住了。血从嘴角流下来，但你还站着。");
+      this.round++;
+      return;
+    }
+    this.result = this.enemy.failResult === "captured" ? "captured" : "coma";
+    this.player.hp = 0;
+    this.log.push("你没撑住。");
   }
 
   private afterPlayerAction(): void {
@@ -335,9 +383,7 @@ export class Combat {
     }
     this.enemyTurn();
     if (this.player.hp <= 0) {
-      this.player.hp = 1;
-      this.result = "down";
-      this.log.push("你眼前一黑，跪在雪里。");
+      this.handleZero();
       return;
     }
     this.round++;
@@ -399,6 +445,8 @@ export class Combat {
       round: this.round,
       guard: this.guard,
       log: [...this.log],
+      nearDeath: this.nearDeath,
+      usedNearDeath: this.usedNearDeath,
     };
   }
 
@@ -411,11 +459,9 @@ export class Combat {
     this.round = s.round;
     this.guard = s.guard;
     this.log = [...s.log];
+    this.nearDeath = !!s.nearDeath;
+    this.usedNearDeath = !!s.usedNearDeath;
     if (this.enemy.hp <= 0) { this.result = "win"; }
-    if (this.player.hp <= 0) {
-      this.player.hp = 1;
-      this.result = "down";
-    }
   }
 
   escape(): void {
@@ -434,6 +480,9 @@ export class Combat {
   }
 
   private enemyTurn(): void {
+    if (this.result || this.nearDeath) {
+      return;
+    }
     if (this.distance >= 2) {
       if (this.roll(100) <= 40) {
         this.distance = 1;

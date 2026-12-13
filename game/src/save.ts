@@ -1,5 +1,6 @@
 import { now } from "./clock";
 import { newJournal } from "./journal";
+import { getRngState, setRngState } from "./random";
 import { createSaveStore, type SaveData, type SlotId, type SlotInfo } from "./save-store";
 import { game, inkChanged } from "./state.svelte";
 import { CONTENT_VERSION, getPending, restorePending, syncTimeToInk } from "./story";
@@ -51,6 +52,7 @@ export function buildSave(): SaveData | null {
     questionIds: [...game.questionIds],
     chapterQuestionIds: [...game.chapterQuestionIds],
     settledEvents: [...game.settledEvents],
+    rngState: getRngState(),
     journal: JSON.parse(JSON.stringify(game.journal)),
     pending: getPending(),
   };
@@ -90,6 +92,7 @@ export function applySave(data: SaveData): void {
     charm: eq.charm ?? "",
   };
   game.settledEvents = Array.isArray(data.settledEvents) ? [...data.settledEvents] : [];
+  setRngState(Number(data.rngState) || 0);
   game.originId = String(data.originId ?? "");
   game.questionIds = Array.isArray(data.questionIds) ? [...data.questionIds] : [];
   game.chapterQuestionIds = Array.isArray(data.chapterQuestionIds) ? [...data.chapterQuestionIds] : [];
