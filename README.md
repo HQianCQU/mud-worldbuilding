@@ -124,16 +124,12 @@ npm run dev
 | `game/src/achievements.ts` | 成就与结局册 |
 | `game/src/glossary.ts` | 名词解释 |
 | `game/src/codex.ts` | 册·抄本：原文、今译、批注与相关人物 |
-| `game/scripts/inline.mjs` | 把构建产物打成单文件分享版 |
 
-### 分享版（单文件）
+### 部署（GitHub Pages）
 
-```bash
-cd game
-npm run build:single
-```
+推送到 `main` 且改动了 `game/` 时，[.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) 会自动构建并发布，地址为 <https://hqiancqu.github.io/mud-worldbuilding/>。存档保存在各自浏览器里。
 
-产物 `game/dist-single/index.html` 是单文件，不需要服务器，直接发给别人用浏览器打开即可（存档保存在各自设备上）。
+首次使用需在仓库 Settings → Pages → Source 选 **GitHub Actions**。也可以在 Actions 页手动运行这个工作流。
 
 ## 下一步
 
