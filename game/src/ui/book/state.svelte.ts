@@ -1,5 +1,9 @@
+import { XIANGZHONG } from "../../data/identity";
 import { profileKey, type quote, readProfile, redeem } from "../../guidance";
+import { loadMeta, unlockAchievement } from "../../meta";
+import { awardPoints, earnedPointSources, migrateLegacyGrants, syncIdentity } from "../../rewards";
 import { game } from "../../state.svelte";
+import { getDay } from "../../time";
 import { page, toast } from "../page.svelte";
 
 export type BookTab = "map" | "codex" | "people" | "chron" | "guide";
@@ -55,6 +59,35 @@ export function hint(id: string, message: string, visible: () => boolean) {
       }
     });
   });
+}
+
+/** 打开成就册前同步：发点、写亲历/证物、更新三态与报价。 */
+export function syncRewards(): void {
+  const current = readProfile(localStorage);
+  const meta = loadMeta();
+  const earned = earnedPointSources(meta);
+  let q = migrateLegacyGrants(current.qualifications, earned);
+  q = awardPoints(q, earned).q;
+
+  const evidence = game.inventory.map(i => i.id);
+  const witnessed: string[] = [];
+  // 香会线的亲历条件要等第二、三章内容接入后才有真实标记；
+  // 这里先把已实装的去处条件记上。
+  if (game.story) {
+    const route = String(game.story.variablesState["route"] ?? "");
+    if (route === "流民" || route === "守烽") {
+      witnessed.push("xiang_ending");
+    }
+  }
+  const synced = syncIdentity(q, XIANGZHONG, { witnessed, evidence });
+  q = synced.q;
+  if (synced.becameVisible) {
+    unlockAchievement(XIANGZHONG.achievementId);
+  }
+  if (q.version !== current.qualifications.version) {
+    profile.qualifications = q;
+    persist();
+  }
 }
 
 export function confirmIdentity(offer: ReturnType<typeof quote>) {

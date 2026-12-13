@@ -6,7 +6,7 @@ import { addItem } from "../../inventory";
 import { loadMeta, type Meta } from "../../meta";
 import { game } from "../../state.svelte";
 import { jumpTo, resolvePending } from "../../story";
-import { hint, persist, profile } from "../book/state.svelte";
+import { hint, persist, profile, syncRewards } from "../book/state.svelte";
 import { toast } from "../page.svelte";
 
 // 三个弹层的开关与内容：名词解释（抄本人物卡也借用它）、结局与成就、货郎
@@ -41,6 +41,7 @@ export const achievements = $state({ open: false, meta: null as Meta | null });
 
 /** 打开时读一次跨周目记录。 */
 export function openAchievements(): void {
+  syncRewards();
   achievements.meta = loadMeta();
   achievements.open = true;
 }

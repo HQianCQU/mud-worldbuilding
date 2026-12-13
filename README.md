@@ -161,6 +161,7 @@ npm run dev
 | `src/equipment.ts` | 四槽装备引用与换装不回血 |
 | `src/survival.ts` | 寒夜/饥荒等生存实例去重 |
 | `src/progression.ts` | 师承成长：前置技能、突破冷却与重复学习 |
+| `src/rewards.ts` | 成就点数发放、旧档迁移与身份三态同步 |
 | `src/combat.ts` | 战斗引擎与招式组 |
 | `src/meta.ts` | 跨周目记录：结局、成就、问题解锁、纪年 |
 | `src/save.ts` | 存档读写 |

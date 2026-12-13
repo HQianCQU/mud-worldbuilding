@@ -15,17 +15,26 @@ export type Profile = {
 export const profileKey = "duantianlu.guide.v1";
 export function readProfile(storage: Pick<Storage, "getItem">): Profile {
   let p: Partial<Profile> = {};
+  const raw = storage.getItem(profileKey);
+  const existed = raw !== null;
   try {
-    p = JSON.parse(storage.getItem(profileKey) ?? "{}") ?? {};
+    p = JSON.parse(raw ?? "{}") ?? {};
   } catch {
     p = {};
   }
+  const q = p.qualifications;
+  const valid = q && Array.isArray(q.identities) && Array.isArray(q.unlocked)
+    && Number.isSafeInteger(q.balance) && Number.isSafeInteger(q.version);
+  const qualifications: Qualifications = valid
+    ? {
+      ...q,
+      granted: Array.isArray(q.granted) ? q.granted : [],
+      // 旧档没有点水流：只登记已达成的来源，不补发点数。
+      legacyPoints: existed && !Array.isArray(q.granted),
+    }
+    : { version: 0, balance: 0, unlocked: [], identities: [], granted: [], legacyPoints: false };
   return {
-    qualifications:
-      p.qualifications && Array.isArray(p.qualifications.identities) && Array.isArray(p.qualifications.unlocked)
-        && Number.isSafeInteger(p.qualifications.balance) && Number.isSafeInteger(p.qualifications.version)
-        ? p.qualifications
-        : { version: 0, balance: 0, unlocked: [], identities: [] },
+    qualifications,
     prefs: { ...defaults(), ...p.prefs },
     seenHints: Array.isArray(p.seenHints) ? p.seenHints : [],
     read: Array.isArray(p.read) ? p.read : [],
@@ -70,7 +79,16 @@ export type Identity = {
   visible: boolean;
   requirements: { id: string; hint: string; cost: number; met: boolean }[];
 };
-export type Qualifications = { version: number; balance: number; unlocked: string[]; identities: Identity[] };
+export type Qualifications = {
+  version: number;
+  balance: number;
+  unlocked: string[];
+  identities: Identity[];
+  /** 已经发过点的来源，防止重复发放。 */
+  granted: string[];
+  /** 旧档迁移标记：只登记来源，不补发点数。 */
+  legacyPoints?: boolean;
+};
 export function quote(q: Qualifications, id: string) {
   const identity = q.identities.find(i => i.id === id);
   if (!identity?.visible || q.unlocked.includes(id)) { return null; }
