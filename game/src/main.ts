@@ -4,8 +4,45 @@ import inkSource from '../content/prologue.ink?raw'
 import { GLOSSARY } from './glossary'
 import { Combat, WEAPONS } from './combat'
 import { BASE_ATTRS, ORIGINS, pickQuestions, feedbackLine, type AttrKey, type Deltas, type Origin, type Question } from './questions'
+import { ORIGIN_SKILL, SKILLS } from './skills'
+import { ENDINGS, ACHIEVEMENTS } from './achievements'
 
 const SAVE_KEY = 'duantianlu.save.v1'
+const META_KEY = 'duantianlu.meta.v1'
+
+type Meta = { unlockedQuestions: string[]; endings: string[]; achievements: string[] }
+
+function loadMeta(): Meta {
+  try {
+    const raw = JSON.parse(localStorage.getItem(META_KEY) ?? '{}')
+    return {
+      unlockedQuestions: Array.isArray(raw.unlockedQuestions) ? raw.unlockedQuestions : [],
+      endings: Array.isArray(raw.endings) ? raw.endings : [],
+      achievements: Array.isArray(raw.achievements) ? raw.achievements : []
+    }
+  } catch {
+    return { unlockedQuestions: [], endings: [], achievements: [] }
+  }
+}
+
+function saveMeta(meta: Meta): void {
+  localStorage.setItem(META_KEY, JSON.stringify(meta))
+}
+
+function markAchievement(id: string): void {
+  const meta = loadMeta()
+  if (meta.achievements.includes(id)) return
+  meta.achievements.push(id)
+  saveMeta(meta)
+  const def = ACHIEVEMENTS.find(a => a.id === id)
+  if (def) toast(`成就：${def.name}`)
+}
+
+const ENDING_BY_ROUTE: Record<string, string> = {
+  '守烽': 'end_shoufeng',
+  '流民': 'end_liumin',
+  '南下': 'end_nanxia'
+}
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
@@ -23,7 +60,10 @@ const ui = {
   btnStart: byId<HTMLButtonElement>('btnStart'),
   btnContinue: byId<HTMLButtonElement>('btnContinue'),
   btnSheet: byId<HTMLButtonElement>('btnSheet'),
+  btnCollection: byId<HTMLButtonElement>('btnCollection'),
+  sheetTitle: byId<HTMLElement>('sheetTitle'),
   cover: byId<HTMLElement>('cover'),
+  coverMeta: byId<HTMLElement>('coverMeta'),
   setup: byId<HTMLElement>('setup'),
   setupProgress: byId<HTMLElement>('setupProgress'),
   setupText: byId<HTMLElement>('setupText'),
@@ -46,6 +86,8 @@ let combat: Combat | null = null
 let awaitingCombat = false
 let pendingEnemy = 'wolf'
 let combatLogCursor = 0
+let skills: string[] = []
+let wolfWon = false
 
 type Stats = { hp: number; qi: number; st: number }
 let lastStats: Stats = { hp: 42, qi: 3, st: 6 }
@@ -91,10 +133,15 @@ function openSheet(): void {
   const w = WEAPONS[weapon] ?? WEAPONS.dao
   const echoIron = Boolean(story.variablesState['echo_iron'])
   const echoOld = Boolean(story.variablesState['echo_old'])
+  ui.sheetTitle.textContent = '人物志'
   ui.sheetBody.innerHTML = `
     <div class="sheet-sec">
       <div class="sheet-h">出身</div>
       <p>${yinji} · ${w.name} · ${armor} · ${pin} 品</p>
+    </div>
+    <div class="sheet-sec">
+      <div class="sheet-h">会的东西</div>
+      <p>${skills.map(id => SKILLS[id]?.name).filter(Boolean).join(' · ') || '还没有学什么。'}</p>
     </div>
     <div class="sheet-sec">
       <div class="sheet-h">性情</div>
@@ -122,10 +169,41 @@ function closeSheet(): void {
   ui.sheetModal.setAttribute('aria-hidden', 'true')
 }
 
+function openAchievements(): void {
+  const meta = loadMeta()
+  const endingsHtml = ENDINGS.map(e => {
+    const got = meta.endings.includes(e.id)
+    return `<div class="ach-row ${got ? 'got' : ''}">
+      <div class="ach-head"><span>${got ? e.name : '？？？'}</span><em>${got ? '已达成' : e.implemented ? '未达成' : '未实装'}</em></div>
+      <p>${e.desc}</p>
+      <p class="ach-reward">奖励：${e.rewards.join('；')}</p>
+    </div>`
+  }).join('')
+  const achHtml = ACHIEVEMENTS.map(a => {
+    const got = meta.achievements.includes(a.id)
+    return `<div class="ach-row ${got ? 'got' : ''}">
+      <div class="ach-head"><span>${got ? a.name : '？？？'}</span><em>${got ? '已达成' : '未达成'}</em></div>
+      <p>${a.desc}</p>
+    </div>`
+  }).join('')
+  ui.sheetTitle.textContent = '结局与成就'
+  ui.sheetBody.innerHTML = `
+    <div class="sheet-sec"><div class="sheet-h">结局</div>${endingsHtml}</div>
+    <div class="sheet-sec"><div class="sheet-h">成就</div>${achHtml}</div>
+    <p class="sheet-note">结局奖励写在每一条下面；达成后，下一次开局会多一个问题。</p>
+  `
+  ui.sheetModal.classList.add('on')
+  ui.sheetModal.setAttribute('aria-hidden', 'false')
+}
+
 function showCover(): void {
   ui.setup.classList.add('off')
   ui.cover.classList.remove('off')
   ui.btnContinue.style.display = localStorage.getItem(SAVE_KEY) ? '' : 'none'
+  const meta = loadMeta()
+  ui.coverMeta.textContent = meta.unlockedQuestions.length
+    ? `已记住 ${meta.unlockedQuestions.length} 个问题`
+    : ''
 }
 
 function hideCover(): void {
@@ -159,11 +237,12 @@ function startSetup(): void {
   setupSteps = [
     { kind: 'intro' },
     { kind: 'origin' },
-    ...pickQuestions(3).map(q => ({ kind: 'q' as const, q }))
+    ...pickQuestions(3, 'global', loadMeta().unlockedQuestions).map(q => ({ kind: 'q' as const, q }))
   ]
   setupIndex = 0
   setupAttrs = { ...BASE_ATTRS }
   setupOrigin = null
+  skills = []
   ui.setup.classList.remove('off')
   renderSetupStep()
 }
@@ -242,6 +321,9 @@ function finishSetup(): void {
       story.variablesState['weapon'] = setupOrigin.weapon
       story.variablesState['armor'] = setupOrigin.armor
       story.variablesState['pin'] = setupOrigin.pin
+      const startSkill = ORIGIN_SKILL[setupOrigin.id]
+      skills = startSkill ? [startSkill] : []
+      if (setupAttrs.yi >= 6) skills.push('shiting')
     }
     next()
   } catch (e) {
@@ -259,6 +341,7 @@ function compile(): void {
   combat = null
   awaitingCombat = false
   combatLogCursor = 0
+  wolfWon = false
   ui.combat.classList.remove('on')
   ui.story.innerHTML = ''
   ui.choices.innerHTML = ''
@@ -425,6 +508,21 @@ function renderCombatMoves(): void {
     b.addEventListener('click', () => doCombatMove(m.id))
     ui.choices.appendChild(b)
   }
+
+  for (const s of combat.skills()) {
+    const b = document.createElement('button')
+    b.className = 'choice move skill'
+    const label = document.createElement('span')
+    label.textContent = `技 · ${s.name}`
+    const hint = document.createElement('small')
+    const okRange = combat.distance >= s.minRange && combat.distance <= s.maxRange
+    const okQi = combat.player.qi >= s.costQi
+    hint.textContent = `${s.desc} · 内息 ${s.costQi}${okRange ? '' : ' · 距离不符'}${okQi ? '' : ' · 内息不足'}`
+    b.append(label, hint)
+    if (!okRange || !okQi) b.disabled = true
+    b.addEventListener('click', () => doCombatMove('skill:' + s.id))
+    ui.choices.appendChild(b)
+  }
 }
 
 function startCombat(): void {
@@ -435,7 +533,7 @@ function startCombat(): void {
   const armor = String(story.variablesState['armor'] ?? '布衣')
   const st = num('st')
   const qi = num('qi')
-  combat = new Combat({ hp, maxHp: maxhp, pin, weapon, armorName: armor, st, qi, enemy: pendingEnemy })
+  combat = new Combat({ hp, maxHp: maxhp, pin, weapon, armorName: armor, st, qi, enemy: pendingEnemy, skills })
   const w = WEAPONS[weapon] ?? WEAPONS.dao
   pushParagraph(`〔兵器：${w.name} · 护具：${armor} · 品级：${pin} 品〕`)
   let firstLog: HTMLElement | null = null
@@ -477,6 +575,15 @@ function finishCombat(): void {
   if (!c) return
   syncCombatToInk(c)
   story.variablesState['combat_result'] = c.result === 'win' ? 'win' : 'escape'
+  if (c.result === 'win') {
+    wolfWon = true
+    markAchievement('ach_wolf_win')
+    if (!skills.includes('langbu')) {
+      skills.push('langbu')
+      pushParagraph('你从这场搏斗里学会了一式：狼步。')
+      markAchievement('ach_learn_skill')
+    }
+  }
   combat = null
   combatOn = false
   ui.combat.classList.remove('on')
@@ -542,6 +649,27 @@ function renderChoices(): void {
 function renderEnd(): void {
   const route = String(story?.variablesState?.['route'] ?? '')
   const echoIron = Boolean(story?.variablesState?.['echo_iron'])
+  const endingId = ENDING_BY_ROUTE[route]
+  const meta = loadMeta()
+  let unlockedNow = false
+  let newAchievement = false
+  if (endingId && !meta.endings.includes(endingId)) {
+    meta.endings.push(endingId)
+    newAchievement = true
+  }
+  if (echoIron && !meta.achievements.includes('ach_echo_iron')) {
+    meta.achievements.push('ach_echo_iron')
+    newAchievement = true
+  }
+  if (endingId && !meta.unlockedQuestions.includes(endingId)) {
+    meta.unlockedQuestions.push(endingId)
+    unlockedNow = true
+    if (!meta.achievements.includes('ach_unlock_q')) {
+      meta.achievements.push('ach_unlock_q')
+      newAchievement = true
+    }
+  }
+  saveMeta(meta)
   const card = document.createElement('div')
   card.className = 'endcard'
   card.innerHTML = `
@@ -554,7 +682,9 @@ function renderEnd(): void {
       ${sheetRow('执念', num('zhinan'))}
     </div>
     <p class="ec-hint">${echoIron ? '未解之事：墙根下那三根铁柱。' : '未解之事：你还没有碰到什么非追不可的东西。'}</p>
+    ${unlockedNow ? '<p class="ec-hint ec-unlock">周目记忆：你多记住了一个问题。下次开局，它可能被问到。</p>' : ''}
     <p class="ec-hint">M1 垂直切片到此为止。第一章等待接入。</p>
+    <p class="ec-hint">已记录结局 ${meta.endings.length} / ${ENDINGS.length} · 成就 ${meta.achievements.length} / ${ACHIEVEMENTS.length}</p>
     <div class="ec-actions">
       <button class="btn primary" id="btnRestart">重新开始</button>
       <button class="btn" id="btnToCover">回到封面</button>
@@ -562,6 +692,7 @@ function renderEnd(): void {
   `
   ui.choices.appendChild(card)
   ui.choices.classList.add('end')
+  if (newAchievement) toast('成就已记录')
   byId<HTMLButtonElement>('btnRestart').addEventListener('click', startSetup)
   byId<HTMLButtonElement>('btnToCover').addEventListener('click', () => {
     story = null
@@ -594,7 +725,7 @@ function next(): void {
 
 function save(): void {
   if (!story) return
-  localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, ink: story.state.ToJson(), day, ended, at: Date.now() }))
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, ink: story.state.ToJson(), day, ended, skills, at: Date.now() }))
   toast('已存档')
 }
 
@@ -611,6 +742,7 @@ function load(): void {
     story.state.LoadJson(data.ink)
     day = data.day ?? 1
     ended = !!data.ended
+    skills = Array.isArray(data.skills) ? data.skills : []
     lastStats = currentStats()
     ui.story.innerHTML = ''
     pushParagraph('（读取存档）')
@@ -631,6 +763,7 @@ function boot(): void {
     load()
   })
   ui.btnSheet.addEventListener('click', openSheet)
+  ui.btnCollection.addEventListener('click', openAchievements)
   byId<HTMLElement>('sheetBg').addEventListener('click', closeSheet)
   byId<HTMLElement>('sheetClose').addEventListener('click', closeSheet)
 

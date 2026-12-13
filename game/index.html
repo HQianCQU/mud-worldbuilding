@@ -17,9 +17,11 @@
         <div class="cv-actions">
           <button class="btn primary" id="btnStart">开始新局</button>
           <button class="btn" id="btnContinue">继续上次</button>
+          <button class="btn" id="btnCollection">结局与成就</button>
         </div>
         <p class="cv-note">提示：选项会改变你看到的东西；金色词可以点开解释。</p>
         <p class="cv-ver">测试内容约 10 分钟 · 建议打开声音之外的注意力</p>
+        <p class="cv-meta" id="coverMeta"></p>
       </div>
     </section>
 
@@ -74,7 +76,7 @@
       <div class="modal-bg" id="sheetBg"></div>
       <div class="modal-card sheet-card" role="dialog" aria-modal="true" aria-label="人物志">
         <button class="modal-x" id="sheetClose" aria-label="关闭">×</button>
-        <h3 class="pm-name">人物志</h3>
+        <h3 class="pm-name" id="sheetTitle">人物志</h3>
         <div class="sheet-body" id="sheetBody"></div>
       </div>
     </div>

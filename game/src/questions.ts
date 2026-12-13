@@ -58,14 +58,18 @@ export type QuestionOption = {
 
 export type Question = {
   id: string
+  /** 'global' 为全局开局题；'ch1'、'ch2' 等为对应章节开头题 */
+  chapter: string
   theme: string
   text: string
+  /** 需要某个结局解锁，填结局 id；不填则默认可见 */
+  unlock?: string
   options: QuestionOption[]
 }
 
-export const QUESTIONS: Question[] = [
+const GLOBAL_QUESTIONS: Question[] = [
   {
-    id: 'q_night_guest', theme: '恻隐',
+    id: 'q_night_guest', chapter: 'global', theme: '恻隐',
     text: '雪夜，有人敲门求宿。门一开，风就会灌进来。',
     options: [
       { text: '开门收留', deltas: { huiyin: 2, danqi: -1 }, feedback: '你把门打开了。雪灌进来，但人进来了。' },
@@ -74,7 +78,7 @@ export const QUESTIONS: Question[] = [
     ]
   },
   {
-    id: 'q_food', theme: '分配',
+    id: 'q_food', chapter: 'global', theme: '分配',
     text: '只剩一袋粮，四个人吃。',
     options: [
       { text: '平分', deltas: { huiyin: 2, shigu: -1 }, feedback: '四个人都活着，但明天谁都走不快。' },
@@ -83,7 +87,7 @@ export const QUESTIONS: Question[] = [
     ]
   },
   {
-    id: 'q_liar', theme: '识人',
+    id: 'q_liar', chapter: 'global', theme: '识人',
     text: '有个人在说谎。你看出来了。',
     options: [
       { text: '当场揭穿', deltas: { danqi: 2, shigu: -1 }, feedback: '他脸红了，周围的人却开始防着你。' },
@@ -92,7 +96,7 @@ export const QUESTIONS: Question[] = [
     ]
   },
   {
-    id: 'q_book', theme: '古说',
+    id: 'q_book', chapter: 'global', theme: '古说',
     text: '有人塞给你一卷旧书，说“看了会倒霉”。',
     options: [
       { text: '留着读', deltas: { xin: 2, zhinan: 1 }, feedback: '你读到半夜。有些字不认识，但句子记住了。' },
@@ -101,7 +105,7 @@ export const QUESTIONS: Question[] = [
     ]
   },
   {
-    id: 'q_shortcut', theme: '冒险',
+    id: 'q_shortcut', chapter: 'global', theme: '冒险',
     text: '面前有两条路：山路近，官道远。',
     options: [
       { text: '走山路', deltas: { danqi: 2 }, feedback: '山里很静。静得能听见自己的心跳。' },
@@ -110,7 +114,7 @@ export const QUESTIONS: Question[] = [
     ]
   },
   {
-    id: 'q_order', theme: '服从',
+    id: 'q_order', chapter: 'global', theme: '服从',
     text: '队主下令：把城下那几个人赶走。',
     options: [
       { text: '照办', deltas: { shigu: 2, danqi: -1 }, feedback: '你照做了，动作很轻。没人夸你，也没人骂你。' },
@@ -119,7 +123,7 @@ export const QUESTIONS: Question[] = [
     ]
   },
   {
-    id: 'q_secret', theme: '猜忌',
+    id: 'q_secret', chapter: 'global', theme: '猜忌',
     text: '同伴藏了一样东西，不想让你看见。',
     options: [
       { text: '直接问', deltas: { danqi: 1, caiji: 2 }, feedback: '他愣了一下，说是干粮。你没信，他也没再解释。' },
@@ -128,7 +132,7 @@ export const QUESTIONS: Question[] = [
     ]
   },
   {
-    id: 'q_strange', theme: '执念',
+    id: 'q_strange', chapter: 'global', theme: '执念',
     text: '夜里，你看见远处有光。光不在任何一户人家里。',
     options: [
       { text: '走近看', deltas: { zhinan: 2, danqi: 1 }, feedback: '你走了很久。光一直不远不近，像在等你。' },
@@ -137,7 +141,7 @@ export const QUESTIONS: Question[] = [
     ]
   },
   {
-    id: 'q_money', theme: '取舍',
+    id: 'q_money', chapter: 'global', theme: '取舍',
     text: '有人给你钱，让你替他带一句话。',
     options: [
       { text: '收钱办事', deltas: { shigu: 2, xin: -1 }, feedback: '话带到了。你不知道那句话会害了谁。' },
@@ -146,7 +150,7 @@ export const QUESTIONS: Question[] = [
     ]
   },
   {
-    id: 'q_walk', theme: '胆气',
+    id: 'q_walk', chapter: 'global', theme: '胆气',
     text: '天黑了，前路还有十里。',
     options: [
       { text: '提灯走', deltas: { danqi: 2, yi: -1 }, feedback: '灯光照出去十步。你只看十步，也够了。' },
@@ -155,6 +159,77 @@ export const QUESTIONS: Question[] = [
     ]
   }
 ]
+
+const CHAPTER_QUESTIONS: Question[] = [
+  {
+    id: 'q_ch1_night', chapter: 'ch1', theme: '城防',
+    text: '城破前一夜，你只有时间做一件事。',
+    options: [
+      { text: '搬粮进城', deltas: { shigu: 2, danqi: 1 }, feedback: '你搬了半宿。手磨破了，粮保住了。' },
+      { text: '把家人送出城', deltas: { huiyin: 2, shigu: -1 }, feedback: '你把他们送到城门，看着他们走远。' },
+      { text: '上城头看一眼', deltas: { danqi: 1, zhinan: 1 }, feedback: '你看见城外的火，比你以为的近。' }
+    ]
+  },
+  {
+    id: 'q_ch1_grain', chapter: 'ch1', theme: '军府',
+    text: '军需官看了你一眼，说粮不够。',
+    options: [
+      { text: '塞钱', deltas: { shigu: 2, xin: -1 }, feedback: '钱递过去，数字就变了。' },
+      { text: '据理力争', deltas: { danqi: 2, shigu: -1 }, feedback: '你争到了粮，也争到了一个记住你名字的人。' },
+      { text: '把自己的那份让出去', deltas: { huiyin: 2, danqi: -1 }, feedback: '你饿了一夜。有人看见了，没说话。' }
+    ]
+  },
+  {
+    id: 'q_ch1_thief', chapter: 'ch1', theme: '流民',
+    text: '流民队里有人偷粮，被抓住了。',
+    options: [
+      { text: '按规矩处置', deltas: { shigu: 2, caiji: 1 }, feedback: '队伍安静下来。没有人再敢多看粮袋一眼。' },
+      { text: '放他走', deltas: { huiyin: 2, shigu: -1 }, feedback: '他磕了个头，消失在夜里。你不确定他会不会回来。' },
+      { text: '问清楚再定', deltas: { yi: 2 }, feedback: '他说是为了孩子。你去看了，是真的。' }
+    ]
+  },
+  {
+    id: 'q_ch1_offer', chapter: 'ch1', theme: '投靠',
+    text: '有人劝你投靠一方势力，说能保你活命。',
+    options: [
+      { text: '答应', deltas: { shigu: 2 }, feedback: '你有了靠山，也有了一根绳子。' },
+      { text: '先问条件', deltas: { yi: 2, shigu: 1 }, feedback: '条件问清楚了，你反而更犹豫。' },
+      { text: '拒绝', deltas: { danqi: 2, caiji: -1 }, feedback: '他耸耸肩走了。你知道自己会后悔，但暂时不。' }
+    ]
+  }
+]
+
+const UNLOCK_QUESTIONS: Question[] = [
+  {
+    id: 'q_unlock_shoufeng', chapter: 'global', theme: '守', unlock: 'end_shoufeng',
+    text: '有人要离开烽燧，问你要不要一起走。',
+    options: [
+      { text: '留下', deltas: { xin: 2, zhinan: 1 }, feedback: '你留下了。这一夜以后，你会常常想起这个选择。' },
+      { text: '一起走', deltas: { shigu: 2 }, feedback: '你走了。回头的时候，烽燧已经看不见了。' },
+      { text: '送他到城门', deltas: { huiyin: 2 }, feedback: '你送到城门。他说了声谢，没有回头。' }
+    ]
+  },
+  {
+    id: 'q_unlock_liumin', chapter: 'global', theme: '带头', unlock: 'end_liumin',
+    text: '流民要你带头去抢一座坞堡。',
+    options: [
+      { text: '带头去', deltas: { danqi: 2, caiji: 1 }, feedback: '你走在最前面。身后的人跟着，像跟着一面旗。' },
+      { text: '劝他们绕路', deltas: { shigu: 2, huiyin: -1 }, feedback: '你说服了大部分人。少数人走了，再没回来。' },
+      { text: '自己去谈', deltas: { xin: 2, danqi: 1 }, feedback: '你一个人进了坞堡。门在你身后关上了。' }
+    ]
+  },
+  {
+    id: 'q_unlock_nanxia', chapter: 'global', theme: '书信', unlock: 'end_nanxia',
+    text: '路上捡到一封没写完的信。',
+    options: [
+      { text: '收起来', deltas: { zhinan: 2 }, feedback: '你把信收好。以后你还会再读它。' },
+      { text: '找人问', deltas: { yi: 2, shigu: 1 }, feedback: '问了三个人，得到三种说法。' },
+      { text: '烧了', deltas: { shigu: 2, xin: -1 }, feedback: '信烧了。灰被风吹向南方。' }
+    ]
+  }
+]
+
+export const QUESTIONS: Question[] = [...GLOBAL_QUESTIONS, ...CHAPTER_QUESTIONS, ...UNLOCK_QUESTIONS]
 
 export function shuffle<T>(list: T[]): T[] {
   const arr = [...list]
@@ -165,16 +240,21 @@ export function shuffle<T>(list: T[]): T[] {
   return arr
 }
 
-export function pickQuestions(count: number): Question[] {
+export function pickQuestions(count: number, chapter = 'global', unlocked: string[] = []): Question[] {
+  const pool = QUESTIONS.filter(q => q.chapter === chapter && (!q.unlock || unlocked.includes(q.unlock)))
   const picked: Question[] = []
   const usedThemes = new Set<string>()
-  for (const q of shuffle(QUESTIONS)) {
+  for (const q of shuffle(pool)) {
     if (usedThemes.has(q.theme)) continue
     picked.push(q)
     usedThemes.add(q.theme)
     if (picked.length >= count) break
   }
   return picked
+}
+
+export function pickChapterQuestion(chapterId: string, unlocked: string[] = []): Question | null {
+  return pickQuestions(1, chapterId, unlocked)[0] ?? null
 }
 
 export function feedbackLine(deltas: Deltas): string {

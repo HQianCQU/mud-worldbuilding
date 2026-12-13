@@ -1,3 +1,5 @@
+import { SKILLS, type Skill } from './skills'
+
 export type WeaponId = 'dao' | 'gong' | 'jian' | 'shuo' | 'gun' | 'quan'
 
 export type MoveFx = 'guard' | 'step' | 'escape'
@@ -107,6 +109,7 @@ export type CombatOptions = {
   st: number
   qi: number
   enemy: string
+  skills?: string[]
 }
 
 export type CombatResult = 'win' | 'escape' | 'down'
@@ -122,7 +125,7 @@ export type Fighter = {
 }
 
 export class Combat {
-  player: Fighter & { weapon: Weapon }
+  player: Fighter & { weapon: Weapon; skills: Skill[] }
   enemy: Fighter & { dmg: number; dmgRange: number }
   distance = 1
   round = 1
@@ -134,7 +137,8 @@ export class Combat {
     const weapon = WEAPONS[opts.weapon] ?? WEAPONS.dao
     this.player = {
       name: '你', hp: opts.hp, maxHp: opts.maxHp, pin: opts.pin,
-      armor: ARMORS[opts.armorName] ?? 0, st: opts.st, qi: opts.qi, weapon
+      armor: ARMORS[opts.armorName] ?? 0, st: opts.st, qi: opts.qi, weapon,
+      skills: (opts.skills ?? []).map(id => SKILLS[id]).filter((s): s is Skill => Boolean(s))
     }
     const def = ENEMIES[opts.enemy] ?? ENEMIES.wolf
     this.enemy = {
@@ -163,8 +167,16 @@ export class Combat {
     return this.distance >= m.minRange && this.distance <= m.maxRange
   }
 
+  skills(): Skill[] {
+    return this.player.skills
+  }
+
   act(id: string): void {
     if (this.result) return
+    if (id.startsWith('skill:')) {
+      this.useSkill(id.slice(6))
+      return
+    }
     const move = this.moves().find(m => m.id === id)
     if (!move) return
     if (!this.canUse(move)) {
@@ -233,6 +245,65 @@ export class Combat {
     }
 
     this.round++
+  }
+
+  private afterPlayerAction(): void {
+    if (this.enemy.hp <= 0) {
+      this.result = 'win'
+      this.log.push(`${this.enemy.name}倒了下去。`)
+      return
+    }
+    this.enemyTurn()
+    if (this.player.hp <= 0) {
+      this.player.hp = 1
+      this.result = 'down'
+      this.log.push('你眼前一黑，跪在雪里。')
+      return
+    }
+    this.round++
+  }
+
+  private rangeOk(minRange: number, maxRange: number): boolean {
+    return this.distance >= minRange && this.distance <= maxRange
+  }
+
+  private useSkill(skillId: string): void {
+    if (this.result) return
+    const skill = this.player.skills.find(s => s.id === skillId)
+    if (!skill) return
+    if (!this.rangeOk(skill.minRange, skill.maxRange)) {
+      this.log.push('距离不对，这一式使不出来。')
+      return
+    }
+    if (this.player.qi < skill.costQi) {
+      this.log.push('内息不够。')
+      return
+    }
+
+    this.player.qi -= skill.costQi
+    this.guard = false
+
+    if (skill.effect === 'dodge') {
+      this.guard = true
+      this.distance = Math.min(2, this.distance + 1)
+      this.log.push(`你使出「${skill.name}」：侧身让开，${this.rangeName()}。`)
+    } else {
+      const hits = skill.effect === 'multi' ? (skill.hits ?? 2) : 1
+      for (let h = 0; h < hits; h++) {
+        const hit = this.roll(20) + this.player.pin + (skill.acc ?? 0) >= 12 + this.enemy.pin
+        if (!hit) {
+          this.log.push(`「${skill.name}」${hits > 1 ? `第 ${h + 1} 击` : ''}落空。`)
+          continue
+        }
+        const dmg = Math.max(1, Math.round(
+          this.player.weapon.base * skill.power + this.player.pin / 2 - this.enemy.armor
+        ))
+        this.enemy.hp = Math.max(0, this.enemy.hp - dmg)
+        this.log.push(`「${skill.name}」命中，造成 ${dmg} 点伤害。`)
+      }
+    }
+
+    this.afterPlayerAction()
   }
 
   escape(): void {
