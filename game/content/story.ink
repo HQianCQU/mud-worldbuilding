@@ -92,7 +92,7 @@ VAR guard_result = ""
 烽燧上只剩你们四个：你，阿六敦，队主斛律伏连，还有一个总在咳嗽的老卒。
 火盆里的炭烧到发白，谁也没说话。城下的雪很厚，厚得听不见脚步声。
 只有风穿过箭孔，发出低低的哨音。
-* [侧耳听]
+* 侧耳听 # echo:你没有立刻出声，把呼吸放轻，等墙里的声音再说一遍。
     ~ yi = yi + 1
     墙里有人数数。一、二、三……数到七，停了。过一会儿，又从头数。
     你听了很久，直到更鼓敲过三更。
@@ -103,12 +103,12 @@ VAR guard_result = ""
     「往年数到七就停。今年没停。」他把耳朵从砖上挪开，鬓边一片白霜。
     老卒咳了两声，没再说话。火盆里的炭又暗下去一分。
     -> knock
-* [走到垛口往下看]
+* 走到垛口往下看 # echo:那块不落雪的干地，像一根刺留在脑子里。
     ~ zhinan = zhinan + 1
     城下有一块雪不落，干干的，像那里有个屋顶。
     你回到火盆边，心里还记着那块干地。
     -> knock
-* [问阿六敦]
+* 问阿六敦 # echo:你问出口时，声音比自己想的轻。
     ~ huiyin = huiyin + 1
     "别听。听了就退不回去了。"阿六敦往火盆那边挪了挪。
     他把脸转向火盆，不再看你。
@@ -119,7 +119,7 @@ VAR guard_result = ""
 三更。墙里传来三声，很轻，很稳。
 * [回话]
     -> reply
-* [叫醒阿六敦]
+* 叫醒阿六敦 # echo:你先想到的是他，不是刀。
     ~ huiyin = huiyin + 1
     你摇醒他。他没有问为什么，只把刀放到手边。
     -> reply
@@ -154,13 +154,13 @@ VAR guard_result = ""
 雪没过脚踝。墙根外三丈，一块黑地，干干的。
 地上有三根铁柱，半截埋着，露出的一截全是霜。
 队主在城头喊："那字，能带出去吗？记不住就拓。拓下来的，比记在脑子里可靠。"
-* 读石板上的字 # act:stone
+* 读石板上的字 # act:stone # echo:那几个字像钉进眼里，拔不出来。
     ~ zhinan = zhinan + 1
     ~ echo_iron = true
     你蹲下。石板露出半个面，刻的是更老的隶书：北门第二柱。天地相绝，勿启。
     你正要起身，雪地里有了动静。
     -> wolf
-* 把字拓下来 # act:rub
+* 把字拓下来 # act:rub # echo:你怕自己记错，所以非要留一份在纸上。
     ~ yi = yi + 1
     ~ echo_iron = true
     { yi >= 4:
@@ -173,7 +173,7 @@ VAR guard_result = ""
     }
     你把纸收进怀里。雪地里有了动静。
     -> wolf
-* {danqi >= 5} 伸手去摸铁柱 # act:touch
+* {danqi >= 5} 伸手去摸铁柱 # act:touch # echo:手麻了，你却没缩回来。
     ~ danqi = danqi + 1
     铁柱冷得不像铁，像一块被冬天忘记的东西。你摸完，手指麻了很久。
     你回头看时，雪地里已经有了动静。
@@ -277,19 +277,19 @@ VAR guard_result = ""
     你站在城门口。守门的兵认得你，也认得你身后没有靠山。
     {echo_iron: 你想起墙根那三根铁柱。城门的样子，有点像。}
 }
-* 报上出身，求个差事 # act:city_report
+* 报上出身，求个差事 # act:city_report # echo:你把话说得像求人，又像给对方一个台阶。
     ~ shigu = shigu + 1
     ~ entry = "report"
     # day:1
     你进了城。有人给你记了个名字。
     -> ch1_town
-* 绕到城墙背面，找铁柱的入口 # require:yi>=6 # act:city_secret
+* 绕到城墙背面，找铁柱的入口 # require:yi>=6 # act:city_secret # echo:你没走正门，先想看看墙后头有什么。
     ~ yi = yi + 1
     ~ entry = "secret"
     # day:1
     你绕到城墙背面。石缝里有个能过人的缺口，像是早年挖的。
     -> ch1_town
-* 翻墙进城 # act:city_climb
+* 翻墙进城 # act:city_climb # echo:落地那一下很疼，你没出声。
     ~ danqi = danqi + 1
     ~ entry = "climb"
     # day:1
@@ -309,6 +309,7 @@ VAR guard_result = ""
 === ch1_town ===
 # scene:怀朔城内
 # room:street
+# hub
 {entry == "report":
     守门的兵放你进来，朝街里抬了抬下巴，算是认了你的名字。
 - else:
@@ -335,7 +336,7 @@ VAR guard_result = ""
     往西，军府的方向有炊烟，隐隐有排队的人声。往北，城墙根下堆着拆下来的门板。
     南边街角有个茶棚，几张破桌，坐着几个等消息的人。
 }
-附近能去：军府（西）、北门墙根（北）、茶棚（南）、城门（南）。
+附近能去：军府（西）、北门墙根（北）、茶棚（南）。
 + 去军府排队领粮 # been:grain_done
     -> ch1_grain_intro
 + 往北门墙根走 # been:town_wall
@@ -344,6 +345,8 @@ VAR guard_result = ""
     -> ch1_tea
 + 找阿六敦 # been:town_ah
     -> ch1_ah_town
++ {grain_done} 回住处，收拾准备南迁 # exit
+    -> departure
 
 === ch1_wall ===
 # scene:北门墙根
@@ -427,19 +430,20 @@ VAR guard_result = ""
 # scene:军府点粮
 # room:junfu
 军府门口排着队。军需官头也不抬："一人一斗，多的一粒没有。"
-* 替军需官核对重名的粮簿 # cost:1
+* 替军需官核对重名的粮簿 # cost:1 # echo:你把两个同名的领粮人对上，没让人看出你在看什么。
     # day:1
     ~ office = 40
+    # item:junfu_pass,1
     同名的两个人，一个左手按印，一个缺了左手。军需官添了一行，把腰牌借给了你。
     ~ grain_done = true
     -> ch1_grain_after
-* {shigu >= 4} 讲价 # act:haggle
+* {shigu >= 4} 讲价 # act:haggle # echo:你把话递到他爱听的地方，自己都觉得顺。
     # day:1
     你把话说到他爱听的地方。他多给了半斗。
     # item:food,1
     ~ grain_done = true
     -> ch1_grain_after
-* {danqi >= 5} 演武换粮 # act:drill
+* {danqi >= 5} 演武换粮 # act:drill # echo:你赢了两场，手还在抖，脸上没带出来。
     # day:1
     你在校场赢了两个兵。军需官看了看你，多给了两斗。
     # item:food,2
@@ -451,12 +455,12 @@ VAR guard_result = ""
     # item:food,3
     ~ grain_done = true
     -> ch1_grain_after
-* 硬闯粮仓 # act:raid
+* 硬闯粮仓 # act:raid # echo:你推开人时，已经想好打起来先打谁。
     ~ danqi = danqi + 1
     ~ caiji = caiji + 1
     你把排队的人推开，往里闯。
     -> ch1_guard
-* [忍着，只领自己的]
+* 忍着，只领自己的 # echo:你把话咽下去，像把刀收回鞘里。
     ~ shigu = shigu + 1
     你领了自己那一份，一句话没说。
     # item:food,1
@@ -541,21 +545,21 @@ VAR guard_result = ""
 三更，城外响起号角。怀朔城破了。
 火光从西边烧过来，把半边天照成暗红。雪水混着灰，顺着街往下流。
 有人拖着门板，有人抱着孩子，谁也不看谁。
-* {huiyin >= 4} 去救阿六敦一家 # act:rescue
+* {huiyin >= 4} 去救阿六敦一家 # act:rescue # echo:你冲进去的时候，没算值不值。
     ~ helped_ah = true
     ~ huiyin = huiyin + 1
     # day:1
     你把他们从塌了一半的屋子里拖出来。阿六敦没有说谢。
     你们跟着人流往西门挤，天亮前躲进城外一座破庙。
     -> ch1_cold
-* [抢官仓]
+* 抢官仓 # echo:你先想的是，别人会不会也来抢。
     ~ robbed = true
     ~ caiji = caiji + 1
     你抢了半袋盐和两匹布，转身就走。
     城门已经烧起来了。你贴着墙根绕出去，在城外的破庙里喘了口气。
     # item:cloth,2
     -> ch1_cold
-* [跟骑兵走]
+* 跟骑兵走 # echo:你没有问他们去哪。问了，就未必跟得上。
     ~ shigu = shigu + 1
     你跟着一队骑兵出了西门。他们没有问你叫什么。
     出城后队伍就散了。你落单在道边，摸进一座破庙避风。
@@ -593,12 +597,12 @@ VAR guard_result = ""
 }
 阿六敦不知从哪儿找来了。他在破庙外等你，说他要去找失散的家人。
 {helped_ah: 他看了你一眼，说："昨天那事，我记着。"}
-* 陪他去 # act:accompany
+* 陪他去 # act:accompany # echo:你陪他走了两天，没问值不值。
     ~ huiyin = huiyin + 2
     # day:2
     你们走了两天，找到了他母亲的鞋，没找到人。
     -> ch1_road
-* 劝他先走 # act:advise
+* 劝他先走 # act:advise # echo:你把“先活下来”说得很轻，像替他做了决定。
     ~ shigu = shigu + 1
     "先活下来，再找。"你没有看他的眼睛。
     -> ch1_road

@@ -8,7 +8,7 @@ import { bindView } from "./story";
 import App from "./ui/App.svelte";
 import { showChoices } from "./ui/choices/state.svelte";
 import { combatHud, startCombat } from "./ui/combat/state.svelte";
-import { pushParagraph } from "./ui/log/state.svelte";
+import { pushGain, pushParagraph } from "./ui/log/state.svelte";
 import { openTrade } from "./ui/modals/state.svelte";
 import { askChapterQuestion } from "./ui/opening/setup";
 import { showCover } from "./ui/opening/state.svelte";
@@ -34,6 +34,7 @@ bindView({
   openTrade: (pendingId, resume) => openTrade(pendingId, resume),
   chapterQuestion: (pendingId, chapterId, resume) => askChapterQuestion(pendingId, chapterId, resume),
   checkpoint: (label) => checkpoint(label),
+  gain: (text) => pushGain(text),
   guide: (id, message) => hint(id, message, () => true),
   idle: () => {
     showChoices();

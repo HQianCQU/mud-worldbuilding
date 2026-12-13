@@ -10,6 +10,7 @@ vi.stubGlobal("localStorage", {
 
 const { bindView, compileStory, jumpTo } = await import("../src/story");
 const { bar, pickChoice, showChoices } = await import("../src/ui/choices/state.svelte");
+const { setInkVar } = await import("../src/state.svelte");
 
 function pick(text: string): void {
   const c = bar.choices.find(x => x.text.includes(text));
@@ -37,4 +38,21 @@ it("长街走去墙根再回来，枢纽选项仍在", () => {
   expect(texts).toContain("去军府排队领粮");
   expect(texts).toContain("去茶棚坐坐");
   expect(texts).not.toContain("出城");
+});
+
+it("领过粮后长街有回住处的推进出口", () => {
+  compileStory();
+  bindView({
+    paragraph: vi.fn(),
+    scene: vi.fn(),
+    combatHud: vi.fn(),
+    startCombat: vi.fn(),
+    openTrade: vi.fn(),
+    chapterQuestion: vi.fn(),
+    checkpoint: vi.fn(),
+    idle: () => showChoices(),
+  } as never);
+  setInkVar("grain_done", true);
+  jumpTo("ch1_town");
+  expect(bar.choices.map(c => c.text).join(",")).toContain("回住处");
 });

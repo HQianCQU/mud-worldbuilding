@@ -25,6 +25,11 @@ describe("秘密选项过滤", () => {
     expect(views.map(v => v.id)).toEqual(["city_report", "city_secret", "city_climb"]);
   });
 
+  it("echo 标签单独拆出选择回声", () => {
+    const views = buildChoiceViews([{ text: "核对粮簿", tags: ["echo:你把名字对上了。"] }], {});
+    expect(views[0].echo).toBe("你把名字对上了。");
+  });
+
   it("chapter 标签单独拆出章节名", () => {
     const views = buildChoiceViews([{ text: "进怀朔", tags: ["chapter:开始第一章"] }], {});
     expect(views[0].text).toBe("进怀朔");

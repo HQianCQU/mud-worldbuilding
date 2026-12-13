@@ -91,6 +91,11 @@ export function pushChosen(text: string): number {
   return push("chosen", [{ text: line }]);
 }
 
+/** 获得物品的金色提示：〔获得 军府腰牌〕 */
+export function pushGain(text: string): void {
+  push("gain", [{ text }]);
+}
+
 /** 数值变化提示：〔气血 -3〕 */
 export function pushDelta(text: string, bad: boolean): void {
   push("delta " + (bad ? "bad" : "good"), [{ text: `〔${text}〕` }]);

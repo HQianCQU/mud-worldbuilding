@@ -449,6 +449,17 @@ html {
   letter-spacing: 0.02em;
 }
 
+/* 获得物品提示 */
+.gain {
+  margin: -0.1em 0 1em;
+  font-family: var(--f-ui);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--jin);
+  padding-left: 10px;
+  border-left: 2px solid var(--jin);
+}
+
 /* 数值变化提示 */
 .delta {
   margin: -0.2em 0 1.1em;

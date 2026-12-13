@@ -34,6 +34,9 @@ const KNOWN_TAGS = new Set([
   "cost",
   "been",
   "chapter",
+  "hub",
+  "exit",
+  "echo",
 ]);
 
 const WAIT_TAGS = new Set(["await_combat", "await_trade", "await_chapter_question"]);
@@ -84,7 +87,7 @@ function unconditionalTargets(body: string[]): string[] {
 }
 
 function hasChoice(body: string[]): boolean {
-  return body.some(line => line.trim().startsWith("*"));
+  return body.some(line => /^\s*[+*]/.test(line));
 }
 
 function checkGraph(lines: string[], knots: KnotInfo[]): string[] {
@@ -189,6 +192,9 @@ export function validateInkSource(source: string): string[] {
       if (key === "chapter" && !val) {
         issues.push(`${at} #chapter 缺少章节名`);
       }
+      if (key === "echo" && !val) {
+        issues.push(`${at} #echo 缺少回声文字`);
+      }
       if (key === "been" && !val) {
         issues.push(`${at} #been 缺少标记 id`);
       }
@@ -266,6 +272,15 @@ export function validateInkSource(source: string): string[] {
   for (const [seg, waits] of waitsBySegment) {
     if (waits.length > 1) {
       issues.push(`段 ${seg} 同时出现多个等待标签：${waits.join("、")}`);
+    }
+  }
+
+  // 主枢纽必须留一个“推进/离开”出口，避免只有回环。
+  for (const knot of knots) {
+    const body = lines.slice(knot.start, knot.end);
+    const hasTag = (tag: string) => body.some(line => new RegExp(`#\\s*${tag}\\b`).test(line));
+    if (hasTag("hub") && !hasTag("exit")) {
+      issues.push(`段 ${knot.name} 标了 # hub，但没有 # exit 推进出口`);
     }
   }
 

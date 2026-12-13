@@ -39,6 +39,10 @@ describe("剧本内容校验", () => {
     expect(issuesOf("bad-cycle.ink")).toContain("循环依赖");
   });
 
+  it("枢纽没有推进出口会失败", () => {
+    expect(issuesOf("bad-hub.ink")).toContain("没有 # exit 推进出口");
+  });
+
   it("同段多个等待标签会失败", () => {
     expect(issuesOf("bad-multi-wait.ink")).toContain("多个等待标签");
   });

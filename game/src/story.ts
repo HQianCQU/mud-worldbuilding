@@ -6,6 +6,7 @@ import { siteName } from "./data/map";
 import { die } from "./death";
 import { InkContentError, validateInkSource } from "./ink-content";
 import { addItem, syncInventoryToInk } from "./inventory";
+import { ITEMS } from "./data/items";
 import { recordObservationAt } from "./journal";
 import { acceptPromise, backgrounds, flushNotice, learn, recordObservation, settle } from "./journal";
 import { recordChronicle } from "./meta";
@@ -40,6 +41,8 @@ export interface StoryView {
   checkpoint(label: string): void;
   /** 一次性引导提示（不阻断剧情）。 */
   guide?(id: string, message: string): void;
+  /** 获得关键物品的金色提示。 */
+  gain?(text: string): void;
   /** 剧本停在选项上，刷新选项与状态。 */
   idle(): void;
 }
@@ -288,6 +291,9 @@ function handleTags(tags: string[]): void {
       case "cost":
       case "been":
       case "chapter":
+      case "hub":
+      case "exit":
+      case "echo":
         break;
       case "scene":
         game.scene = val;
@@ -380,6 +386,10 @@ function handleTags(tags: string[]): void {
         const [id, cnt] = val.split(",");
         if (id) {
           addItem(id, Number(cnt ?? 1) || 1);
+          const def = ITEMS[id];
+          if (def && (def.type === "信物" || def.type === "文书")) {
+            view.gain?.(`〔获得 ${def.name}〕`);
+          }
         }
         break;
       }

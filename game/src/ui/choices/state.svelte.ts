@@ -8,7 +8,7 @@ import { recordEnding, unlockAchievement } from "../../meta";
 import { game, inkVar, num } from "../../state.svelte";
 import { choose } from "../../story";
 import { hint, persist, profile, syncRewards } from "../book/state.svelte";
-import { pushChosen, scrollToEntry } from "../log/state.svelte";
+import { pushChosen, pushParagraph, scrollToEntry } from "../log/state.svelte";
 import { toast } from "../page.svelte";
 
 // 正文下方的选项区：剧情选项、战斗面板、章末结算卡，同一时间只出一种
@@ -128,6 +128,9 @@ export function pickChoice(id: string, text: string): void {
     return;
   }
   bar.locked = true;
+  if (picked.echo) {
+    pushParagraph(picked.echo);
+  }
   const echo = pushChosen(text);
   scrollToEntry(echo, "auto");
   choose(picked.index);

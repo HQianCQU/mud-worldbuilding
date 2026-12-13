@@ -119,6 +119,14 @@ export const ITEMS: Record<string, ItemDef> = {
     price: 0,
     sell: 0,
   },
+  junfu_pass: {
+    id: "junfu_pass",
+    name: "军府腰牌",
+    type: "信物",
+    desc: "军需官借你的腰牌。北门守军认牌不认人。",
+    price: 0,
+    sell: 0,
+  },
   liupo_token: {
     id: "liupo_token",
     name: "刘婆的布施木牌",
