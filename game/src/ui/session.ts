@@ -1,6 +1,6 @@
 import { applySave, readSave, writeSave } from "../save";
 import { game } from "../state.svelte";
-import { compileStory, next } from "../story";
+import { compileStory, next, recoverLegacyWolfFight, resumePending } from "../story";
 import { clearChoices } from "./choices/state.svelte";
 import { combatHud, resetCombat } from "./combat/state.svelte";
 import { clearLog, pushParagraph } from "./log/state.svelte";
@@ -39,6 +39,11 @@ export function loadGame(): void {
     resetStatsBaseline();
     clearLog();
     pushParagraph("（读取存档）");
+    // 先恢复暂停中的战斗/交易/章首提问；旧档没有待处理对象时尝试补回狼战。
+    if (recoverLegacyWolfFight() || resumePending()) {
+      toast("已读档");
+      return;
+    }
     next();
     toast("已读档");
   } catch (e) {

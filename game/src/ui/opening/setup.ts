@@ -14,7 +14,7 @@ import {
 import { ORIGIN_SKILL } from "../../data/skills";
 import { loadMeta } from "../../meta";
 import { game, resetRun, setInkVar } from "../../state.svelte";
-import { jumpTo, next } from "../../story";
+import { jumpTo, next, resolvePending } from "../../story";
 import { pushParagraph } from "../log/state.svelte";
 import { freshStory } from "../session";
 import { hideCover, setOptions, setup } from "./state.svelte";
@@ -130,10 +130,12 @@ function finishSetup(): void {
 }
 
 /** 章首一问：剧本里 `# await_chapter_question:章-回到的节点` 触发，答完跳回 resume。 */
-export function askChapterQuestion(chapterId: string, resume: string): void {
+export function askChapterQuestion(pendingId: string, chapterId: string, resume: string): void {
   const q = pickChapterQuestion(chapterId, loadMeta().unlockedQuestions);
   if (!q || !resume) {
-    if (resume) { jumpTo(resume); }
+    // 题目缺失也要把待处理交互取走，否则会一直卡住剧情。
+    const p = resolvePending(pendingId);
+    if (p && p.resume) { jumpTo(p.resume); }
     return;
   }
   setup.visible = true;
@@ -157,8 +159,10 @@ export function askChapterQuestion(chapterId: string, resume: string): void {
       setOptions([{
         label: "继续",
         pick: () => {
+          const p = resolvePending(pendingId);
+          if (!p) { return; }
           setup.visible = false;
-          jumpTo(resume);
+          jumpTo(p.resume || resume);
         },
       }]);
     },

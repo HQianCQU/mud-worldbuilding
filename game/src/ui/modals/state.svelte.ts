@@ -3,7 +3,7 @@ import { ITEMS } from "../../data/items";
 import { addItem } from "../../inventory";
 import { loadMeta, type Meta } from "../../meta";
 import { game } from "../../state.svelte";
-import { jumpTo } from "../../story";
+import { jumpTo, resolvePending } from "../../story";
 import { toast } from "../page.svelte";
 
 // 三个弹层的开关与内容：名词解释（抄本人物卡也借用它）、结局与成就、货郎
@@ -45,13 +45,19 @@ export function closeAchievements(): void {
 // 货郎：目前只有序章天亮时这一处，关掉后回到 dawn_choices
 export const trade = $state({ open: false });
 
-export function openTrade(): void {
+let tradePendingId = "";
+
+export function openTrade(pendingId: string, _resume: string): void {
+  tradePendingId = pendingId;
   trade.open = true;
 }
 
 export function closeTrade(): void {
   trade.open = false;
-  jumpTo("dawn_choices");
+  const p = resolvePending(tradePendingId);
+  tradePendingId = "";
+  if (!p) { return; }
+  jumpTo(p.resume || "dawn_choices");
 }
 
 export function buy(id: string, price: number): void {

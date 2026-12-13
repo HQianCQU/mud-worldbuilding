@@ -17,9 +17,9 @@ bindView({
   paragraph: pushParagraph,
   scene: setPlace,
   combatHud,
-  startCombat,
-  openTrade,
-  chapterQuestion: askChapterQuestion,
+  startCombat: (pendingId, enemy, resume) => startCombat(pendingId, enemy, resume),
+  openTrade: (pendingId, resume) => openTrade(pendingId, resume),
+  chapterQuestion: (pendingId, chapterId, resume) => askChapterQuestion(pendingId, chapterId, resume),
   idle: () => {
     showChoices();
     renderStatus();

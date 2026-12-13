@@ -1,4 +1,5 @@
 import { game, inkChanged } from "./state.svelte";
+import { getPending, restorePending } from "./story";
 
 const SAVE_KEY = "duantianlu.save.v1";
 
@@ -8,9 +9,20 @@ export function hasSave(): boolean {
 
 export function writeSave(): void {
   const { story, ended, skills, inventory, money, equipped } = game;
+  const pending = getPending();
   localStorage.setItem(
     SAVE_KEY,
-    JSON.stringify({ v: 1, ink: story.state.ToJson(), ended, skills, inventory, money, equipped, at: Date.now() }),
+    JSON.stringify({
+      v: 1,
+      ink: story.state.ToJson(),
+      ended,
+      skills,
+      inventory,
+      money,
+      equipped,
+      pending,
+      at: Date.now(),
+    }),
   );
 }
 
@@ -28,4 +40,5 @@ export function applySave(data: any): void {
   game.inventory = Array.isArray(data.inventory) ? data.inventory : [];
   game.money = data.money ?? { qian: 0, bo: 0, renqing: 0 };
   game.equipped = data.equipped ?? { weapon: "dao", armor: "布衣" };
+  restorePending(data.pending ?? null);
 }

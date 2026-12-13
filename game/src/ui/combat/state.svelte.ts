@@ -3,7 +3,7 @@ import { ITEMS } from "../../data/items";
 import { removeItem } from "../../inventory";
 import { unlockAchievement } from "../../meta";
 import { game, num, setInkVar } from "../../state.svelte";
-import { jumpTo } from "../../story";
+import { jumpTo, resolvePending } from "../../story";
 import { showCombatPanel } from "../choices/state.svelte";
 import { pct } from "../dom";
 import { pushCombatLog, pushParagraph, scrollToEntry } from "../log/state.svelte";
@@ -31,12 +31,15 @@ let menu: CombatMenu = "moves";
 let logCursor = 0;
 /** 战斗结束后回到剧本的哪个节点。 */
 let resume = "";
+/** 这场战斗对应的待处理交互 id；过期回调靠它失效。 */
+let pendingId = "";
 
 /** 新开一局或读档时清掉打到一半的战斗。 */
 export function resetCombat(): void {
   combat = null;
   logCursor = 0;
   resume = "";
+  pendingId = "";
   hud.on = false;
 }
 
@@ -132,7 +135,7 @@ function actionsFor(c: Combat): CombatAction[] {
   });
 }
 
-export function startCombat(enemy: string, resumeAt: string): void {
+export function startCombat(pendingIdArg: string, enemy: string, resumeAt: string): void {
   const hp = num("hp");
   const maxhp = num("maxhp") || 42;
   const pin = num("pin") || 2;
@@ -140,6 +143,7 @@ export function startCombat(enemy: string, resumeAt: string): void {
   const st = num("st");
   const qi = num("qi");
   menu = "moves";
+  pendingId = pendingIdArg;
   resume = resumeAt;
   const c = new Combat({ hp, maxHp: maxhp, pin, weapon, armorName: armor, st, qi, enemy, skills: game.skills });
   combat = c;
@@ -204,6 +208,13 @@ function finishCombat(): void {
   if (!c) { return; }
   syncCombatToInk(c);
   setInkVar("combat_result", c.result === "win" ? "win" : "escape");
+  combat = null;
+  hud.on = false;
+  // 先取走待处理交互：双击、旧回调或重复结算时这里拿到 null，直接退出。
+  const p = resolvePending(pendingId);
+  pendingId = "";
+  resume = "";
+  if (!p) { return; }
   if (c.result === "win") {
     achieve("ach_wolf_win");
     if (!game.skills.includes("langbu")) {
@@ -212,9 +223,5 @@ function finishCombat(): void {
       achieve("ach_learn_skill");
     }
   }
-  combat = null;
-  hud.on = false;
-  const path = resume || "wolf_after";
-  resume = "";
-  jumpTo(path);
+  jumpTo(p.resume || "wolf_after");
 }

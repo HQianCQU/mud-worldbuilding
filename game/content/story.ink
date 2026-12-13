@@ -157,7 +157,7 @@ VAR guard_result = ""
 
 === trade ===
 # trade:huolang
-# await_trade
+# await_trade:dawn_choices
 -> dawn_choices
 
 // ────────────────────────────── 第一章
