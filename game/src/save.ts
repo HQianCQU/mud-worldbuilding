@@ -57,6 +57,7 @@ export function buildSave(): SaveData | null {
     site: getCurrentSite(),
     campArrived: hasArrivedCamp(),
     journey: getJourney(),
+    recent: [...game.recent],
     journal: JSON.parse(JSON.stringify(game.journal)),
     pending: getPending(),
   };
@@ -96,6 +97,7 @@ export function applySave(data: SaveData): void {
     charm: eq.charm ?? "",
   };
   game.settledEvents = Array.isArray(data.settledEvents) ? [...data.settledEvents] : [];
+  game.recent = Array.isArray(data.recent) ? [...data.recent] : [];
   setRngState(Number(data.rngState) || 0);
   restoreJourney((data.journey as Journey | null) ?? null, data.site || "huaishuo", !!data.campArrived);
   game.originId = String(data.originId ?? "");

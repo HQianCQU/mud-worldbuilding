@@ -28,6 +28,8 @@ export const game = $state({
   questionIds: [] as string[],
   chapterQuestionIds: [] as string[],
   settledEvents: [] as string[],
+  /** 最近几段正文，读档时恢复上下文。 */
+  recent: [] as string[],
   skills: [] as string[],
   inventory: [] as InvItem[],
   money: { qian: 0, bo: 0, renqing: 0 } as Money,
@@ -44,6 +46,7 @@ export function resetRun(): void {
   game.questionIds = [];
   game.chapterQuestionIds = [];
   game.settledEvents = [];
+  game.recent = [];
   game.skills = [];
   game.inventory = [];
   game.money = { qian: 0, bo: 0, renqing: 0 };

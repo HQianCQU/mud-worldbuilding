@@ -22,6 +22,12 @@
   const placeId = $derived(MAP_NODES.find(n => n.name === place)?.id ?? "");
   const node = $derived(selected ? nodeById(selected) : undefined);
   const route = $derived(selected ? road(placeId, selected) : undefined);
+  // 当前该办的事：优先用未完成的承诺，其次用场景名。
+  const objective = $derived(
+    game.journal.matters.find(m => !m.outcome)?.topic
+      ?? game.scene
+      ?? "手头的事",
+  );
   function action() {
     if (!game.story || game.ended || !inkVar("road_open") || bar.mode !== "choices" || !route || !node) { return; }
     return available().find(c => c.id === "road_" + node?.id);
@@ -51,7 +57,7 @@
             selected = n.id;
           }
         }}
-        class={n.id === placeId ? "map-node current" : "map-node"}
+        class={"map-node" + (n.id === placeId ? " current" : "") + (selected === n.id ? " selected" : "")}
         data-node={n.id}
         onclick={() => (selected = n.id)}
       >
@@ -70,6 +76,14 @@
     {#if node.id === placeId}<p class="map-now">你在这里。</p>{/if}
     {#if route}
       <p class="map-now">从{place}去，约 {route.days} 日。{risk(game.journal, route.days)}</p>
+      {#if !canGo}
+        {#if game.ended}
+          <p class="map-goal">这一段路已经走完。</p>
+        {:else}
+          <p class="map-goal">还有事要办：{objective}</p>
+          <p class="map-now">办完再动身。</p>
+        {/if}
+      {/if}
     {:else}
       <p class="map-now">没有直路。</p>
     {/if}

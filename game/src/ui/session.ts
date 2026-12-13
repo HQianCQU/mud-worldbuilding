@@ -5,7 +5,7 @@ import { compileStory, CONTENT_VERSION, next, recoverLegacyWolfFight, resumePend
 import { resetTravel } from "../travel";
 import { clearChoices } from "./choices/state.svelte";
 import { combatHud, resetCombat } from "./combat/state.svelte";
-import { clearLog, pushParagraph } from "./log/state.svelte";
+import { clearLog, pushSystem, replayRecent } from "./log/state.svelte";
 import { hideCover, showCover } from "./opening/state.svelte";
 import { setPlace, toast } from "./page.svelte";
 import { renderStatus, resetStatsBaseline } from "./status/state.svelte";
@@ -100,7 +100,8 @@ export function loadSlot(slot: SlotId): boolean {
     setPlace(read.data.scene || read.data.place);
     resetStatsBaseline();
     clearLog();
-    pushParagraph("（读取存档 · 可在册中展开年表，回顾前情。）");
+    replayRecent();
+    pushSystem("（读取存档 · 可在册中展开年表，回顾前情。）");
     if (recoverLegacyWolfFight() || resumePending()) {
       renderStatus();
       toast("已读档");

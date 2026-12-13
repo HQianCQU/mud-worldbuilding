@@ -1,0 +1,40 @@
+import { expect, it, vi } from "vitest";
+
+vi.stubGlobal("localStorage", {
+  getItem: () => null,
+  setItem: () => {},
+  removeItem: () => {},
+  key: () => null,
+  length: 0,
+});
+
+const { bindView, compileStory, jumpTo } = await import("../src/story");
+const { bar, pickChoice, showChoices } = await import("../src/ui/choices/state.svelte");
+
+function pick(text: string): void {
+  const c = bar.choices.find(x => x.text.includes(text));
+  expect(c, text).toBeTruthy();
+  pickChoice(c!.id, c!.text);
+}
+
+it("长街走去墙根再回来，枢纽选项仍在", () => {
+  compileStory();
+  bindView({
+    paragraph: vi.fn(),
+    scene: vi.fn(),
+    combatHud: vi.fn(),
+    startCombat: vi.fn(),
+    openTrade: vi.fn(),
+    chapterQuestion: vi.fn(),
+    checkpoint: vi.fn(),
+    idle: () => showChoices(),
+  } as never);
+  jumpTo("ch1_town");
+  pick("往北门墙根");
+  pick("回长街");
+  expect(bar.locked).toBe(false);
+  const texts = bar.choices.map(c => c.text).join(",");
+  expect(texts).toContain("去军府排队领粮");
+  expect(texts).toContain("去茶棚坐坐");
+  expect(texts).not.toContain("出城");
+});

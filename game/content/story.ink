@@ -58,6 +58,7 @@ VAR town_ah = false
 VAR grain_done = false
 VAR entry = ""
 VAR town_visited = false
+VAR city_seen = false
 VAR place = "怀朔"  // 舆图上的当前城池；册·舆图「前往」会改它
 VAR route = ""
 VAR yinji = ""
@@ -263,8 +264,13 @@ VAR guard_result = ""
 
 === ch1_city ===
 # scene:城门
-你站在城门口。守门的兵认得你，也认得你身后没有靠山。
-{echo_iron: 你想起墙根那三根铁柱。城门的样子，有点像。}
+{city_seen:
+    你又回到城门口。守门的兵看了你一眼，没再拦，也没再问。
+- else:
+    ~ city_seen = true
+    你站在城门口。守门的兵认得你，也认得你身后没有靠山。
+    {echo_iron: 你想起墙根那三根铁柱。城门的样子，有点像。}
+}
 * [报上出身，求个差事 # act:city_report]
     ~ shigu = shigu + 1
     ~ entry = "report"
@@ -323,16 +329,14 @@ VAR guard_result = ""
     南边街角有个茶棚，几张破桌，坐着几个等消息的人。
 }
 附近能去：军府（西）、北门墙根（北）、茶棚（南）、城门（南）。
-* [去军府排队领粮]
++ [去军府排队领粮]
     -> ch1_grain_intro
-* [往北门墙根走]
++ [往北门墙根走]
     -> ch1_wall
-* [去茶棚坐坐]
++ [去茶棚坐坐]
     -> ch1_tea
-* [找阿六敦]
++ [找阿六敦]
     -> ch1_ah_town
-* [出城，再想别的办法]
-    -> ch1_city
 
 === ch1_wall ===
 # scene:北门墙根
@@ -345,7 +349,7 @@ VAR guard_result = ""
     你蹲下，抹开泥。石板上刻着更老的隶书：「北门第二柱。天地相绝，勿启。」
     字很深，像是刻的人怕后人看不见。
 }
-* [回长街]
++ [回长街]
     -> ch1_town
 
 === ch1_tea ===
@@ -356,7 +360,7 @@ VAR guard_result = ""
 {ch1_grain:
     有人认出你：「你不是在军府排过队么？」
 }
-* [回长街]
++ [回长街]
     -> ch1_town
 
 === ch1_ah_town ===
@@ -364,7 +368,7 @@ VAR guard_result = ""
 阿六敦蹲在墙根磨刀。刀很旧，磨石也缺了一角。
 他抬头看你一眼，又低下头：「军府点粮那天，别走正门。」
 你问他为什么，他没答，只把刀翻了个面。
-* [回长街]
++ [回长街]
     -> ch1_town
 
 === ch1_grain_intro ===
@@ -380,10 +384,10 @@ VAR guard_result = ""
         你想起那袋粮。再排一次，军需官不会给第二份。
         -> ch1_grain_intro
 }
-* [看看院门旁的告示]
++ [看看院门旁的告示]
     告示底下还有一行小字：南迁者另发三日口粮，须在出发前领。
     -> ch1_grain_intro
-* [先不排，回长街]
++ [先不排，回长街]
     -> ch1_town
 
 === ch1_grain ===
@@ -429,7 +433,7 @@ VAR guard_result = ""
 # scene:军府院外
 粮袋压在肩上，比看上去沉。队伍还在往前挪，有人为半斗粮吵起来。
 附近能去：长街（再逛逛）、住处（准备南迁）。
-* [再在城里转转]
++ [再在城里转转]
     -> ch1_town
 * [回住处，收拾准备南迁]
     -> departure

@@ -50,14 +50,45 @@ function push(cls: string, parts: Part[]): number {
   return id;
 }
 
-export function pushParagraph(text: string): void {
+const RECENT_LIMIT = 30;
+let replaying = false;
+
+function remember(text: string): void {
+  if (replaying) { return; }
+  game.recent.push(text);
+  if (game.recent.length > RECENT_LIMIT) {
+    game.recent.splice(0, game.recent.length - RECENT_LIMIT);
+  }
+}
+
+/** 系统提示不写入最近文本，避免读档时反复堆叠。 */
+export function pushSystem(text: string): void {
   const speech = /^["「『]/.test(text) || /["」』]$/.test(text);
   push(speech ? "para speech" : "para", withTerms(text));
 }
 
+export function pushParagraph(text: string): void {
+  remember(text);
+  const speech = /^["「『]/.test(text) || /["」』]$/.test(text);
+  push(speech ? "para speech" : "para", withTerms(text));
+}
+
+/** 读档后把最近几段重新铺回行记，不清空上下文。 */
+export function replayRecent(): void {
+  const items = game.recent.filter(t => !t.startsWith("（读取存档"));
+  replaying = true;
+  for (const text of items) {
+    pushParagraph(text);
+  }
+  replaying = false;
+  game.recent = items;
+}
+
 /** 选择回声：“你选择了：……”。返回记录编号，用来滚到这里。 */
 export function pushChosen(text: string): number {
-  return push("chosen", [{ text: `你选择了：${text}` }]);
+  const line = `你选择了：${text}`;
+  remember(line);
+  return push("chosen", [{ text: line }]);
 }
 
 /** 数值变化提示：〔气血 -3〕 */

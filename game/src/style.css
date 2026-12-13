@@ -16,6 +16,8 @@
 
 * {
   box-sizing: border-box;
+  /* 移动端点击时的默认高亮（白圈/灰块）关掉，交互反馈由组件自己给 */
+  -webkit-tap-highlight-color: transparent;
 }
 html, body {
   height: 100%;
@@ -434,9 +436,6 @@ html {
   margin: 0 0 1.15em;
   opacity: 0;
   animation: rise 0.5s ease forwards;
-}
-.para:first-child::first-letter {
-  color: var(--jin);
 }
 
 .chosen {
@@ -1058,6 +1057,10 @@ html {
 }
 .map-node {
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  outline: none;
 }
 .map-node circle {
   fill: #1b1712;
@@ -1076,6 +1079,16 @@ html {
 }
 .map-node.current text {
   fill: var(--jin);
+}
+.map-node.selected circle {
+  stroke: var(--jin);
+  stroke-width: 1.6;
+  stroke-dasharray: 1.2 0.8;
+  fill: #3a3222;
+}
+.map-node.selected text {
+  fill: var(--jin);
+  font-weight: 600;
 }
 .map-hint {
   font-family: var(--f-ui);
@@ -1099,6 +1112,15 @@ html {
   font-family: var(--f-ui);
   font-size: 12px;
   color: var(--faint);
+}
+.map-goal {
+  margin: 6px 0 4px;
+  padding-left: 8px;
+  border-left: 2px solid var(--jin);
+  font-family: var(--f-ui);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--jin);
 }
 
 /* 抄本 */
