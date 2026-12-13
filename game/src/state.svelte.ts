@@ -4,7 +4,7 @@ import { newJournal } from "./journal";
 
 export type InvItem = { id: string; count: number };
 export type Money = { qian: number; bo: number; renqing: number };
-export type Equipped = { weapon: WeaponId; armor: string };
+export type Equipped = { weapon: WeaponId; armor: string; trinket: string; charm: string };
 
 /**
  * 本局状态。剧情里的属性、气血、天数（day）、所在城池（place）等存在 ink 变量里
@@ -27,10 +27,11 @@ export const game = $state({
   originId: "",
   questionIds: [] as string[],
   chapterQuestionIds: [] as string[],
+  settledEvents: [] as string[],
   skills: [] as string[],
   inventory: [] as InvItem[],
   money: { qian: 0, bo: 0, renqing: 0 } as Money,
-  equipped: { weapon: "dao", armor: "布衣" } as Equipped,
+  equipped: { weapon: "dao", armor: "布衣", trinket: "", charm: "" } as Equipped,
 });
 
 /** 新开一局时清空技能、行囊、钱和装备。 */
@@ -42,10 +43,11 @@ export function resetRun(): void {
   game.originId = "";
   game.questionIds = [];
   game.chapterQuestionIds = [];
+  game.settledEvents = [];
   game.skills = [];
   game.inventory = [];
   game.money = { qian: 0, bo: 0, renqing: 0 };
-  game.equipped = { weapon: "dao", armor: "布衣" };
+  game.equipped = { weapon: "dao", armor: "布衣", trinket: "", charm: "" };
 }
 
 // ink 变量不归 Svelte 管。用 createSubscriber 把它接进来：

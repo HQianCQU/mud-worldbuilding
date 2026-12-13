@@ -46,10 +46,11 @@ export type SaveData = {
   skills: string[];
   inventory: { id: string; count: number }[];
   money: { qian: number; bo: number; renqing: number };
-  equipped: { weapon: string; armor: string };
+  equipped: { weapon: string; armor: string; trinket?: string; charm?: string };
   originId: string;
   questionIds: string[];
   chapterQuestionIds: string[];
+  settledEvents: string[];
   journal?: Journal;
   pending: unknown;
   legacy?: boolean;
@@ -116,6 +117,7 @@ export function validateSave(raw: string): SlotRead {
     originId: String(parsed.originId ?? ""),
     questionIds: Array.isArray(parsed.questionIds) ? (parsed.questionIds as string[]) : [],
     chapterQuestionIds: Array.isArray(parsed.chapterQuestionIds) ? (parsed.chapterQuestionIds as string[]) : [],
+    settledEvents: Array.isArray(parsed.settledEvents) ? (parsed.settledEvents as string[]) : [],
     journal: parsed.journal as Journal | undefined,
     pending: parsed.pending ?? null,
     legacy: !!parsed.legacy,
@@ -214,6 +216,7 @@ export function createSaveStore(kv: KV) {
       originId: "",
       questionIds: [],
       chapterQuestionIds: [],
+      settledEvents: [],
       pending: old.pending ?? null,
       legacy: true,
     };

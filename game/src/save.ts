@@ -50,6 +50,7 @@ export function buildSave(): SaveData | null {
     originId: game.originId,
     questionIds: [...game.questionIds],
     chapterQuestionIds: [...game.chapterQuestionIds],
+    settledEvents: [...game.settledEvents],
     journal: JSON.parse(JSON.stringify(game.journal)),
     pending: getPending(),
   };
@@ -81,7 +82,14 @@ export function applySave(data: SaveData): void {
   game.skills = Array.isArray(data.skills) ? data.skills : [];
   game.inventory = Array.isArray(data.inventory) ? data.inventory : [];
   game.money = data.money ?? { qian: 0, bo: 0, renqing: 0 };
-  game.equipped = (data.equipped as typeof game.equipped) ?? { weapon: "dao", armor: "布衣" };
+  const eq = data.equipped ?? { weapon: "dao", armor: "布衣" };
+  game.equipped = {
+    weapon: (eq.weapon as typeof game.equipped.weapon) ?? "dao",
+    armor: eq.armor ?? "布衣",
+    trinket: eq.trinket ?? "",
+    charm: eq.charm ?? "",
+  };
+  game.settledEvents = Array.isArray(data.settledEvents) ? [...data.settledEvents] : [];
   game.originId = String(data.originId ?? "");
   game.questionIds = Array.isArray(data.questionIds) ? [...data.questionIds] : [];
   game.chapterQuestionIds = Array.isArray(data.chapterQuestionIds) ? [...data.chapterQuestionIds] : [];

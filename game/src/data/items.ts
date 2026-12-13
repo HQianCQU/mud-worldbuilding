@@ -1,4 +1,4 @@
-export type ItemType = "消耗" | "文书" | "信物" | "兵刃" | "护具";
+export type ItemType = "消耗" | "文书" | "信物" | "兵刃" | "护具" | "饰物" | "随身奇物";
 
 export type ItemEffect = {
   hp?: number;
@@ -14,7 +14,7 @@ export type ItemDef = {
   price: number;
   sell: number;
   effect?: ItemEffect;
-  slot?: "weapon" | "armor";
+  slot?: "weapon" | "armor" | "trinket" | "charm";
   weapon?: "dao" | "gong" | "jian" | "shuo" | "gun" | "quan";
   armorName?: string;
   armorValue?: number;
@@ -110,6 +110,24 @@ export const ITEMS: Record<string, ItemDef> = {
     sell: 80,
     slot: "weapon",
     weapon: "jian",
+  },
+  t_jade: {
+    id: "t_jade",
+    name: "半枚玉环",
+    type: "饰物",
+    desc: "断口很旧。另一半在谁手里，你不知道。",
+    price: 0,
+    sell: 0,
+    slot: "trinket",
+  },
+  c_whistle: {
+    id: "c_whistle",
+    name: "骨哨",
+    type: "随身奇物",
+    desc: "不知是什么骨头磨的。吹不响，但握在手里心里静。",
+    price: 0,
+    sell: 0,
+    slot: "charm",
   },
   a_bu: {
     id: "a_bu",

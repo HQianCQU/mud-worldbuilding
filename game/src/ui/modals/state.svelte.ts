@@ -1,6 +1,7 @@
 import { segments } from "../../data/glossary";
 import { GLOSSARY } from "../../data/glossary";
-import { ITEMS } from "../../data/items";
+import { ITEMS, TRADE_GOODS } from "../../data/items";
+import { buyPrice, type PriceFactors } from "../../economy";
 import { addItem } from "../../inventory";
 import { loadMeta, type Meta } from "../../meta";
 import { game } from "../../state.svelte";
@@ -51,10 +52,35 @@ export function closeAchievements(): void {
 // 货郎：目前只有序章天亮时这一处，关掉后回到 dawn_choices
 export const trade = $state({ open: false });
 
+export type TradeQuote = { id: string; price: number; version: number };
+
+/** 货郎的当前报价与版本；成交前必须复核版本。 */
+export const tradeQuotes = $state<TradeQuote[]>([]);
+let quoteVersion = 0;
+
+/** 货郎这一带的行情：乱世加价、饥荒再加。 */
+const MERCHANT_FACTORS: PriceFactors = { region: 100, war: 125, famine: 150 };
+
+function refreshQuotes(): void {
+  quoteVersion += 1;
+  tradeQuotes.length = 0;
+  for (const g of TRADE_GOODS) {
+    if (!ITEMS[g.id]) {
+      continue;
+    }
+    tradeQuotes.push({
+      id: g.id,
+      price: buyPrice(g.price, MERCHANT_FACTORS),
+      version: quoteVersion,
+    });
+  }
+}
+
 let tradePendingId = "";
 
 export function openTrade(pendingId: string, _resume: string): void {
   tradePendingId = pendingId;
+  refreshQuotes();
   trade.open = true;
   hint("trade", "货郎只收钱，关窗即可离开。", () => trade.open);
 }
@@ -67,12 +93,22 @@ export function closeTrade(): void {
   jumpTo(p.resume || "dawn_choices");
 }
 
-export function buy(id: string, price: number): void {
-  if (game.money.qian < price) {
+export function buy(id: string, price: number, version: number): void {
+  if (version !== quoteVersion) {
+    toast("报价已变，请重新询价");
+    return;
+  }
+  const quote = tradeQuotes.find(q => q.id === id);
+  if (!quote || quote.price !== price) {
+    toast("报价已变，请重新询价");
+    return;
+  }
+  if (game.money.qian < quote.price) {
     toast("钱不够");
     return;
   }
-  game.money.qian -= price;
+  game.money.qian -= quote.price;
   addItem(id);
+  refreshQuotes();
   toast(`买了${ITEMS[id].name}`);
 }

@@ -156,7 +156,10 @@ npm run dev
 | `src/save-store.ts` | 槽位存档层：版本校验、损坏保护、v1 迁移、最近可续档 |
 | `src/death.ts` | 死亡事件：战斗触发，界面层接处理 |
 | `src/state.svelte.ts` | 本局状态（技能、行囊、钱、装备，响应式）与读写 ink 变量 |
-| `src/inventory.ts` | 物品增减、装备、用药，同步到 ink |
+| `src/inventory.ts` | 物品增减、四槽装备、用药，同步到 ink |
+| `src/economy.ts` | 地区/战乱/饥荒系数报价与回售价，报价版本复核 |
+| `src/equipment.ts` | 四槽装备引用与换装不回血 |
+| `src/survival.ts` | 寒夜/饥荒等生存实例去重 |
 | `src/combat.ts` | 战斗引擎与招式组 |
 | `src/meta.ts` | 跨周目记录：结局、成就、问题解锁、纪年 |
 | `src/save.ts` | 存档读写 |

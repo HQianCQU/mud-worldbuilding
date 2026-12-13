@@ -284,6 +284,7 @@ VAR guard_result = ""
 
 === ch1_cold ===
 # scene:火与雪
+# survival:cold_night
 你在城外的破庙里歇脚。伤口冻得发木。
 * {has_fire == 1} [用火折生火 # act:fire]
     火亮起来，伤口暖了一点。

@@ -28,8 +28,22 @@
 
   function worn(id: string): boolean {
     const def = ITEMS[id];
-    return def.slot === "weapon" ? game.equipped.weapon === def.weapon : game.equipped.armor === def.armorName;
+    switch (def.slot) {
+      case "weapon":
+        return game.equipped.weapon === def.weapon;
+      case "armor":
+        return game.equipped.armor === def.armorName;
+      case "trinket":
+        return game.equipped.trinket === def.id;
+      case "charm":
+        return game.equipped.charm === def.id;
+      default:
+        return false;
+    }
   }
+
+  const trinketName = $derived(ITEMS[game.equipped.trinket]?.name ?? "无");
+  const charmName = $derived(ITEMS[game.equipped.charm]?.name ?? "无");
 
   function equipItem(id: string): void {
     const def = equip(id);
@@ -49,6 +63,7 @@
 <div class="sheet-sec">
   <div class="sheet-h">出身</div>
   <p>{yinji} · {weaponName} · {game.equipped.armor} · {num("pin") || 2} 品</p>
+  <p class="sheet-note">兵刃 {weaponName} · 护具 {game.equipped.armor} · 饰物 {trinketName} · 随身 {charmName}</p>
 </div>
 <div class="sheet-sec">
   <div class="sheet-h">装备</div>

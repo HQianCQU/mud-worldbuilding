@@ -8,11 +8,21 @@ export function setPlace(name: string): void {
 }
 
 let timer: number | undefined;
-export function toast(msg: string): void {
+/** 普通提示默认 2.6 秒；引导类提示传更长的时长。 */
+export function toast(msg: string, duration = 2600): void {
   window.clearTimeout(timer);
   page.toast = msg;
   page.toastOn = true;
+  if (duration <= 0) {
+    return;
+  }
   timer = window.setTimeout(() => {
     page.toastOn = false;
-  }, 1600);
+  }, duration);
+}
+
+/** 点提示可提前收起。 */
+export function dismissToast(): void {
+  window.clearTimeout(timer);
+  page.toastOn = false;
 }

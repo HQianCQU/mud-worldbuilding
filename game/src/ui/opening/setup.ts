@@ -123,7 +123,7 @@ function finishSetup(): void {
       game.skills = startSkill ? [startSkill] : [];
       if (attrs.yi >= 6) { game.skills.push("shiting"); }
 
-      game.equipped = { weapon: origin.weapon as WeaponId, armor: origin.armor };
+      game.equipped = { weapon: origin.weapon as WeaponId, armor: origin.armor, trinket: "", charm: "" };
       const kit = START_KITS[origin.id];
       if (kit) {
         game.inventory = kit.items.map(i => ({ ...i }));

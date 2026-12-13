@@ -7,6 +7,7 @@ import { addItem, syncInventoryToInk } from "./inventory";
 import { acceptPromise, backgrounds, flushNotice, learn, recordObservation, settle } from "./journal";
 import { recordChronicle } from "./meta";
 import { game, inkChanged, inkVar } from "./state.svelte";
+import { settleOnce } from "./survival";
 import { advanceDays, getDay, resetTime } from "./time";
 
 /**
@@ -226,6 +227,18 @@ function handleTags(tags: string[]): void {
       case "checkpoint":
         view.checkpoint(val || "章首");
         break;
+      case "survival": {
+        const settled = settleOnce({ settled: game.settledEvents }, val, () => {
+          const hp = Number(inkVar("hp")) || 0;
+          game.story.variablesState["hp"] = Math.max(1, hp - 2);
+          inkChanged();
+          view.paragraph("〔寒夜〕寒气从脚底往上爬。你缩了缩，没缩住。");
+        });
+        if (settled) {
+          game.settledEvents.push(val);
+        }
+        break;
+      }
       case "await_combat":
         pending = createPending({ kind: "combat", resume: val || "wolf_after", enemy: "wolf" });
         break;

@@ -47,7 +47,7 @@ export function hint(id: string, message: string, visible: () => boolean) {
   if (!profile.prefs.tutorial || profile.seenHints.includes(id)) { return; }
   requestAnimationFrame(() => {
     if (document.hidden || !visible() || !profile.prefs.tutorial || profile.seenHints.includes(id)) { return; }
-    toast(message);
+    toast(message, 7000);
     requestAnimationFrame(() => {
       if (!document.hidden && visible() && page.toastOn && page.toast === message && !profile.seenHints.includes(id)) {
         profile.seenHints.push(id);

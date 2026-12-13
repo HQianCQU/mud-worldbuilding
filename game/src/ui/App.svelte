@@ -10,7 +10,7 @@
   import TradeModal from "./modals/TradeModal.svelte";
   import Cover from "./opening/Cover.svelte";
   import Setup from "./opening/Setup.svelte";
-  import { page } from "./page.svelte";
+  import { dismissToast, page } from "./page.svelte";
   import SlotsModal from "./save/SlotsModal.svelte";
   import { closeSlots, openSlots } from "./save/state.svelte";
   import StatusStrip from "./status/StatusStrip.svelte";
@@ -49,7 +49,8 @@
 <ChoiceBar />
 <StatusStrip />
 <CombatHud />
-<div class="toast" class:show={page.toastOn} id="toast">{page.toast}</div>
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div class="toast" class:show={page.toastOn} id="toast" onclick={dismissToast}>{page.toast}</div>
 
 <TermModal />
 <AchievementsModal />

@@ -14,17 +14,20 @@ export function removeItem(id: string, count = 1): void {
   if (inv.count <= 0) { game.inventory = game.inventory.filter(i => i.id !== id); }
 }
 
-/** 换上一件兵刃或护具。不能装备时返回 null。 */
+/** 换上一件装备（兵刃/护具/饰物/随身奇物）。换装不回血。 */
 export function equip(id: string): ItemDef | null {
   const def = ITEMS[id];
   if (!def || !def.slot) { return null; }
   if (def.slot === "weapon" && def.weapon) {
     game.equipped.weapon = def.weapon;
     setInkVar("weapon", def.weapon);
-  }
-  if (def.slot === "armor" && def.armorName) {
+  } else if (def.slot === "armor" && def.armorName) {
     game.equipped.armor = def.armorName;
     setInkVar("armor", def.armorName);
+  } else if (def.slot === "trinket") {
+    game.equipped.trinket = def.id;
+  } else if (def.slot === "charm") {
+    game.equipped.charm = def.id;
   }
   return def;
 }
