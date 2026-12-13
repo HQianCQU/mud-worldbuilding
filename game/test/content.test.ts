@@ -43,3 +43,25 @@ describe("剧本内容校验", () => {
     expect(issuesOf("bad-multi-wait.ink")).toContain("多个等待标签");
   });
 });
+
+import { agreement, dispatches, uses } from "../src/data/dispatches";
+import { segments } from "../src/data/glossary";
+import { validateJournal } from "../src/ink-content";
+describe("年表跨表校验", () => {
+  const source = read("../content/story.ink");
+  it("普通见闻和多用途可并存", () => expect(validateJournal(source)).toEqual([]));
+  it("重复段", () => expect(validateJournal(source, [...segments, segments[0]]).join()).toContain("重复"));
+  it("缺揭示条件", () => expect(validateJournal(source, [{ ...segments[0], gate: "" }]).join()).toContain("揭示"));
+  it("悬空更正", () =>
+    expect(validateJournal(source, segments, dispatches.filter(e => e.occurrenceId !== "missing")).join()).toContain(
+      "旁证悬空",
+    ));
+  it("用途缺少交互", () => expect(validateJournal(source.replace("act:give", "act:none")).join()).toContain("give"));
+  it("可用线索没有用途", () => expect(validateJournal(source, segments, dispatches, []).join()).toContain("缺少用途"));
+  it("纯术语生成见闻", () => expect(validateJournal(source + "\n# observe:沃野").join()).toContain("纯术语"));
+  it("缺解除依据", () => expect(validateJournal(source.replace("observe:release", "")).join()).toContain("解除"));
+  it("承诺悬空", () =>
+    expect(validateJournal(source, segments, dispatches, uses, { ...agreement, evidence: "missing" }).join()).toContain(
+      "承诺依据",
+    ));
+});
