@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { comparison } from "../../guidance";
+  import { game } from "../../state.svelte";
   import { qual } from "../format";
   import { startSetup } from "../opening/setup";
   import { backToCover } from "../session";
@@ -8,8 +10,8 @@
 </script>
 
 <div class="endcard">
-  <div class="ec-eyebrow">序章 · 完</div>
-  <p class="ec-line">纪年：正光四年冬，怀朔。你选择了「{card.route}」。</p>
+  <div class="ec-eyebrow">第一章 · 完</div>
+  <p class="ec-line">纪年：正光五年春，怀朔。你选择了「{card.route}」。</p>
   <div class="ec-attrs">
     {#each card.attrs as [name, v]}
       <div class="sheet-row"><span>{name}</span><b>{qual(v)}</b></div>
@@ -19,7 +21,8 @@
   {#if card.unlockedNow}
     <p class="ec-hint ec-unlock">周目记忆：你多记住了一个问题。下次开局，它可能被问到。</p>
   {/if}
-  <p class="ec-hint">M1 垂直切片到此为止。第一章等待接入。</p>
+  {#each comparison(game.journal) as line (line)}<p class="ec-hint">{line}</p>{/each}
+  {#if game.journal.matters.some(m => !m.outcome)}<p class="ec-hint">驿外的路上，可还有人在等一封信？</p>{/if}
   <p class="ec-hint">已记录结局 {card.endings} · 成就 {card.achievements}</p>
   <div class="ec-actions">
     <button class="btn primary" id="btnRestart" onclick={() => startSetup()}>重新开始</button>

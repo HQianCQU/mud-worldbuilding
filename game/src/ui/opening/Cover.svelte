@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { segments } from "../../data/glossary";
+  import { loadMeta } from "../../meta";
+  import Guide from "../book/Guide.svelte";
+  import { profile } from "../book/state.svelte";
   import { openAchievements } from "../modals/state.svelte";
   import { loadLatest } from "../session";
   import { startSetup } from "./setup";
@@ -23,6 +27,23 @@
       <button class="btn danger" id="btnIronman" onclick={() => startSetup("ironman")}>铁人模式</button>
       <button class="btn" id="btnCollection" onclick={openAchievements}>结局与成就</button>
     </div>
+    <details><summary>玩法与设置</summary><Guide /></details>
+    <details>
+      <summary>历世年表与已读史注</summary>
+      {#if cover.visible}
+        {#each profile.archives as a, i (a.run)}
+          <details>
+            <summary>第 {i + 1} 局 · {a.route}</summary>
+            {#each a.lines as line, k (k)}<p>{line}</p>{/each}
+          </details>
+        {:else}
+          {#each loadMeta().chronicle as line, i (i)}<p>{line}</p>{:else}<p>暂无历世记录。</p>{/each}
+        {/each}
+        {#each segments.filter(s => profile.read.includes(s.id)) as s (s)}<p>
+            {s.term} · {s.body}【{s.source}】
+          </p>{:else}<p>尚未阅读史注。</p>{/each}
+      {/if}
+    </details>
     <p class="cv-note">提示：选项会改变你看到的东西；金色词可以点开解释。</p>
     <p class="cv-ver">测试内容约 10 分钟 · 建议打开声音之外的注意力</p>
     <p class="cv-meta" id="coverMeta">{cover.remembered ? `已记住 ${cover.remembered} 个问题` : ""}</p>

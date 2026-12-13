@@ -83,7 +83,7 @@ export function loadSlot(slot: SlotId): boolean {
     applySave(read.data);
     resetStatsBaseline();
     clearLog();
-    pushParagraph("（读取存档）");
+    pushParagraph("（读取存档 · 可在册中展开年表，回顾前情。）");
     if (recoverLegacyWolfFight() || resumePending()) {
       renderStatus();
       toast("已读档");
