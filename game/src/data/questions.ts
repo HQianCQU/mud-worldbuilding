@@ -1,3 +1,5 @@
+import { random } from "../random";
+
 export type AttrKey = "huiyin" | "caiji" | "danqi" | "shigu" | "xin" | "yi" | "zhinan";
 
 export type Deltas = Partial<Record<AttrKey, number>>;
@@ -291,7 +293,7 @@ export const QUESTIONS: Question[] = [...GLOBAL_QUESTIONS, ...CHAPTER_QUESTIONS,
 export function shuffle<T>(list: T[]): T[] {
   const arr = [...list];
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;

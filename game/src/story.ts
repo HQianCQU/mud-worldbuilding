@@ -1,7 +1,7 @@
 import { Compiler } from "inkjs/full";
 import inkSource from "../content/story.ink?raw";
 import type { CombatSnapshot } from "./combat";
-import { ITEMS } from "./data/items";
+import { InkContentError, validateInkSource } from "./ink-content";
 import { addItem, syncInventoryToInk } from "./inventory";
 import { recordChronicle } from "./meta";
 import { game, inkChanged, inkVar } from "./state.svelte";
@@ -127,128 +127,6 @@ function dispatchPending(p: Pending): void {
     return;
   }
   view.chapterQuestion(p.id, p.chapterId ?? "", p.resume);
-}
-
-// ── 内容校验 ─────────────────────────────────────────────────
-
-const KNOWN_TAGS = new Set([
-  "scene",
-  "chapter_end",
-  "combat",
-  "combat_end",
-  "await_combat",
-  "await_trade",
-  "await_chapter_question",
-  "trade",
-  "item",
-  "money",
-  "day",
-  "way",
-]);
-
-const WAIT_TAGS = new Set(["await_combat", "await_trade", "await_chapter_question"]);
-
-export class InkContentError extends Error {
-  constructor(public readonly issues: string[]) {
-    super(`剧本内容校验失败：\n${issues.join("\n")}`);
-    this.name = "InkContentError";
-  }
-}
-
-/** 编译前校验：未知标签、缺参数、悬空返回段、同段互斥等待。 */
-export function validateInkSource(source: string): string[] {
-  const issues: string[] = [];
-  const knots = new Set<string>();
-  const lines = source.split("\n");
-
-  for (const line of lines) {
-    const m = line.match(/^\s*===\s*(.+?)\s*===\s*$/);
-    if (m && m[1] !== "END" && m[1] !== "END-") {
-      knots.add(m[1]);
-    }
-  }
-
-  let segment = "(文件头)";
-  const waitsBySegment = new Map<string, string[]>();
-
-  lines.forEach((line, i) => {
-    const lineNo = i + 1;
-    const knot = line.match(/^\s*===\s*(.+?)\s*===\s*$/);
-    if (knot) {
-      segment = knot[1];
-    }
-
-    const tagRe = /#\s*([a-zA-Z_][\w]*)(?::([^#]*))?/g;
-    let tm: RegExpExecArray | null;
-    while ((tm = tagRe.exec(line)) !== null) {
-      const key = tm[1];
-      const val = (tm[2] ?? "").trim();
-      const at = `story.ink:${lineNo}（段 ${segment}）`;
-
-      if (!KNOWN_TAGS.has(key)) {
-        issues.push(`${at} 未知标签 #${key}`);
-        continue;
-      }
-
-      if (key === "scene" && !val) {
-        issues.push(`${at} #scene 缺少场景名`);
-      }
-      if (key === "combat" && !val) {
-        issues.push(`${at} #combat 缺少敌人名`);
-      }
-      if (key === "money" && !Number.isFinite(Number(val))) {
-        issues.push(`${at} #money 需要一个数字，实际是 "${val}"`);
-      }
-      if (key === "item") {
-        const [id, cnt] = val.split(",");
-        if (!id) {
-          issues.push(`${at} #item 缺少物品 id`);
-        } else if (!ITEMS[id]) {
-          issues.push(`${at} #item 引用了未登记物品 "${id}"`);
-        }
-        if (cnt !== undefined && !Number.isFinite(Number(cnt))) {
-          issues.push(`${at} #item 的数量不是数字："${cnt}"`);
-        }
-      }
-
-      if (key === "await_combat") {
-        if (!val) {
-          issues.push(`${at} #await_combat 缺少返回段`);
-        } else if (!knots.has(val)) {
-          issues.push(`${at} 悬空返回段 "${val}"`);
-        }
-      }
-      if (key === "await_trade") {
-        if (!val) {
-          issues.push(`${at} #await_trade 缺少返回段`);
-        } else if (!knots.has(val)) {
-          issues.push(`${at} 悬空返回段 "${val}"`);
-        }
-      }
-      if (key === "await_chapter_question") {
-        const [chapterId, resume] = val.split("-");
-        if (!chapterId || !resume) {
-          issues.push(`${at} #await_chapter_question 需要“章id-返回段”`);
-        } else if (!knots.has(resume)) {
-          issues.push(`${at} 悬空返回段 "${resume}"`);
-        }
-      }
-
-      if (WAIT_TAGS.has(key)) {
-        const list = waitsBySegment.get(segment) ?? [];
-        list.push(key);
-        waitsBySegment.set(segment, list);
-      }
-    }
-  });
-
-  for (const [seg, waits] of waitsBySegment) {
-    if (waits.length > 1) {
-      issues.push(`段 ${seg} 同时出现多个等待标签：${waits.join("、")}`);
-    }
-  }
-
-  return issues;
 }
 
 // ── 剧本推进 ─────────────────────────────────────────────────

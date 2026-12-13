@@ -1,4 +1,5 @@
 import { type Skill, SKILLS } from "./data/skills";
+import { randomInt } from "./random";
 
 export type WeaponId = "dao" | "gong" | "jian" | "shuo" | "gun" | "quan";
 
@@ -456,6 +457,6 @@ export class Combat {
   }
 
   private roll(n: number): number {
-    return Math.floor(Math.random() * n) + 1;
+    return randomInt(n);
   }
 }

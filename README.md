@@ -143,6 +143,9 @@ npm run dev
 | `src/main.ts` | 入口：把剧情驱动接到界面，挂上整个页面 |
 | **逻辑** | |
 | `src/story.ts` | ink 驱动：编译、推进、处理标签（`# combat`、`# await_trade`、`# item` 等） |
+| `src/ink-content.ts` | 编译前内容校验：未知标签、缺参数、悬空段、无出口分支、循环依赖 |
+| `src/random.ts` | 可注入种子的随机源（战斗、抽题共用） |
+| `src/clock.ts` | 可注入的时钟（存档时间等） |
 | `src/state.svelte.ts` | 本局状态（技能、行囊、钱、装备，响应式）与读写 ink 变量 |
 | `src/inventory.ts` | 物品增减、装备、用药，同步到 ink |
 | `src/combat.ts` | 战斗引擎与招式组 |
@@ -157,6 +160,7 @@ npm run dev
 | `src/data/codex.ts` | 册·抄本：原文、今译、批注与相关人物 |
 | `src/data/map.ts` | 册·舆图：城池与道路 |
 | **界面** | |
+| `test/` | vitest 规则测试与内容校验失败样例（`npm test`） |
 | `src/ui/App.svelte` | 整个页面：顶栏、各块界面与弹层的排列，Esc 快捷键 |
 | `src/ui/opening/` | 封面与开局准备：`Cover.svelte` 封面，`Setup.svelte` 准备屏，`setup.ts` 开局三问与章首一问的流程，`state.svelte.ts` 两屏的显示状态 |
 | `src/ui/log/` | 行记：`StoryLog.svelte` 正文段落与金色名词，`state.svelte.ts` 往下加段落、选择回声、数值变化，滚到某一段 |

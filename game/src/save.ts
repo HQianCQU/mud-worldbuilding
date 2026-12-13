@@ -1,3 +1,4 @@
+import { now } from "./clock";
 import { game, inkChanged } from "./state.svelte";
 import { getPending, restorePending } from "./story";
 
@@ -21,7 +22,7 @@ export function writeSave(): void {
       money,
       equipped,
       pending,
-      at: Date.now(),
+      at: now(),
     }),
   );
 }

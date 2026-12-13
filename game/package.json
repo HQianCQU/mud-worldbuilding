@@ -7,7 +7,10 @@
     "dev": "vite --host 127.0.0.1",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "build": "npm run check && vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:content": "vitest run test/content.test.ts"
   },
   "dependencies": {
     "inkjs": "^2.3.2"
@@ -17,6 +20,7 @@
     "svelte": "^5.61.0",
     "svelte-check": "^4.8.0",
     "typescript": "^5.6.3",
-    "vite": "^5.4.10"
+    "vite": "^5.4.10",
+    "vitest": "^2.1.9"
   }
 }
