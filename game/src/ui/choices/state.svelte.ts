@@ -2,8 +2,8 @@ import { ACHIEVEMENTS, ENDINGS } from '../../data/achievements'
 import { recordEnding } from '../../meta'
 import { game, inkVar, num } from '../../state.svelte'
 import { choose } from '../../story'
-import { scrollToElement, toast } from '../dom'
-import { pushChosen } from '../log'
+import { pushChosen, scrollToEntry } from '../log/state.svelte'
+import { toast } from '../page.svelte'
 
 // 正文下方的选项区：剧情选项、战斗面板、章末结算卡，同一时间只出一种
 
@@ -66,9 +66,9 @@ export function pickChoice(i: number, text: string): void {
   if (bar.locked) return
   bar.locked = true
   const echo = pushChosen(text)
-  scrollToElement(echo, 'auto')
+  scrollToEntry(echo, 'auto')
   choose(i)
-  scrollToElement(echo, 'smooth')
+  scrollToEntry(echo, 'smooth')
 }
 
 function showEnd(): void {

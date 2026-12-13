@@ -1,9 +1,9 @@
 <script lang="ts">
   import { MAP_NODES, MAP_ROUTES, nodeById, routeBetween, type MapNode } from '../../data/map'
   import { inkVar, num, setInkVar } from '../../state.svelte'
-  import { toast, ui } from '../dom'
-  import { pushParagraph } from '../log'
-  import { dayLabel, renderStatus } from '../status'
+  import { pushParagraph } from '../log/state.svelte'
+  import { setPlace, toast } from '../page.svelte'
+  import { dayLabel, renderStatus } from '../status/state.svelte'
 
   const edges = MAP_ROUTES.map(r => ({ a: nodeById(r.a) as MapNode, b: nodeById(r.b) as MapNode }))
 
@@ -25,7 +25,7 @@
     if (!to || !r) return
     setInkVar('day', num('day') + r.days)
     setInkVar('place', to.name)
-    ui.place.textContent = to.name
+    setPlace(to.name)
     pushParagraph(`你从${before}上路。走了 ${r.days} 日，到了${to.name}。`)
     toast(`到了${to.name}`)
     selected = null

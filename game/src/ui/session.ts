@@ -3,10 +3,10 @@ import { game } from '../state.svelte'
 import { compileStory, next } from '../story'
 import { clearChoices } from './choices/state.svelte'
 import { combatHud, resetCombat } from './combat/state.svelte'
-import { toast, ui } from './dom'
-import { pushParagraph } from './log'
+import { clearLog, pushParagraph } from './log/state.svelte'
 import { hideCover, showCover } from './opening/state.svelte'
-import { resetStatsBaseline } from './status'
+import { toast } from './page.svelte'
+import { resetStatsBaseline } from './status/state.svelte'
 
 // 一局的开始与结束：重新编译剧本、存档读档、回封面
 
@@ -14,7 +14,7 @@ import { resetStatsBaseline } from './status'
 export function freshStory(): void {
   compileStory()
   resetCombat()
-  ui.story.innerHTML = ''
+  clearLog()
   clearChoices()
   resetStatsBaseline()
 }
@@ -37,7 +37,7 @@ export function loadGame(): void {
     freshStory()
     applySave(data)
     resetStatsBaseline()
-    ui.story.innerHTML = ''
+    clearLog()
     pushParagraph('（读取存档）')
     next()
     toast('已读档')
@@ -49,7 +49,7 @@ export function loadGame(): void {
 
 export function backToCover(): void {
   game.story = null
-  ui.story.innerHTML = ''
+  clearLog()
   clearChoices()
   combatHud(null)
   showCover()

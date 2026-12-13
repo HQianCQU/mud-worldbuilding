@@ -4,7 +4,7 @@ import { addItem } from '../../inventory'
 import { loadMeta, type Meta } from '../../meta'
 import { game } from '../../state.svelte'
 import { jumpTo } from '../../story'
-import { toast } from '../dom'
+import { toast } from '../page.svelte'
 
 // 三个弹层的开关与内容：名词解释（抄本人物卡也借用它）、结局与成就、货郎
 

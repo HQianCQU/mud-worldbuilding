@@ -1,26 +1,8 @@
 import { flushSync } from 'svelte'
 
+// 还需要直接碰页面元素的几个小工具
+
 export const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
-
-/** index.html 里会被脚本改动的元素。 */
-export const ui = {
-  story: byId<HTMLElement>('story'),
-  place: byId<HTMLElement>('place'),
-  day: byId<HTMLElement>('day'),
-  barHp: byId<HTMLElement>('barHp'),
-  barQi: byId<HTMLElement>('barQi'),
-  barSt: byId<HTMLElement>('barSt'),
-  toast: byId<HTMLElement>('toast'),
-  btnSave: byId<HTMLButtonElement>('btnSave'),
-  btnLoad: byId<HTMLButtonElement>('btnLoad'),
-  btnBook: byId<HTMLButtonElement>('btnBook')
-}
-
-export function toast(msg: string): void {
-  ui.toast.textContent = msg
-  ui.toast.classList.add('show')
-  window.setTimeout(() => ui.toast.classList.remove('show'), 1600)
-}
 
 /** 让状态条闪一下。 */
 export function pulse(el: HTMLElement): void {

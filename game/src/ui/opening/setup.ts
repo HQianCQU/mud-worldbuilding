@@ -8,7 +8,7 @@ import { ORIGIN_SKILL } from '../../data/skills'
 import { loadMeta } from '../../meta'
 import { game, resetRun, setInkVar } from '../../state.svelte'
 import { jumpTo, next } from '../../story'
-import { pushParagraph } from '../log'
+import { pushParagraph } from '../log/state.svelte'
 import { freshStory } from '../session'
 import { hideCover, setOptions, setup } from './state.svelte'
 

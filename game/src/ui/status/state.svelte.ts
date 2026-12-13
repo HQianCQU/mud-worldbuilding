@@ -1,8 +1,16 @@
-import { num } from '../state.svelte'
-import { pct, pulse, ui } from './dom'
-import { pushDelta } from './log'
+import { num } from '../../state.svelte'
+import { byId, pct, pulse } from '../dom'
+import { pushDelta } from '../log/state.svelte'
+
+// 底部状态条：血、息、力三条和天数
 
 type Stats = { hp: number; qi: number; st: number }
+
+/**
+ * 状态条显示的值。只在 renderStatus() 时按剧本数值更新
+ * （剧情停在选项上、出手之后、册里用药或赶路之后），不是随 ink 变量实时变。
+ */
+export const status = $state({ hp: '', qi: '', st: '', day: '第 1 日' })
 
 /** 上一次提示时的数值，用来算〔气血 -3〕这样的变化。 */
 let lastStats: Stats = { hp: 42, qi: 3, st: 6 }
@@ -23,30 +31,28 @@ export function dayLabel(): string {
 }
 
 export function renderStatus(): void {
-  const hp = num('hp'), maxhp = num('maxhp') || 42
-  const qi = num('qi'), maxqi = num('maxqi') || 10
-  const st = num('st'), maxst = num('maxst') || 10
-  ui.barHp.style.width = pct(hp, maxhp)
-  ui.barQi.style.width = pct(qi, maxqi)
-  ui.barSt.style.width = pct(st, maxst)
-  ui.day.textContent = dayLabel()
+  status.hp = pct(num('hp'), num('maxhp') || 42)
+  status.qi = pct(num('qi'), num('maxqi') || 10)
+  status.st = pct(num('st'), num('maxst') || 10)
+  status.day = dayLabel()
 }
 
 /** 有数值变化就在行记里写一行，并让对应状态条闪一下。 */
 export function announceDelta(): void {
   const cur = currentStats()
-  const diffs: [string, number, HTMLElement][] = [
-    ['气血', cur.hp - lastStats.hp, ui.barHp],
-    ['内息', cur.qi - lastStats.qi, ui.barQi],
-    ['体力', cur.st - lastStats.st, ui.barSt]
+  const diffs: [string, number, string][] = [
+    ['气血', cur.hp - lastStats.hp, 'barHp'],
+    ['内息', cur.qi - lastStats.qi, 'barQi'],
+    ['体力', cur.st - lastStats.st, 'barSt']
   ]
   const parts: string[] = []
   let bad = false
-  for (const [name, d, bar] of diffs) {
+  for (const [name, d, barId] of diffs) {
     if (d === 0) continue
     parts.push(`${name} ${d > 0 ? '+' : ''}${d}`)
     if (d < 0) bad = true
-    pulse(bar)
+    // 闪一下只是一次性动画，直接给条加个 class；组件不管这几根条的 class
+    pulse(byId(barId))
   }
   if (parts.length) pushDelta(parts.join(' · '), bad)
   lastStats = cur

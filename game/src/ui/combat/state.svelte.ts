@@ -5,9 +5,10 @@ import { unlockAchievement } from '../../meta'
 import { game, num, setInkVar } from '../../state.svelte'
 import { jumpTo } from '../../story'
 import { showCombatPanel } from '../choices/state.svelte'
-import { pct, scrollToElement, toast } from '../dom'
-import { pushCombatLog, pushParagraph } from '../log'
-import { announceDelta, renderStatus } from '../status'
+import { pct } from '../dom'
+import { pushCombatLog, pushParagraph, scrollToEntry } from '../log/state.svelte'
+import { toast } from '../page.svelte'
+import { announceDelta, renderStatus } from '../status/state.svelte'
 
 // 战斗界面：敌人血条、招式/技/物三页按钮、战斗日志。数值计算在 ../../combat.ts。
 
@@ -133,15 +134,15 @@ export function startCombat(enemy: string, resumeAt: string): void {
   combat = c
   const w = WEAPONS[weapon] ?? WEAPONS.dao
   pushParagraph(`〔兵器：${w.name} · 护具：${armor} · 品级：${pin} 品〕`)
-  let firstLog: HTMLElement | null = null
+  let firstLog: number | null = null
   for (const line of c.log) {
     const node = pushCombatLog(line)
-    if (!firstLog) firstLog = node
+    if (firstLog === null) firstLog = node
   }
   logCursor = c.log.length
   updateCombatHud(c)
   refreshPanel()
-  if (firstLog) scrollToElement(firstLog, 'auto')
+  if (firstLog !== null) scrollToEntry(firstLog, 'auto')
 }
 
 function doMove(id: string): void {
@@ -163,10 +164,10 @@ function doItem(id: string): void {
 
 /** 出手或用物之后：把新日志写进行记，同步数值，分出胜负就结束。 */
 function afterAction(c: Combat): void {
-  let firstNew: HTMLElement | null = null
+  let firstNew: number | null = null
   for (let i = logCursor; i < c.log.length; i++) {
     const node = pushCombatLog(c.log[i])
-    if (!firstNew) firstNew = node
+    if (firstNew === null) firstNew = node
   }
   logCursor = c.log.length
   syncCombatToInk(c)
@@ -175,11 +176,11 @@ function afterAction(c: Combat): void {
   updateCombatHud(c)
   if (c.result) {
     finishCombat()
-    if (firstNew) scrollToElement(firstNew, 'smooth')
+    if (firstNew !== null) scrollToEntry(firstNew, 'smooth')
     return
   }
   refreshPanel()
-  if (firstNew) scrollToElement(firstNew, 'smooth')
+  if (firstNew !== null) scrollToEntry(firstNew, 'smooth')
 }
 
 function achieve(id: string): void {
