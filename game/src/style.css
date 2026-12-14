@@ -457,13 +457,12 @@ html {
 .chosen {
   margin: -0.1em 0 1.3em;
   padding-left: 10px;
-  border-left: 2px solid var(--jin);
+  border-left: 1px solid rgba(198, 161, 91, 0.7);
   font-family: var(--f-ui);
   font-size: 12.5px;
   line-height: 1.6;
-  color: var(--jin);
+  color: var(--paper-dim);
   letter-spacing: 0.02em;
-  animation: chosenIn 0.35s ease;
 }
 @keyframes chosenIn {
   from {
@@ -765,8 +764,8 @@ html {
 }
 .choices .choice.pressed,
 .choices .choice.pressed:disabled {
-  border: 2px solid var(--jin);
-  background: rgba(198, 161, 91, 0.22);
+  border-color: var(--jin);
+  background: rgba(198, 161, 91, 0.09);
   opacity: 1;
 }
 .choices .choice.been {

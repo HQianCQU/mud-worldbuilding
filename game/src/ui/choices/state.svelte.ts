@@ -144,7 +144,7 @@ export function pickChoice(id: string, text: string): void {
     bar.pressed = null;
     choose(picked.index);
     scrollToEntry(echo, "smooth");
-  }, 180);
+  }, 220);
 }
 
 function showEnd(): void {

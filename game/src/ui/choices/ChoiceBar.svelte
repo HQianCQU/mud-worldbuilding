@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pressFeedback } from "../press";
   import { onMount } from "svelte";
   import { overdue } from "../../journal";
   import { game } from "../../state.svelte";
@@ -70,31 +71,7 @@
           title={c.been ? "已去过" : undefined}
           aria-label={c.been ? `${c.text}（已去过）` : c.text}
           onclick={(e) => {
-            const el = e.currentTarget;
-            el.classList.add("pressed");
-            el.style.borderColor = "var(--jin)";
-            el.style.background = "rgba(198, 161, 91, 0.22)";
-            el.style.opacity = "1";
-            const rect = el.getBoundingClientRect();
-            const ring = document.createElement("div");
-            ring.style.cssText = [
-              "position:fixed",
-              `left:${rect.left}px`,
-              `top:${rect.top}px`,
-              `width:${rect.width}px`,
-              `height:${rect.height}px`,
-              "border:2px solid var(--jin)",
-              "border-radius:8px",
-              "box-shadow:0 0 0 2px rgba(198,161,91,.2)",
-              "pointer-events:none",
-              "z-index:9999",
-              "transition:opacity .25s",
-            ].join(";");
-            document.body.appendChild(ring);
-            setTimeout(() => {
-              ring.style.opacity = "0";
-              setTimeout(() => ring.remove(), 260);
-            }, 120);
+            pressFeedback(e.currentTarget);
             pickChoice(c.id, c.text);
           }}
         >

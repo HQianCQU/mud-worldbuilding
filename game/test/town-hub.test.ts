@@ -17,7 +17,7 @@ async function pick(text: string): Promise<void> {
   expect(c, text).toBeTruthy();
   pickChoice(c!.id, c!.text);
   // 点选后有 160ms 的选中反馈，等剧情推进完再断言。
-  await new Promise(resolve => setTimeout(resolve, 240));
+  await new Promise(resolve => setTimeout(resolve, 280));
 }
 
 it("长街走去墙根再回来，枢纽选项仍在", async () => {
