@@ -23,6 +23,7 @@ export const SKILLS: Record<string, Skill> = {
     maxRange: 1,
     effect: "heavy",
     power: 1.9,
+    acc: 3,
   },
   lianzhu: {
     id: "lianzhu",
@@ -34,6 +35,7 @@ export const SKILLS: Record<string, Skill> = {
     effect: "multi",
     power: 0.75,
     hits: 2,
+    acc: 2,
   },
   poshan: {
     id: "poshan",

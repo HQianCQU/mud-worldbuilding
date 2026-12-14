@@ -416,7 +416,7 @@ export class Combat {
     } else {
       const hits = skill.effect === "multi" ? (skill.hits ?? 2) : 1;
       for (let h = 0; h < hits; h++) {
-        const hit = this.roll(20) + this.player.pin + (skill.acc ?? 0) >= 12 + this.enemy.pin;
+        const hit = this.roll(20) + this.player.pin + (skill.acc ?? 2) >= 12 + this.enemy.pin;
         if (!hit) {
           this.log.push(`「${skill.name}」${hits > 1 ? `第 ${h + 1} 击` : ""}落空。`);
           continue;

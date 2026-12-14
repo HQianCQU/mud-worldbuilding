@@ -23,7 +23,12 @@
     <div class="setup-choices" id="setupChoices">
       {#key setup.optionsKey}
         {#each setup.options as o, i (i)}
-          <button class="choice" onclick={(e) => { pressThen(e.currentTarget, o.pick); }}>
+          <button
+            class="choice"
+            onclick={(e) => {
+              pressThen(e.currentTarget, o.pick);
+            }}
+          >
             <span>{o.label}</span>{#if o.hint}<small>{o.hint}</small>{/if}
           </button>
         {/each}

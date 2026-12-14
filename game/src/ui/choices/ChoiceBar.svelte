@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { pressFeedback } from "../press";
   import { onMount } from "svelte";
   import { overdue } from "../../journal";
   import { game } from "../../state.svelte";
   import { formatDay } from "../../time";
   import { profile } from "../book/state.svelte";
   import CombatPanel from "../combat/CombatPanel.svelte";
+  import { pressFeedback } from "../press";
   import EndCard from "./EndCard.svelte";
   import { bar, pickChoice, toggleChoicesCollapsed } from "./state.svelte";
 

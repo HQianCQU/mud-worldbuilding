@@ -8,7 +8,16 @@
 {#key panel.actions}
   <div class="combat-tabs">
     {#each panel.tabs as t (t.key)}
-      <button class="combat-tab" class:on={t.on} onclick={(e) => { pressFeedback(e.currentTarget, 150); selectMenu(t.key); }}>{t.label}</button>
+      <button
+        class="combat-tab"
+        class:on={t.on}
+        onclick={(e) => {
+          pressFeedback(e.currentTarget, 150);
+          selectMenu(t.key);
+        }}
+      >
+        {t.label}
+      </button>
     {/each}
   </div>
   <div class="combat-grid">
@@ -18,7 +27,9 @@
         class:skill={a.kind === "skill"}
         class:item={a.kind === "item"}
         disabled={a.disabled}
-        onclick={(e) => { pressThen(e.currentTarget, a.run); }}
+        onclick={(e) => {
+          pressThen(e.currentTarget, a.run);
+        }}
       >
         <span>{a.label}</span><small>{a.hint}</small>
       </button>

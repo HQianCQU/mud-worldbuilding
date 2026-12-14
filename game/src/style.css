@@ -695,6 +695,7 @@ html {
 .choices {
   max-height: 60vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   position: fixed;
   left: 0;
   right: 0;
@@ -805,8 +806,14 @@ html {
   margin-top: 3px;
 }
 .choices.end {
-  position: static;
-  background: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(18, 16, 12, 0.985);
+  padding: 24px 16px 28px;
 }
 
 /* 战斗动作 */

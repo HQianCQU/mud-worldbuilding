@@ -57,6 +57,7 @@ VAR town_rumor = false
 VAR town_ah = false
 VAR town_junfu = false
 VAR seen_notice = false
+VAR camp_seen = false
 VAR grain_done = false
 VAR entry = ""
 VAR town_visited = false
@@ -211,6 +212,7 @@ VAR guard_result = ""
 队主站在垛口，说："我阿爷说，咱守的不是边。边是给朝廷看的。"
 他停了停。
 "咱守的是底下的梁。"
+坡下有个货郎推着独轮车往南去，车铃响了一路。
 -> dawn_choices
 
 === dawn_choices ===
@@ -284,7 +286,7 @@ VAR guard_result = ""
     # day:1
     你进了城。有人给你记了个名字。
     -> ch1_town
-* 绕到城墙背面，找铁柱的入口 # require:yi>=6 # act:city_secret # echo:你没走正门，先想看看墙后头有什么。
+* 绕到城墙背面，找缺口进城 # require:yi>=6 # act:city_secret # echo:你没走正门，先想看看墙后头有什么。
     ~ yi = yi + 1
     ~ entry = "secret"
     # day:1
@@ -527,7 +529,6 @@ VAR guard_result = ""
 }
 # chapter_end
 你回到住处。门板上已经贴了迁户告示，隔壁的人正在拆门板，预备做车。
-城门上贴出迁户的告示。有人把门板卸了，预备做车。
 {echo_iron:你循着北门第二柱的旧字，在背面摸出一条通往第三烽的道。}
 * {echo_iron && danqi >= 5 && office >= 40} 持军府腰牌北行，访第三烽 # cost:2
     # day:2
@@ -617,6 +618,8 @@ VAR guard_result = ""
     -> ch1_road
 
 === settled ===
+# scene:破庙
+庙里还躺着两个走不动的老人。阿六敦把包袱往肩上一甩，问你：「一道走，还是分开？」
 * [替他们在庙里铺好草席，独自走]
     你把草席铺平，把火压小，天亮前一个人上了官道。
     -> ch1_road
@@ -634,7 +637,9 @@ VAR guard_result = ""
 -> ch1_post
 
 === ch1_post ===
-~ post_due = day + 9
+{post_due == 9:
+    ~ post_due = day + 9
+}
 # scene:驿站
 # observe:crowd
 # observe:missing
@@ -647,16 +652,18 @@ VAR guard_result = ""
     -> rebuttal
 * [问粮价]
     一斗粟涨到了三十钱，还没人肯卖。
-    -> ch1_choice
+    -> ch1_post
 * [问兵事]
     "尔朱家的兵过了河。""谁说的？""谁都说。"
-    -> ch1_choice
+    -> ch1_post
 * [问路]
     往南三条路，一条近，一条有兵，一条没人走过。
-    -> ch1_choice
+    -> ch1_post
 
 * [向驿吏打听粮车]
     -> inquiry
++ 往柳树底下的岔路口
+    -> ch1_choice
 
 === inquiry ===
 # observe:receipt
@@ -739,6 +746,8 @@ VAR guard_result = ""
     ~ destination = "luoyang"
     -> road
 * [留在驿站替人写家书]
+    你在驿站替人写家书。信里多是「安好」，没人写真话。
+    暑气退时，南边的消息多了起来。
     -> autumn
 
 === road ===
@@ -795,6 +804,7 @@ VAR guard_result = ""
     ~ voucher = true
     # day:1
     车夫把缰绳递给你。两人满身泥，车轮总算转了。
+    到营时，仓吏在你手背上盖了一道营印：「凭这个，走前能兑一份粮。」
     -> distribution
 * [截粮，把车赶往别处]
     ~ cargo = "截走"
@@ -934,9 +944,12 @@ VAR guard_result = ""
 === north ===
 # scene:第三烽外
 雪落到半空便没了。你伸手去接，掌心先多了一层水。
-* [先问同行的阿六敦]
+阿六敦跟在你身后，缩着脖子，指了指雾里的山脊：「那就是第三烽。
+我阿爷说，烽底下压着一根铁梁，前朝留下的，山塌了也没露出来。」
+* 先问阿六敦：铁梁是什么
     ~ oral = true
-    「我阿爷也没见过梁。他就见过那三道刻痕。」
+    「我阿爷也没见过。他就见过那三道刻痕。」
+    他说，梁在烽底下，谁也没挖出来过。
     -> threshold
 * [独自察看烽门]
     -> threshold
@@ -949,7 +962,7 @@ VAR guard_result = ""
 -> ch2_gate
 
 === threshold ===
-门上有三排年号，相隔各一年。门里只排了三盏灯。
+你走到烽门前。门上刻着三排年号，相隔各一年。门里只排了三盏灯。
 * [确认越过门槛，每过一夜人间一年]
     # arrive:第三烽内
     ~ nights = 1
@@ -1041,6 +1054,14 @@ VAR guard_result = ""
     -> change
 
 === camp ===
+# scene:降户营
+{camp_seen:
+    营火还是那几堆，臂上的布条也还是脏的。
+- else:
+    ~ camp_seen = true
+    营火在空地上排成一圈。各队臂上系着布条，用来认人。
+    仓吏蹲在火边核名册，头也不抬。
+}
 * {voucher && not redeemed && cargo == "到营"} [凭营印兑粮券，再离营]
     ~ redeemed = true
     ~ voucher = false
