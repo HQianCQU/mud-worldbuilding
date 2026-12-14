@@ -56,6 +56,7 @@ VAR town_wall = false
 VAR town_rumor = false
 VAR town_ah = false
 VAR town_junfu = false
+VAR seen_notice = false
 VAR grain_done = false
 VAR entry = ""
 VAR town_visited = false
@@ -420,8 +421,13 @@ VAR guard_result = ""
 - else:
     排队的人认出你，说你已经领过了。军需官不会给第二份。
 }
-+ [看看院门旁的告示]
-    告示底下还有一行小字：南迁者另发三日口粮，须在出发前领。
++ 看看院门旁的告示 # been:seen_notice
+    {seen_notice:
+        你又看了一遍告示，还是那几行小字。
+    - else:
+        ~ seen_notice = true
+        告示底下还有一行小字：南迁者另发三日口粮，须在出发前领。
+    }
     -> ch1_grain_intro
 + [先不排，回长街]
     -> ch1_town

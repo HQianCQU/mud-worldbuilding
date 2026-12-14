@@ -31,6 +31,8 @@ export const bar = $state({
   key: 0,
   /** 点了一项、剧情还没推进完时，所有选项先变灰。 */
   locked: false,
+  /** 刚点中的选项 id，用来短暂显示金边。 */
+  pressed: null as string | null,
   /** 收起选项区，方便翻看前面的正文。出现新一批选项时自动展开。 */
   collapsed: false,
   end: null as EndCard | null,
@@ -43,6 +45,7 @@ export function clearChoices(): void {
   bar.choices = [];
   bar.key++;
   bar.locked = false;
+  bar.pressed = null;
   bar.end = null;
 }
 
@@ -58,6 +61,7 @@ const FLAG_KEYS = [
   "town_rumor",
   "town_ah",
   "grain_done",
+  "seen_notice",
 ] as const;
 
 /** 条件表达式能读到的本局事实：七属性 + 常用回声标记。 */
@@ -90,6 +94,7 @@ export function showChoices(): void {
   bar.choices = available();
   bar.key++;
   bar.locked = false;
+  bar.pressed = null;
 }
 
 /** 战斗开始：选项区让给战斗面板。 */
@@ -128,13 +133,18 @@ export function pickChoice(id: string, text: string): void {
     return;
   }
   bar.locked = true;
+  bar.pressed = picked.id;
   if (picked.echo) {
     pushParagraph(picked.echo);
   }
   const echo = pushChosen(text);
   scrollToEntry(echo, "auto");
-  choose(picked.index);
-  scrollToEntry(echo, "smooth");
+  // 让点中的选项亮一下金边，再推进剧情；否则快速点击看不到反馈。
+  setTimeout(() => {
+    bar.pressed = null;
+    choose(picked.index);
+    scrollToEntry(echo, "smooth");
+  }, 180);
 }
 
 function showEnd(): void {

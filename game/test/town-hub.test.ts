@@ -12,13 +12,15 @@ const { bindView, compileStory, jumpTo } = await import("../src/story");
 const { bar, pickChoice, showChoices } = await import("../src/ui/choices/state.svelte");
 const { setInkVar } = await import("../src/state.svelte");
 
-function pick(text: string): void {
+async function pick(text: string): Promise<void> {
   const c = bar.choices.find(x => x.text.includes(text));
   expect(c, text).toBeTruthy();
   pickChoice(c!.id, c!.text);
+  // 点选后有 160ms 的选中反馈，等剧情推进完再断言。
+  await new Promise(resolve => setTimeout(resolve, 240));
 }
 
-it("长街走去墙根再回来，枢纽选项仍在", () => {
+it("长街走去墙根再回来，枢纽选项仍在", async () => {
   compileStory();
   bindView({
     paragraph: vi.fn(),
@@ -31,8 +33,8 @@ it("长街走去墙根再回来，枢纽选项仍在", () => {
     idle: () => showChoices(),
   } as never);
   jumpTo("ch1_town");
-  pick("往北门墙根");
-  pick("回长街");
+  await pick("往北门墙根");
+  await pick("回长街");
   expect(bar.locked).toBe(false);
   const texts = bar.choices.map(c => c.text).join(",");
   expect(texts).toContain("去军府排队领粮");
