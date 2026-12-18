@@ -40,7 +40,7 @@ export const MAP_NODES: MapNode[] = [
     x: 80,
     y: 24,
     desc: "河北的中心。",
-    arrival: "邺城的门外排着粮车。城门守军查得很细，往东还有一段路才到降户营。",
+    arrival: "邺城的门外排着粮车。城门守军盘查得十分仔细，往东还有一段路才到降户营。",
   },
   {
     id: "camp",
@@ -133,7 +133,7 @@ export const ROOMS: Record<string, Record<string, Room>> = {
     junfu: {
       id: "junfu",
       name: "军府院前",
-      desc: "军府院墙很高，墙头插着几面褪色的旗。队伍从仓门一直排到街上。",
+      desc: "军府院墙十分高大，墙头插着几面褪色的旗。队伍从仓门一直排到街上。",
       exits: [{ id: "to_street", dir: "回长街", target: "street" }],
     },
     wall: {
@@ -177,7 +177,7 @@ export const ROOMS: Record<string, Record<string, Room>> = {
     ye: {
       id: "ye",
       name: "邺",
-      desc: "城门外排着粮车。守军查得很细。",
+      desc: "城门外排着粮车。守军盘查得十分仔细。",
       exits: [],
     },
   },

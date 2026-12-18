@@ -90,7 +90,7 @@ const GLOBAL_QUESTIONS: Question[] = [
     options: [
       { text: "开门收留", deltas: { huiyin: 2, danqi: -1 }, feedback: "你把门打开了。雪灌进来，但人进来了。" },
       { text: "隔着门问清楚", deltas: { yi: 2 }, feedback: "你听出他话里的停顿——他不是一个人来的。" },
-      { text: "不开", deltas: { shigu: 2, huiyin: -1 }, feedback: "你听见他在门外站了很久，才走。" },
+      { text: "不开", deltas: { shigu: 2, huiyin: -1 }, feedback: "你听见他在门外站立了许久，才离开。" },
     ],
   },
   {
@@ -100,7 +100,7 @@ const GLOBAL_QUESTIONS: Question[] = [
     text: "只剩一袋粮，四个人吃。",
     options: [
       { text: "平分", deltas: { huiyin: 2, shigu: -1 }, feedback: "四个人都活着，但明天谁都走不快。" },
-      { text: "按出力分", deltas: { shigu: 2, huiyin: -1 }, feedback: "没人说话。分到最少的那个人，把碗放下了。" },
+      { text: "按出力分", deltas: { shigu: 2, huiyin: -1 }, feedback: "没有人开口。分到最少的那个人，把碗放下了。" },
       {
         text: "自己多留一份",
         deltas: { danqi: 1, caiji: 1, huiyin: -1 },
@@ -126,7 +126,7 @@ const GLOBAL_QUESTIONS: Question[] = [
     text: "有人塞给你一卷旧书，说“看了会倒霉”。",
     options: [
       { text: "留着读", deltas: { xin: 2, zhinan: 1 }, feedback: "你读到半夜。有些字不认识，但句子记住了。" },
-      { text: "烧了", deltas: { yi: 2, xin: -1 }, feedback: "纸烧得很快。灰里有一个字没烧干净。" },
+      { text: "烧了", deltas: { yi: 2, xin: -1 }, feedback: "纸张燃烧得十分迅速。灰烬里有一个字没有烧干净。" },
       { text: "拿去换钱", deltas: { shigu: 2, xin: -1 }, feedback: "书贾给了你一个好价钱，还多问了一句：还有没有。" },
     ],
   },
@@ -136,9 +136,9 @@ const GLOBAL_QUESTIONS: Question[] = [
     theme: "冒险",
     text: "面前有两条路：山路近，官道远。",
     options: [
-      { text: "走山路", deltas: { danqi: 2 }, feedback: "山里很静。静得能听见自己的心跳。" },
+      { text: "走山路", deltas: { danqi: 2 }, feedback: "山里十分安静。安静得能听见自己的心跳。" },
       { text: "绕官道", deltas: { shigu: 1, yi: 1 }, feedback: "官道上人多，消息也多。你多走了半天，多得了几句话。" },
-      { text: "跟着陌生人走", deltas: { xin: 1, danqi: 1 }, feedback: "他走得很快，没有回头。你跟上了。" },
+      { text: "跟着陌生人走", deltas: { xin: 1, danqi: 1 }, feedback: "他脚步十分迅速，没有回头。你跟了上去。" },
     ],
   },
   {
@@ -147,8 +147,12 @@ const GLOBAL_QUESTIONS: Question[] = [
     theme: "服从",
     text: "队主下令：把城下那几个人赶走。",
     options: [
-      { text: "照办", deltas: { shigu: 2, danqi: -1 }, feedback: "你照做了，动作很轻。没人夸你，也没人骂你。" },
-      { text: "问为什么", deltas: { yi: 2, danqi: 1 }, feedback: "队主看了你一眼，说：“你还小。”" },
+      {
+        text: "照办",
+        deltas: { shigu: 2, danqi: -1 },
+        feedback: "你照做了，动作十分轻巧。没有人夸奖你，也没有人责骂你。",
+      },
+      { text: "问为什么", deltas: { yi: 2, danqi: 1 }, feedback: "队主打量了你一眼，说道：“你还小。”" },
       { text: "拒绝", deltas: { danqi: 2, shigu: -1 }, feedback: "你没有动。队主也没有再说话。" },
     ],
   },
@@ -169,13 +173,13 @@ const GLOBAL_QUESTIONS: Question[] = [
     theme: "执念",
     text: "夜里，你看见远处有光。光不在任何一户人家里。",
     options: [
-      { text: "走近看", deltas: { zhinan: 2, danqi: 1 }, feedback: "你走了很久。光一直不远不近，像在等你。" },
+      { text: "走近看", deltas: { zhinan: 2, danqi: 1 }, feedback: "你赶路许久。光一直不远不近，像在等候你。" },
       {
         text: "记住位置就走",
         deltas: { yi: 2, zhinan: 1 },
         feedback: "你在心里记下方向。第二天再看，那里什么也没有。",
       },
-      { text: "当作没看见", deltas: { shigu: 2, zhinan: -1 }, feedback: "你转过身。光在你背后停了很久。" },
+      { text: "当作没看见", deltas: { shigu: 2, zhinan: -1 }, feedback: "你转过身。光在你背后停留了许久。" },
     ],
   },
   {
@@ -196,7 +200,7 @@ const GLOBAL_QUESTIONS: Question[] = [
     text: "天黑了，前路还有十里。",
     options: [
       { text: "提灯走", deltas: { danqi: 2, yi: -1 }, feedback: "灯光照出去十步。你只看十步，也够了。" },
-      { text: "摸黑走", deltas: { danqi: 2, yi: 1 }, feedback: "你走得很慢，但听见了很多白天听不见的东西。" },
+      { text: "摸黑走", deltas: { danqi: 2, yi: 1 }, feedback: "你的脚步十分缓慢，但听见了许多白天听不见的声音。" },
       { text: "等天亮", deltas: { shigu: 1, danqi: -1 }, feedback: "你在背风处坐了一夜。有些机会，天亮了就没了。" },
     ],
   },
@@ -262,7 +266,11 @@ const GLOBAL_QUESTIONS: Question[] = [
     text: "同伴走不动了，追兵在后。",
     options: [
       { text: "背他", deltas: { huiyin: 2, danqi: 1 }, feedback: "你把他背上肩。他咬着牙，没喊疼。" },
-      { text: "留下药和粮", deltas: { shigu: 2, huiyin: -1 }, feedback: "你没回头。走了很远，还能听见他咳嗽。" },
+      {
+        text: "留下药和粮",
+        deltas: { shigu: 2, huiyin: -1 },
+        feedback: "你没有回头。走出很长一段路，还能听见他咳嗽。",
+      },
       { text: "一起躲", deltas: { yi: 2, huiyin: 1 }, feedback: "你们躲进沟里。追兵的马蹄从头顶过去。" },
     ],
   },
@@ -343,7 +351,7 @@ const CHAPTER_QUESTIONS: Question[] = [
     text: "回执到了，但你已经不在晋阳。",
     options: [
       { text: "托人取", deltas: { shigu: 2, xin: -1 }, feedback: "托的人收了钱，也收了你的把柄。" },
-      { text: "自己回去", deltas: { zhinan: 2, danqi: 1 }, feedback: "你往回走。路比来时更长。" },
+      { text: "自己回去", deltas: { zhinan: 2, danqi: 1 }, feedback: "你往回赶路。路途比来时更加漫长。" },
       { text: "不要了", deltas: { shigu: 1, huiyin: -1 }, feedback: "你继续往前走。有些账，不结也算结。" },
     ],
   },
@@ -376,7 +384,7 @@ const CHAPTER_QUESTIONS: Question[] = [
     text: "河北待不下去了。往哪走？",
     options: [
       { text: "南下", deltas: { shigu: 2, yi: 1 }, feedback: "你往南走。身后的事，你决定不再回头。" },
-      { text: "北上", deltas: { danqi: 2, zhinan: 1 }, feedback: "你往北走。风更冷，人也更少。" },
+      { text: "北上", deltas: { danqi: 2, zhinan: 1 }, feedback: "你向北前行。风更加寒冷，人也更加稀少。" },
       { text: "留下", deltas: { xin: 2, huiyin: 1 }, feedback: "你留下了。留下来的人总得有人看着。" },
     ],
   },

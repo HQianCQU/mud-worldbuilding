@@ -25,6 +25,7 @@
 - **界面**：`ui/` 下一个文件夹对应一块界面。`.svelte` 文件管长相，同目录的 `state.svelte.ts` 管状态和操作。
 - **剧情**：写在 `content/story.ink`，写剧情基本只改这个文件。ink 管不了的事，比如战斗、交易、物品、章末，用标签交给 TS 处理。标签在 `story.ts` 的 `handleTags()` 里处理，目前支持 `scene`、`combat`、`combat_end`、`await_combat`、`await_trade`、`await_chapter_question`、`chapter_end`、`item`、`money`。拼错的标签和没加处理的新标签都会被静默忽略，不会报错。ink 变量在文件顶部用 `VAR` 声明，TS 里读写时用同一个名字。
 - **语言**：注释和界面文字用中文。
+- **文风**：叙事与玩家可见文本少用单字动词、形容词作谓语，优先用双音节词。比如“说道、询问、查看、站立、等候、寒冷、陈旧、破损”，不要写成“说：、问：、很冷、刀很旧、城破、雪化”。固定搭配、成语和古典引文（《绝地记》原文、史料引文）不强行拆。新增内容也按这条来。
 - **格式**：用 dprint，配置在根目录的 `dprint.json`。TS 用双引号、加分号，`if` 一律加花括号。import 会被自动排序，所以不要写依赖 import 先后顺序的副作用代码。`.ink` 文件、Markdown 和 `prototype/` 不交给 dprint。
 - 在 `src/` 下新增、移动或改名文件时，同步更新 README 的「代码结构」表。
 
